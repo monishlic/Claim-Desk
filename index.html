@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>GI Claims Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>try{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}</script>
+<style>
+:root{
+ --bg:#f5f6fb; --card:#ffffff; --ink:#1c2130; --mut:#6b7285; --line:#e7e9f2;
+ --acc:#6d5cff; --acc2:#8b5cf6; --grad:linear-gradient(120deg,#6d5cff,#8b5cf6);
+ --ok:#16a34a; --okbg:#e8f7ee; --warn:#d97706; --warnbg:#fff4e2; --bad:#dc2626; --badbg:#fdeaea;
+ --info:#2563eb; --infobg:#e8f0fe; --pend:#64748b; --pendbg:#eef1f6;
+ --shadow:0 1px 3px rgba(26,33,64,.06),0 6px 24px rgba(26,33,64,.06); --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:13.5px}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.topin{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:16px}
+.brand small{display:block;font-weight:500;font-size:10.5px;color:var(--mut);letter-spacing:.3px}
+.sp{flex:1}
+.bell{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:var(--mut)}
+.bell:hover{background:#f0eeff}
+.bell .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
+.bell.has .dot{display:block}
+.btn{background:var(--grad);color:#fff;font-weight:700;padding:9px 15px;border-radius:10px;font-size:13px;box-shadow:var(--shadow)}
+.btn.sm{padding:6px 11px;font-size:12px}
+.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;flex:none;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px}
+.sbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding:4px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.sbrand small{display:block;font-weight:500;font-size:10px;color:var(--mut)}
+.snav{flex:1;overflow-y:auto}
+.snav .sg{font-size:10px;text-transform:uppercase;color:var(--mut);letter-spacing:.6px;margin:14px 10px 6px;font-weight:700}
+.snav button{display:flex;width:100%;gap:10px;padding:10px 11px;border-radius:10px;font-weight:700;font-size:13px;color:var(--ink);align-items:center;text-align:left;margin-bottom:2px}
+.snav button:hover{background:#f6f6fc}
+.snav button.on{background:#f0eeff;color:var(--acc)}
+.snav button .ic{width:20px;text-align:center;flex:none}
+.snav button .lb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.snav button .bg{font-size:11px;font-weight:800;background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
+.snav button.on .bg{background:var(--acc);color:#fff}
+.snav button .bg.warn{background:#fff4e2;color:var(--warn)} .snav button .bg.bad{background:#fdeaea;color:var(--bad)}
+.sfoot{padding-top:10px;border-top:1px solid var(--line)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.mtop{display:flex;align-items:center;gap:12px;height:58px;padding:0 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.mtitle{font-weight:800;font-size:18px}
+.mwrap{padding:0 22px;max-width:1180px;width:100%}
+.alist{margin:14px 0 40px}
+.ahead{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.ahead .ic{width:34px;height:34px;border-radius:10px;background:#f0eeff;color:var(--acc);display:grid;place-items:center;font-size:16px}
+.ahead h2{font-size:17px;font-weight:800} .ahead p{font-size:12px;color:var(--mut)}
+.ahead .ct{margin-left:auto;font-size:13px;font-weight:800;color:var(--acc);background:#f0eeff;border-radius:20px;padding:3px 12px}
+@media(max-width:820px){.sidebar{display:none}.mwrap{padding:0 14px}}
+.maintabs{display:flex;gap:8px;padding:14px 0 0}
+.maintabs button{padding:10px 18px;border-radius:11px;font-weight:800;font-size:14px;color:var(--mut);background:var(--card);border:1px solid var(--line)}
+.maintabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.maintabs button .cnt{display:inline-block;margin-left:7px;font-size:11px;background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 7px}
+.maintabs button.on .cnt{background:rgba(255,255,255,.25);color:#fff}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px}
+.subtabs button{padding:7px 12px;border-radius:9px;font-weight:600;font-size:12.5px;color:var(--mut);background:transparent;border:1px solid var(--line);white-space:nowrap}
+.subtabs button.on{background:#f0eeff;color:var(--acc);border-color:#d9d2ff}
+.subtabs button .cnt{margin-left:5px;font-size:11px;color:var(--mut)}
+.subtabs button.on .cnt{color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:12px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .n{font-size:20px;font-weight:800;letter-spacing:-.5px}
+.kpi .l{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600}
+.kpi.a .n{color:var(--acc)} .kpi.w .n{color:var(--warn)} .kpi.b .n{color:var(--bad)} .kpi.g .n{color:var(--ok)}
+.toolbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
+.search{flex:1;min-width:200px;position:relative}
+.search input{width:100%;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.search:before{content:"🔍";position:absolute;left:11px;top:9px;opacity:.5}
+.toolbar select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.fcount{font-size:12px;color:var(--mut);font-weight:600;margin:0 0 12px;padding-left:2px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(345px,1fr));gap:14px;padding-bottom:40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow);position:relative}
+.card .barline{position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--acc)}
+.card.s-settled .barline{background:var(--ok)} .card.s-inprocess .barline{background:var(--info)}
+.card.s-reject .barline{background:var(--bad)} .card.s-partial .barline{background:var(--warn)} .card.s-inappropriate .barline{background:var(--warn)} .card.s-disputed .barline{background:#b45309} .card.s-dispute .barline{background:#b45309} .card.s-query .barline{background:#4f46e5} .card.s-intimation .barline{background:#0ea5e9} .card.s-submission .barline{background:#6366f1}
+.ctop{display:flex;align-items:flex-start;gap:11px;padding-left:10px}
+.ring{--p:0;flex:none;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),#eceaf7 0);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--acc)}
+.ring i{background:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.cname{flex:1;min-width:0}
+.cname .nm{font-weight:800;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cname .nm:hover{color:var(--acc)}
+.cname .sub{font-size:12px;color:var(--mut);margin-top:3px}
+.routebadge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
+.routebadge.cash{background:#e8f0fe;color:var(--info)} .routebadge.reimb{background:#f3eefe;color:var(--acc)}
+.pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:30px;white-space:nowrap}
+.pill.settled{background:var(--okbg);color:var(--ok)} .pill.inprocess{background:var(--infobg);color:var(--info)}
+.pill.reject{background:var(--badbg);color:var(--bad)} .pill.partial{background:var(--warnbg);color:var(--warn)} .pill.inappropriate{background:var(--warnbg);color:var(--warn)} .pill.disputed{background:#fdebd0;color:#b45309} .pill.dispute{background:#fdebd0;color:#b45309} .pill.query{background:#eef0ff;color:#4338ca} .pill.collection{background:#eef1f6;color:#475569} .pill.intimation{background:#e0f2fe;color:#0369a1} .pill.submission{background:#e8e7ff;color:#4338ca} .pill.ombudsman{background:#fde7ef;color:#be185d}
+.card.s-collection .barline{background:#64748b} .card.s-ombudsman .barline{background:#be185d}
+.idrow{margin:11px 0 0;margin-left:10px;padding:8px 11px;background:#f3f4fa;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.idrow span{color:var(--mut);font-weight:600;white-space:nowrap} .idrow b{font-weight:800;word-break:break-all;text-align:right}
+.insrow{background:#f4f1ff;border-color:#e4ddff} .insrow span:first-child{color:var(--ink);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.datarow{display:flex;gap:8px;margin:8px 0 0;padding-left:10px}
+.dbox{flex:1;min-width:0;background:#fafaff;border:1px solid var(--line);border-radius:10px;padding:8px 8px;text-align:center;height:50px;display:flex;flex-direction:column;justify-content:center}
+.dbox .v{font-weight:800;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .dbox .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amtrow{display:flex;gap:8px;margin:8px 0 0;padding-left:10px}
+.amt{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 8px;text-align:center;height:50px;display:flex;flex-direction:column;justify-content:center}
+.amt .v{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .amt .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600;white-space:nowrap}
+.amt.lodged{background:#f4f1ff;border-color:#e4ddff} .amt.ded .v{color:var(--bad)}
+.metarow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding-left:10px}
+.chip{font-size:11px;background:#f3f4fa;border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--mut);font-weight:600}
+.chip b{color:var(--ink);font-weight:700}
+.chip.pp{background:#f3eefe;border-color:#e6e2fb;color:var(--acc)}
+.chip.q{background:#fff4e2;border-color:#fcd9a3;color:var(--warn)}
+.nextbox{margin:11px 0 0;padding:10px 11px;border-radius:10px;background:#f0eeff;border:1px solid #e3dffb;display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.35}
+.nextbox .ar{color:var(--acc);font-weight:800;margin-top:1px}
+.nextbox.ov{background:var(--badbg);border-color:#f6c9c9} .nextbox.ov .ar{color:var(--bad)}
+.nextbox.ok{background:var(--okbg);border-color:#bfe8cd} .nextbox.ok .ar{color:var(--ok)}
+.nextbox.wm{background:#fff4e2;border-color:#fcd9a3} .nextbox.wm .ar{color:var(--warn)}
+.nextbox b{color:inherit}
+.cact{display:flex;gap:7px;margin:11px 0 0;padding-left:10px;flex-wrap:wrap}
+.cact button{flex:1;min-width:78px;padding:8px;border-radius:9px;font-weight:700;font-size:12px}
+.cact .go{background:var(--grad);color:#fff;flex-basis:100%}
+.cact .open{background:#f0eeff;color:var(--acc)}
+.cact .set{background:var(--okbg);color:var(--ok)}
+.cact .dis{background:#fdebd0;color:#b45309}
+.cact .reopen{background:#eef1f6;color:var(--mut)}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mut)} .empty .big{font-size:40px;margin-bottom:10px}
+.scrim{position:fixed;inset:0;background:rgba(20,22,40,.42);backdrop-filter:blur(2px);z-index:100;display:none} .scrim.on{display:block}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:var(--bg);z-index:101;box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
+.pctx2{padding:11px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.pctx2 .amts{display:flex;gap:8px;margin:0 0 8px}
+.pctx2 .amts .a{flex:1;min-width:0;background:#f7f7fb;border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}
+.pctx2 .amts .a.ded{background:#fff5f5;border-color:#f6c9c9}
+.pctx2 .amts .a .v{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pctx2 .amts .a.ded .v{color:var(--bad)} .pctx2 .amts .a .k{font-size:9px;color:var(--mut);margin-top:2px;font-weight:700}
+.pctx2 .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pctx2 .pz{background:#f0eeff;color:var(--acc);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+/* Journey timeline (concept 1) */
+.tline{position:relative}
+.tlx{position:relative;display:flex;gap:12px;padding-bottom:4px}
+.tlx:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#e4e2ef}
+.tlx.done:not(:last-child):before{background:#bfe8cd}
+.tlx .node{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;color:#b5b2c8;border:2px solid #e4e2ef;z-index:1}
+.tlx.done .node{background:var(--ok);border-color:var(--ok);color:#fff}
+.tlx.cur .node{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px #efecff}
+.tlx.lock .node{background:#f5f4f9;border-color:#eeecf5;color:#c7c4d6}
+.tlbody{flex:1;min-width:0;padding-bottom:12px}
+.tlhead{cursor:pointer;padding:4px 0;user-select:none}
+.tlhead .tt{font-weight:800;font-size:13.5px} .tlhead .tt .tcv{font-size:10.5px;color:var(--mut);font-weight:700;margin-left:4px}
+.tlhead .ts{font-size:11.5px;color:var(--mut);margin-top:1px}
+.tlx.cur .tlhead .tt{color:var(--acc)} .tlx.done .tlhead .tt{color:var(--ink)}
+.tlexp{display:none;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;box-shadow:0 2px 8px rgba(30,25,70,.05)}
+.tlx.open .tlexp{display:block}
+.tlx.open .node{border-color:var(--acc)}
+.tlexp>.stage{border:0;margin:0;background:transparent} .tlexp>.stage>.shead{padding:0 0 8px;cursor:default} .tlexp>.stage>.shead .caret{display:none} .tlexp>.stage>.sbody{padding:0;display:block}
+.stephd{font-weight:800;font-size:13.5px;margin-bottom:2px} .stepsub{font-size:11.5px;color:var(--mut);margin-bottom:10px}
+.covnote{background:#eef1f6;border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:11.5px;color:#475569;margin-top:10px} .covnote.ok{background:#eafaf0;border-color:#bfe8cd;color:#166534}
+.covtbl{border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:6px}
+.covrow{display:flex;gap:10px;padding:8px 11px;border-top:1px solid var(--line);font-size:12.5px} .covrow:first-child{border-top:0}
+.covrow .ck{flex:0 0 42%;color:var(--mut);font-weight:700} .covrow .cvv{flex:1;font-weight:600}
+.covgrp{background:#f0eeff;color:var(--acc);font-weight:800;font-size:10px;text-transform:uppercase;letter-spacing:.3px;padding:6px 11px;border-top:1px solid var(--line)} .covtbl .covgrp:first-child{border-top:0}
+.covcalc{margin-top:14px;background:#f6f4ff;border:1px solid #e3dfff;border-radius:12px;padding:12px 13px}
+.covcalc .cct{font-weight:800;font-size:12.5px;margin-bottom:7px} .covcalc .cct span{font-weight:600;color:var(--mut);font-size:11px}
+.covcalc .ccr{display:flex;justify-content:space-between;font-size:12.5px;padding:3px 0} .covcalc .ccr.neg b{color:var(--bad)}
+.covcalc .ccr.tot{border-top:1px solid #d9d2ff;margin-top:5px;padding-top:7px;font-weight:800} .covcalc .ccr.tot b{color:#15803d}
+.covsmall{font-size:10.5px;color:var(--mut);margin-top:8px;line-height:1.5}
+.premarks{border-top:1px solid var(--line);background:var(--card);padding:9px 14px 11px;flex:none}
+.premarks .remhd{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
+.premarks .remlist{max-height:94px;overflow:auto;margin-bottom:7px}
+.premarks .cmt{margin:5px 0;padding:7px 9px}
+.phead{background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:flex-start;gap:12px}
+.phead .x{font-size:22px;color:var(--mut);line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer;display:grid;place-items:center} .phead .x:hover{background:#f0eeff}
+.phead .shield{margin-left:auto;margin-right:4px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;line-height:1} .phead .shield:hover{background:#f0eeff;border-color:#d9d2ff} .phead .shield.on{background:var(--grad);border-color:transparent}
+.covpanel{position:fixed;top:0;right:min(560px,100%);height:100%;width:min(430px,calc(100vw - 580px));background:var(--bg);z-index:102;box-shadow:-12px 0 36px rgba(20,22,40,.16);border-right:1px solid var(--line);transform:translateX(24px);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s;display:flex;flex-direction:column}
+.covpanel.on{transform:none;opacity:1;pointer-events:auto}
+@media(max-width:1040px){.covpanel{right:0;width:min(520px,100%)}}
+.pctx{padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card)}
+.pctx .amts{display:flex;gap:8px;margin:0 0 8px}
+.pctx .amts .a{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.pctx .amts .a.ded{background:#fff5f5;border-color:#f6c9c9}
+.pctx .amts .a .v{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pctx .amts .a .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600}
+.pctx .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center} .pctx .pills .pz{background:#f0eeff;color:var(--acc);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.ptabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.ptabs button{padding:7px 12px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--mut);background:transparent;border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ptabs button.on{background:#f0eeff;color:var(--acc);border-color:#d9d2ff}
+.ptabs button.done{border-color:#bfe8cd} .ptabs button.done .tcv{color:var(--ok)}
+.ptabs button.lock{opacity:.55} .ptabs .tcv{font-size:10.5px;color:var(--mut)}
+.pbody{overflow:auto;overscroll-behavior:contain;padding:16px 18px 30px;flex:1}
+.actabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:4px}
+.actabs button{padding:8px 12px;border-radius:10px;font-weight:700;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.actabs button.on{background:var(--grad);color:#fff;border-color:transparent}
+.actabs button .cnt{font-size:11px;background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 7px}
+.actabs button.on .cnt{background:rgba(255,255,255,.25);color:#fff}
+.actabs button .cnt.bad{background:#fdecec;color:#b91c1c} .actabs button .cnt.warn{background:#fff4e2;color:#b45309}
+.actabs button.on .cnt.bad,.actabs button.on .cnt.warn{background:rgba(255,255,255,.25);color:#fff}
+.modalbox{position:fixed;z-index:101;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:90vh;overflow:auto;background:var(--card);border-radius:18px;box-shadow:0 20px 70px rgba(0,0,0,.3);display:none} .modalbox.on{display:block}
+.mh{padding:18px 20px 6px} .mh h3{font-size:17px} .mh p{color:var(--mut);font-size:12.5px;margin-top:3px}
+.mbody{padding:10px 20px 20px}
+.mfoot{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:13px 20px;display:flex;gap:10px;justify-content:flex-end}
+.fld{margin:12px 0} .fld label{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:5px} .fld label .req{color:var(--bad)}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:700;color:var(--ink);line-height:1.3}
+.seg button.on{border-color:var(--acc);background:#f0eeff;color:var(--acc)}
+.stepdots{display:flex;gap:5px;margin:4px 0 2px;flex-wrap:wrap}
+.stepdots i{height:5px;flex:1;min-width:14px;border-radius:5px;background:var(--line)} .stepdots i.on{background:var(--acc)}
+.lifebar{display:flex;gap:8px;margin-bottom:12px}
+.lifebar button{flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:12.5px}
+.lifebar .set{background:var(--okbg);color:var(--ok);border:1px solid #bfe8cd}
+.lifebar .dis{background:#fdebd0;color:#b45309;border:1px solid #f3d19a}
+.lifebar .reopen{background:#eef1f6;color:var(--mut);border:1px solid var(--line)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
+.shead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+.shead .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;background:#f0eeff;color:var(--acc)}
+.shead.done .ico{background:var(--okbg);color:var(--ok)} .shead.lock .ico{background:#eef1f6;color:var(--pend)}
+.shead .t{font-weight:800;font-size:13.5px} .shead .sm{font-size:11.5px;color:var(--mut);font-weight:600}
+.shead .cv{margin-left:auto;font-size:11px;font-weight:700;color:var(--mut)}
+.sbody{padding:4px 14px 14px;display:none} .stage.open .sbody{display:block}
+.shead .caret{transition:transform .15s;color:var(--mut);margin-left:6px} .stage.open .caret{transform:rotate(90deg)}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)} .item:first-child{border-top:none}
+.item .lab{flex:1;font-size:13px;font-weight:600} .item .lab small{font-weight:500;color:var(--mut);font-size:11px} .item .st{font-size:14px}
+.ck{display:flex;gap:4px}
+.ck button{padding:4px 8px;border-radius:7px;border:1px solid var(--line);font-size:11px;font-weight:700;background:#fff;color:var(--mut)}
+.ck button.y.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)} .ck button.n.on{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.ck button.p.on{background:var(--pendbg);border-color:var(--pend);color:var(--pend)} .ck button.na.on{background:#eef1f6;border-color:var(--pend);color:var(--pend)}
+.sub{margin:4px 0 2px;padding:10px 12px;background:#faf9ff;border:1px solid #ece9fb;border-radius:11px}
+.sub .sl{font-size:11px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.subf{margin:7px 0} .subf label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:3px} .subf label .req{color:var(--bad)}
+.subf input,.subf select,.subf textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
+.iedit{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.milebtn{margin-top:8px;width:100%;padding:9px;border-radius:9px;font-weight:700;font-size:12.5px;background:var(--grad);color:#fff} .milebtn.undo{background:#f0eeff;color:var(--acc)} .milebtn[disabled]{opacity:.5;cursor:not-allowed}
+.gatebox{background:#fff7ed;border:1px solid #fed7aa;border-radius:11px;padding:11px 13px;margin-top:8px;font-size:12px;color:#9a3412}
+.convbtn{width:100%;margin-top:10px;padding:9px;border-radius:9px;background:#fff4e2;border:1px solid #fcd9a3;color:#9a3412;font-weight:700;font-size:12px}
+.subcard,.qcard{background:#f7f6ff;border:1px solid #e6e2fb;border-radius:12px;padding:11px 12px;margin:8px 0}
+.qcard{background:#fff9f0;border-color:#f6dcae}
+.sct{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tg{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px;background:var(--acc);color:#fff} .tg.post{background:#8b5cf6} .tg.q{background:var(--warn)}
+.rm{margin-left:auto;color:var(--bad);font-size:17px;line-height:1;width:24px;height:24px;border-radius:6px} .rm:hover{background:#fdeaea}
+.subadd{display:flex;gap:8px;margin-top:8px}
+.subadd button{flex:1;padding:9px;border-radius:9px;border:1px dashed var(--acc);color:var(--acc);font-weight:700;background:#faf9ff;font-size:12px}
+.pin{background:var(--grad);color:#fff;border-radius:var(--r);padding:15px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.pin .nm{font-weight:800;font-size:18px;display:flex;align-items:center;gap:8px} .pin .nm a{color:#fff;opacity:.9}
+.pin .sub{color:#fff;opacity:1;font-size:12.5px;margin-top:3px;font-weight:500}
+.pin .amts{display:flex;gap:8px;margin-top:12px}
+.pin .amts .a{flex:1;background:rgba(255,255,255,.16);border-radius:10px;padding:8px;text-align:center}
+.pin .amts .a .v{font-weight:800;font-size:15px} .pin .amts .a .k{font-size:10px;opacity:.85;margin-top:1px}
+.pin .pills{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap} .pin .pills .pz{background:rgba(255,255,255,.18);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
+.notifwrap{position:fixed;top:60px;right:16px;width:360px;max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.2);z-index:60;display:none;padding:8px} .notifwrap.on{display:block}
+.notifwrap h4{font-size:13px;padding:8px 10px 4px}
+.nrow{display:flex;gap:10px;padding:10px;border-radius:10px;cursor:pointer} .nrow:hover{background:#f6f6fc}
+.nrow .nd{width:9px;height:9px;border-radius:50%;margin-top:4px;flex:none}
+.nrow .nd.ov{background:var(--bad)} .nrow .nd.so{background:var(--warn)} .nrow .nd.up{background:var(--info)}
+.nrow .nt{font-size:12.5px;font-weight:600} .nrow .ns{font-size:11px;color:var(--mut);margin-top:1px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#1c2130;color:#fff;padding:11px 18px;border-radius:11px;font-size:13px;opacity:0;transition:.25s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw} .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.cmt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:7px 0} .cmt .who{font-size:11px;color:var(--mut);font-weight:700} .cmt .tx{font-size:13px;margin-top:2px}
+.addcmt{display:flex;gap:8px;margin-top:8px} .addcmt input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="sidebar">
+  <div class="sbrand"><span class="logo">&#9670;</span><div>GI Claims Desk<small>General &amp; Health &middot; SOP v4.0</small></div></div>
+  <nav class="snav" id="snav"></nav>
+  <div class="sfoot"><button class="btn" style="width:100%" onclick="openWizard()">&#65291; New Claim</button></div>
+ </aside>
+ <main class="main">
+  <header class="mtop"><div class="mtitle" id="screenTitle">Board</div><div class="sp"></div><div class="bell" id="bell" onclick="toggleNotif()">&#128276;<span class="dot"></span></div></header>
+  <div class="mwrap">
+   <div id="boardScreen">
+    <div class="maintabs" id="maintabs"></div>
+    <div class="subtabs" id="subtabs"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="toolbar">
+     <div class="search"><input id="q" placeholder="Search patient, claim ID, insurer, hospital, diagnosis&hellip;" oninput="render()"/></div>
+     <select id="fRoute" onchange="render()"><option value="">All routes</option><option value="cashless">Cashless</option><option value="reimb">Reimbursement</option></select>
+     <select id="fStatus" onchange="render()"><option value="">Any status</option><option value="inprocess">In Process</option><option value="collection">Collection Pending</option><option value="query">Query</option><option value="reject">Rejected</option><option value="dispute">In Dispute</option><option value="settled">Settled</option><option value="ombudsman">Ombudsman</option></select>
+     <select id="fIns" onchange="render()"><option value="">All insurers</option></select>
+     <select id="fResp" onchange="render()"><option value="">All staff</option></select>
+     <select id="fSort" onchange="render()"><option value="urgent">Sort: Most urgent</option><option value="name">Name A&ndash;Z</option><option value="lodged">Claim amount (high&rarr;low)</option><option value="settled">Settled amount (high&rarr;low)</option><option value="ded">Deduction (high&rarr;low)</option><option value="recent">Recently updated</option></select>
+     <button class="btn line" onclick="clearFilters()" title="Clear all filters">&#10005; Clear</button>
+     <button class="btn line" onclick="resetData()" title="Reload the original tracker claims and clear local edits">&#8635; Reset</button>
+    </div>
+    <div class="fcount" id="fcount"></div>
+    <div class="board" id="board"></div>
+   </div>
+   <div id="actionScreen" style="display:none"></div>
+  </div>
+ </main>
+</div>
+<div class="notifwrap" id="notif"></div>
+<div class="scrim" id="scrim" onclick="closeAll()"></div>
+<div class="panel" id="panel"></div>
+<div class="covpanel" id="covpanel"></div>
+<div class="modalbox" id="modal"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".xlsx,.xls" style="display:none" onchange="onImportFile(this)"/>
+<input type="file" id="prodFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="display:none" onchange="onProdFile(this)"/>
+<script id="seed" type="application/json">[]</script>
+<script>
+var DATA_VERSION="desk-v14";
+var SEED_VERSION="2026-10-31-prepost"; // bump ONLY when the embedded base data changes; user edits persist between bumps
+var STAFF=["Aashvi","Aman","Purva","Kapil"];
+var TODAY=new Date(); TODAY.setHours(0,0,0,0);
+
+function CK(k,label,col,req){ return {k:k,label:label,type:"check",col:col,req:!!req}; }
+var INTIM_SUB=[
+ {k:"claimId",label:"Claim & Intimation ID",type:"text",col:"Intimation ID",req:true},
+ {k:"doctor",label:"Treating Doctor",type:"text",col:"Treating Doctor",req:true},
+ {k:"admEst",label:"Estimated Admission Date",type:"date",col:"Admission Date",req:true},
+ {k:"hosp",label:"Hospital Name",type:"text",col:"Hospital Name",req:true},
+ {k:"hospAddr",label:"Hospital Full Address",type:"text",col:"",req:true},
+ {k:"dchEst",label:"Estimated Discharge Date",type:"date",col:"Discharge Date",req:false},
+ {k:"estAmt",label:"Estimated Claim Amount",type:"num",col:"Amount Lodged",req:true},
+ {k:"diag",label:"Diagnosis",type:"text",col:"Diagnosis",req:true},
+ {k:"intimDate",label:"Intimation Date",type:"date",col:"Intimation Date",req:true}
+];
+var SETTLE={id:"setl",name:"Settlement",ico:"₹",hint:"Final bill & deductions — drives status",items:[
+ {k:"lodged",label:"Amount Lodged",type:"num",col:"Amount Lodged",req:true},
+ {k:"settled",label:"Amount Settled",type:"num",col:"Amount Settled",req:false},
+ {k:"setlDate",label:"Settlement / Rejection Date",type:"date",col:"Settlement/Rejection Date",req:false}
+]};
+
+/* REIMBURSEMENT */
+var REIMB=[
+ {id:"intim",name:"Claim Intimation",ico:"📣",hint:"Intimate; send Form A & B; brief PED — within 24 hrs",items:[
+   {k:"m_intimate",label:"Intimate: Claim",type:"milestone",col:"Intimate: Claim",req:true,sub:INTIM_SUB},
+   CK("s_formab","Send: Claim Form Part A & B","Send: Claim Form",true),
+   CK("c_inform","Inform: Room-rent, Co-pay & Capping","Inform: Room Rent Category",true),
+   CK("c_pedbrief","Brief client on PED declaration","Check: PED/Specific Illness",false)
+ ]},
+ {id:"adm",name:"Admission",ico:"🏥",hint:"Record admission date",items:[
+   {k:"d_admDate",label:"Admission Date",type:"date",col:"Admission Date",req:true}
+ ]},
+ {id:"dis",name:"Discharge",ico:"🛏",hint:"Discharge, Indoor Case Paper, 2 sets photocopy, KYC",items:[
+   {k:"d_dchDate",label:"Discharge Date",type:"date",col:"Discharge Date",req:true},
+   CK("c_indoor","Remind: Indoor Case Paper (apply at discharge)","Remind: Indoor Papers",true),
+   CK("c_photocopy","Remind: 2 Sets Photocopy","Remind: 2 Sets Photocopy",false),
+   CK("d_kyc","Collect: KYC (Aadhaar, PAN, cheque)","Kyc Status",true)
+ ]},
+ {id:"collect",name:"Collect File",ico:"📄",hint:"Collect the complete file — within 7 days of discharge",items:[
+   {k:"c_collect",label:"Collect: Claim Papers",type:"date",col:"Collect: Claim Papers (tat 10 Days)",req:true,tat:{from:"dch",days:7}},
+   CK("c_review","Review: Papers & Deficiency","Review: Papers & Deficiency",true)
+ ]},
+ {id:"file",name:"Prepare & Submit",ico:"📁",hint:"Prepare 1-11 + QC, Monish approval, submit within 15 days",items:[
+   {k:"m_prepare",label:"Prepare: Claim File (1-11 order)",type:"milestone",col:"Prepare: Claim File",req:true,gate:"monish",sub:[
+     CK("qc_index","QC1 - Claim Index on top, items ticked","",true),
+     CK("qc_kyc","QC2 - KYC self-attested, cheque matches","",true),
+     CK("qc_forms","QC3 - Form A&B signed + hospital stamp","",true),
+     CK("qc_seq","QC4 - 1-11 order, bills datewise, implants last","",true),
+     CK("qc_final","QC5 - No missing pages, amount matches, duplicate set","",true)
+   ]},
+   CK("g_final","Final Submission Check (Monish approval)","Final Submission Check",true),
+   {k:"m_submit",label:"Submit: Claim File",type:"milestone",col:"Submit: Claim File",req:true,tat:{from:"dch",days:15},sub:[
+     {k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:true},
+     CK("ack","Acknowledgement Uploaded","Acknowledgement Upload",true)
+   ]}
+ ]},
+ {id:"followup",name:"Follow-up",ico:"📞",hint:"Chase the insurer for a response, then record it below in Insurer Response",items:[
+   CK("c_followup","Follow-up: Insurer / TPA","",false)
+ ]}
+];
+REIMB[4].items[1].admin=true;
+
+/* CASHLESS */
+var CASHLESS=[
+ {id:"policy",name:"Check Policy & Inform",ico:"✔",hint:"Policy & PED, blacklist check, inform, send docs",items:[
+   CK("c_proposal","Check: Policy & PED","Check: PED/Specific Illness",true),
+   CK("c_network","Confirm: Hospital not blacklisted (network)","Inform: Network Hospital",true),
+   CK("c_roomrent","Inform: Room-rent, Co-pay & Disposables","Inform: Room Rent Category",true),
+   CK("s_policy","Send: Policy Copy + Do's & Don'ts","Send: Policy Copy",true)
+ ]},
+ {id:"preauth",name:"Pre-Auth Form + Docs",ico:"📝",hint:"Fill pre-auth form, attach docs, Monish approval",items:[
+   {k:"m_preauthform",label:"Fill: Pre-Auth Form + attach docs",type:"milestone",col:"Intimate: Claim",req:true,sub:[
+     {k:"doctor",label:"Treating Doctor",type:"text",col:"Treating Doctor",req:true},
+     {k:"hosp",label:"Hospital Name",type:"text",col:"Hospital Name",req:true},
+     {k:"hospAddr",label:"Hospital Full Address",type:"text",col:"",req:true},
+     {k:"admEst",label:"Estimated Admission Date",type:"date",col:"Admission Date",req:true},
+     {k:"estAmt",label:"Estimated Claim Amount",type:"num",col:"Amount Lodged",req:true},
+     {k:"diag",label:"Diagnosis",type:"text",col:"Diagnosis",req:true}
+   ]},
+   CK("c_preauthdocs","Attach: policy copy, doctor letters, consultation papers","",true),
+   CK("g_final","Monish approval before submission","Final Submission Check",true)
+ ]},
+ {id:"submit",name:"Submit Pre-Auth & Intimation ID",ico:"📤",hint:"Submit to TPA; note Claim & Intimation ID (24 hrs)",items:[
+   {k:"m_preauth",label:"Submit: Pre-Auth Request to TPA / insurer",type:"milestone",col:"Submit: Claim File",req:true,sub:[]},
+   {k:"claimId",label:"Note: Claim & Intimation ID",type:"text",col:"Intimation ID",req:true},
+   {k:"intimDate",label:"Intimation Date",type:"date",col:"Intimation Date",req:false}
+ ]},
+ {id:"approval",name:"Initial / Pre Approval",ico:"💰",hint:"Record the pre-auth response below in Insurer Response (Initial Approval / Query / Rejected)",items:[
+   CK("c_preauthok","Pre-Auth: Initial Approval received","",true),
+   CK("c_initfollow","Follow-up: Initial Approval","",false)
+ ]},
+ {id:"care",name:"Admission & Care",ico:"🏥",hint:"Admission, treatment, discharge",items:[
+   {k:"d_admDate",label:"Admission Date",type:"date",col:"Admission Date",req:true},
+   {k:"d_dchDate",label:"Discharge Date",type:"date",col:"Discharge Date",req:false},
+   CK("c_cashlessdocs","Collect: Cashless docs (discharge summary, notes)","Cashless Imp. Docs Collect",false)
+ ]},
+ {id:"final",name:"Final Authorisation",ico:"✅",hint:"Final authorisation, then record Settled / Partial / Rejected / Query in Insurer Response",items:[
+   CK("c_finalauth","Final Authorisation received","",true)
+ ]}
+];
+CASHLESS[1].items[2].admin=true;
+
+/* ===================== MOTOR CLAIMS ===================== */
+var MOTOR_INTIM=[
+ {k:"claimId",label:"Claim & Intimation ID",type:"text",col:"Intimation ID",req:true},
+ {k:"mot_accDate",label:"Date of Accident",type:"date",col:"",req:true},
+ {k:"mot_accPlace",label:"Place of Accident",type:"text",col:"",req:true},
+ {k:"mot_owner",label:"Policyholder / Owner details",type:"text",col:"",req:true},
+ {k:"mot_reason",label:"Reason of Claim",type:"text",col:"",req:true},
+ {k:"mot_fir",label:"FIR filed?",type:"check",col:"",req:false},
+ {k:"mot_garage",label:"Garage Name",type:"text",col:"",req:true},
+ {k:"mot_tp",label:"Third-party damage involved?",type:"check",col:"",req:false},
+ {k:"mot_method",label:"Intimated via (mobile app / email / agent portal)",type:"text",col:"",req:false},
+ {k:"intimDate",label:"Intimation Date",type:"date",col:"Intimation Date",req:true}
+];
+var MOT_SURVEY={id:"msurvey",name:"Surveyor",ico:"🧑‍💼",hint:"Insurer appoints a surveyor, who contacts you for the claim details",items:[
+   CK("c_motsurvey","Surveyor appointed & has contacted us","",true)]};
+var MOT_INSPECT={id:"minspect",name:"Inspection",ico:"🔍",hint:"Surveyor inspects the vehicle",items:[
+   CK("c_motinspect","Vehicle inspected by the surveyor","",true)]};
+function MOT_INTIM_STAGE(){ return {id:"mintim",name:"Claim Intimation",ico:"📣",hint:"Intimate the motor claim — accident details, FIR, garage, third-party",items:[
+   {k:"m_motintim",label:"Intimate: Motor Claim",type:"milestone",col:"Intimate: Claim",req:true,sub:MOTOR_INTIM}]}; }
+/* MOTOR — REIMBURSEMENT: intimate → surveyor → inspection → repair → submit invoices → follow-up → outcome */
+var MOTOR_REIMB=[
+ MOT_INTIM_STAGE(), MOT_SURVEY, MOT_INSPECT,
+ {id:"mrepair",name:"Repair",ico:"🔧",hint:"Get the vehicle repaired at the tie-up garage",items:[
+   CK("c_motrepair","Vehicle repaired at the tie-up garage","",true)]},
+ {id:"msubmit",name:"Submit Invoices",ico:"📤",hint:"Submit the repair invoices + claim form to the insurer",items:[
+   {k:"m_motsubmit",label:"Submit: Invoices + Claim Form to insurer",type:"milestone",col:"Submit: Claim File",req:true,sub:[{k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:true}]}]},
+ {id:"mfollow",name:"Follow-up",ico:"📞",hint:"Follow up for the settlement, then record the insurer's response below",items:[
+   CK("c_motfollow","Follow-up: Insurer","",false)]}
+];
+/* MOTOR — CASHLESS: intimate → surveyor → inspection → garage submits form+invoices → awaiting approval → outcome */
+var MOTOR_CASHLESS=[
+ MOT_INTIM_STAGE(), MOT_SURVEY, MOT_INSPECT,
+ {id:"mgarage",name:"Garage Submission",ico:"🧾",hint:"Ask the garage to submit the claim form and invoices to the insurer",items:[
+   {k:"m_motgarage",label:"Garage submitted: Claim Form + Invoices",type:"milestone",col:"Submit: Claim File",req:true,sub:[]}]},
+ {id:"mapprove",name:"Awaiting Approval",ico:"⏳",hint:"Wait for the insurer's approval, then record the response below (Settled / Partial)",items:[
+   CK("c_motapprove","Insurer approval received","",false)]}
+];
+
+/* DISPUTE ESCALATION LADDER (runs in the Disputed tab) */
+var DISPUTE_ITEMS=[
+ {k:"d_firstComm",label:"1st communication with the insurer (claim disputed)",type:"date",col:"1st Company Communication",req:true},
+ {k:"m_insGrievance",label:"Complaint to the insurer's Grievance cell",type:"milestone",col:"Email: Grievance",req:false,sub:[{k:"insgrv_date",label:"Grievance raised on",type:"date",col:"",req:false},{k:"insgrv_status",label:"Insurer grievance outcome",type:"text",col:"Grievance Status",req:false}]},
+ {k:"m_social",label:"Social media post — OPTIONAL (only if handled unethically)",type:"milestone",col:"Posted On Social Media?",req:false,optional:true,tat:{from:"comm",days:20},sub:[{k:"soc_handles",label:"Handles / Post URL",type:"text",col:"",req:false}]},
+ {k:"m_igms",label:"Escalate on IRDAI IGMS / Bima Bharosa portal",type:"milestone",col:"Email: Grievance",req:false,tat:{from:"comm",days:45},sub:[{k:"grv_date",label:"IGMS filed on",type:"date",col:"Grievance Date (tat 45 Days)",req:false},{k:"grv_status",label:"IGMS status",type:"text",col:"Grievance Status",req:false}]},
+ {k:"m_ombudsman",label:"Ombudsman Filing (Form VI)",type:"milestone",col:"Register: Ombudsman",req:false,tat:{from:"comm",days:70,noAlert:true},sub:[{k:"omb_date",label:"Ombudsman Date",type:"date",col:"Ombudsman Date (tat 70 Days)",req:false},{k:"omb_id",label:"Ombudsman Case ID",type:"text",col:"Ombudsman Case ID",req:false}]}
+];
+var DISPUTE_STAGE={id:"disp",name:"Escalation ladder",ico:"🚨",hint:"Insurer grievance cell → IRDAI IGMS (+45d) → Ombudsman (+70d). Social media is optional (+20d), only if the claim was handled unethically.",items:DISPUTE_ITEMS};
+
+/* PRE & POST HOSPITALISATION — its own short process (own cards, linked to a main claim by Claim & Intimation ID) */
+var PREPOST=[
+ {id:"ppfile",name:"Collect & Submit",ico:"📋",hint:"Collect pre/post bills, reports & prescriptions within 75 days of discharge, then submit to the insurer/TPA",items:[
+   {k:"d_ppClaimNo",label:"Pre-Post Claim No.",type:"text",col:"Pre-Post Claim No.",req:false},
+   CK("c_ppcollect","Collect: Pre/Post papers (bills, reports, prescriptions)","Collect: Pre-Post Papers (75 Days)",false),
+   CK("c_ppsubmit","Submit the pre/post file to insurer / TPA","",false)
+ ]},
+ {id:"ppappr",name:"Approval",ico:"✅",hint:"Then record Settled / Partial / Rejected / Query in Insurer Response",items:[
+   CK("c_ppappr","Pre/Post file acknowledged by insurer","",true)
+ ]}
+];
+var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST};
+/* effective route — a cashless claim that has pivoted to a reimbursement balance leg runs the reimbursement chain */
+function effRoute(c){ return (c.d&&c.d.reimbLeg)?"reimb":c.route; }
+function stagesFor(c){ if(c.kind==="prepost")return PREPOST;
+ if(c.cat==="motor")return effRoute(c)==="cashless"?MOTOR_CASHLESS:MOTOR_REIMB;
+ return effRoute(c)==="cashless"?CASHLESS:REIMB; }
+var ALLSTAGES=REIMB.concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat([DISPUTE_STAGE]);
+
+var MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+var MONN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parseDate(v){ if(!v)return null; if(v instanceof Date)return v; v=(""+v).trim(); if(!v)return null;
+ var m=v.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/); if(m){var mo=m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase();return new Date(+m[3],MON[mo],+m[1]);}
+ var d=new Date(v); return isNaN(d.getTime())?null:d; }
+function fmtDate(d){ if(!d)return ""; if(!(d instanceof Date))d=parseDate(d); if(!d)return ""; return d.getDate()+"-"+MONN[d.getMonth()]+"-"+d.getFullYear(); }
+function daysBetween(a,b){ return Math.round((a-b)/86400000); }
+function num(v){ if(v===null||v===undefined||v==="")return null; var n=parseFloat((""+v).replace(/[,₹\s]/g,"")); return isNaN(n)?null:n; }
+function money(n){ if(n===null||n===undefined||n==="")return "—"; n=num(n); if(n===null)return "—"; return "₹"+Math.round(n).toLocaleString("en-IN"); }
+function esc(s){ return (""+(s==null?"":s)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function normCheck(v){ if(v==null)return ""; v=(""+v).trim().toLowerCase(); if(v==="yes")return "Yes"; if(v==="no")return "No"; if(v==="pending")return "Pending"; if(v==="n/a"||v==="na"||v==="not applicable")return "NA"; return ""; }
+function idOf(c){ return c.id || c.d.claimId || ""; }
+
+var CLAIMS=[];
+function hydrate(s,uid){
+  var c={uid:uid, id:s.id||"", nm:s.nm||"(unnamed)", polLink:s.polLink||"", ins:s.ins||"", tpa:s.tpa||"",
+    route:(s.route==="cashless"?"cashless":"reimb"), cat:(s.cat==="motor"?"motor":"health"), kind:(s.kind==="prepost"?"prepost":"main"), parentId:s.parentId||"",
+    resp:s.resp||"", priority:s.priority||"Medium",
+    statusManual:"", lifecycle:"active", cm:s.cm||[], subs:s.subs||[], queries:s.queries||[], F:s.F||{}, d:{}, _new:s._new };
+  /* Only insurer OUTCOMES are stored as a manual status. Phase statuses (intimation / collection / submission / in process) are derived live from how far the chain has progressed — so the card always shows the true next step, not the Excel's coarse "In Process" label. */
+  var SM={inapp:"dispute",partial:"dispute",reject:"reject",settled:"settled",disputed:"dispute",dispute:"dispute"};
+  if(s.status&&SM[s.status])c.statusManual=SM[s.status];
+  c.lifecycle=s.lifecycle||(c.statusManual==="settled"?"settled":"active");
+  if(s.disp){ var D=s.disp; c.lifecycle="ombudsman";
+    if(D.firstComm){ c.d.d_firstComm=D.firstComm; c.d.c_emailclar="Yes"; }
+    if((""+D.greivFiled).toLowerCase()==="yes"){ c.d.m_insGrievance="Yes"; c.d.m_igms="Yes"; if(D.greivDate)c.d.grv_date=D.greivDate; if(D.greivStatus)c.d.grv_status=D.greivStatus; }
+    else if(D.greivStatus)c.d.grv_status=D.greivStatus;
+    if((""+D.ombFiled).toLowerCase()==="yes"){ c.d.m_ombudsman="Yes"; if(D.ombDate)c.d.omb_date=D.ombDate; if(D.caseNo)c.d.omb_id=D.caseNo; }
+    if(D.disputedAmt)c.d.disputedAmt=num(D.disputedAmt);
+    if(D.dtype&&!c.statusManual){ c.statusManual=(/partial|inappropriate/i.test(D.dtype)?"dispute":"reject"); }
+  }
+  stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ seedItem(c,it); if(it.sub)it.sub.forEach(function(sf){ seedItem(c,sf); }); });});
+  DISPUTE_ITEMS.forEach(function(it){ seedItem(c,it); if(it.sub)it.sub.forEach(function(sf){ seedItem(c,sf); }); });
+  c.d.lodged=num(c.F["Amount Lodged"]); c.d.settled=num(c.F["Amount Settled"]);
+  if(s.hosp&&!c.d.hosp)c.d.hosp=s.hosp; if(s.diag&&!c.d.diag)c.d.diag=s.diag;
+  recompute(c); return c;
+}
+function buildFromSeed(){ var seed=JSON.parse(document.getElementById("seed").textContent); CLAIMS=seed.map(function(s,ix){ return hydrate(s,"k"+ix); }); }
+function seedItem(c,it){ if(!it.col)return; var raw=c.F[it.col]; if(raw==null||raw==="")return;
+ if(it.type==="check"){ var n=normCheck(raw); c.d[it.k]=n?n:raw; }
+ else if(it.type==="num"){ var x=num(raw); if(x!=null)c.d[it.k]=x; }
+ else if(it.type==="milestone"){ var nn=normCheck(raw); c.d[it.k]=(nn==="Yes"||(""+raw).trim()!=="")?"Yes":""; }
+ else c.d[it.k]=""+raw; }
+function recompute(c){ var L=num(c.d.lodged),S=num(c.d.settled);
+ if(L!=null&&S!=null){ c.d.ded=L-S; c.d.dedPct=L>0?Math.round((L-S)/L*1000)/10:0; } else { c.d.ded=null; c.d.dedPct=null; }
+ (c.subs||[]).forEach(function(s){ var l=num(s.lodged),v=num(s.settled); if(l!=null&&v!=null){s.ded=l-v;s.dedPct=l>0?Math.round((l-v)/l*1000)/10:0;}else{s.ded=null;s.dedPct=null;} }); }
+function deriveStatus(L,S,pct){ if(S!=null&&L!=null){ if(S>=L&&L>0)return "settled"; if(S===0)return "reject"; if(S>0&&S<L)return "dispute"; } return "inprocess"; }
+/* which operational phase an active, pre-outcome claim is in (drives the card's next-step button + sub-tabs) */
+function submitKey(c){ if(c.kind==="prepost")return "c_ppsubmit"; if(c.cat==="motor")return effRoute(c)==="cashless"?"m_motgarage":"m_motsubmit"; return effRoute(c)==="cashless"?"m_preauth":"m_submit"; }
+function intimKey(c){ if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="motor")return "m_motintim"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
+function submittedToInsurer(c){ return itemDone(c,findItem(submitKey(c))); }
+function phaseStatus(c){
+ if(!itemDone(c,findItem(intimKey(c))))return "intimation";
+ var er=effRoute(c);
+ if(c.kind!=="prepost"&&er==="reimb"){ var ck=c.cat==="motor"?"c_motrepair":"c_collect"; if(!itemDone(c,findItem(ck)))return "collection"; }
+ if(!submittedToInsurer(c))return "submission";
+ return "inprocess";
+}
+function curStatus(c){ if(c.statusManual)return c.statusManual; if(openQueries(c).length)return "query"; if(!(c.d&&c.d.reimbLeg)){ var a=deriveStatus(num(c.d.lodged),num(c.d.settled),c.d.dedPct); if(a!=="inprocess")return a; } return phaseStatus(c); }
+function dispStatus(c){ if(c.lifecycle==="ombudsman")return "ombudsman"; return curStatus(c); }
+/* merged: Partially Settled + Inappropriate + Disputed → one status "In Dispute" (fighting the insurer for the legit amount). "Query" and "In Process" (old "Waiting") are distinct. */
+var STLAB={settled:"Settled",inprocess:"In Process",query:"Query",reject:"Rejected",dispute:"In Dispute",collection:"Collection Pending",intimation:"Intimation",submission:"Submission Pending",ombudsman:"Ombudsman",partial:"In Dispute",inappropriate:"In Dispute",disputed:"In Dispute"};
+
+function findItem(k){ for(var i=0;i<ALLSTAGES.length;i++){var its=ALLSTAGES[i].items;for(var j=0;j<its.length;j++){ if(its[j].k===k)return its[j]; if(its[j].sub){for(var s=0;s<its[j].sub.length;s++)if(its[j].sub[s].k===k)return its[j].sub[s];} }} return null; }
+function itemDone(c,it){ if(!it)return false; var v=c.d[it.k]; if(it.type==="check")return v==="Yes"||v==="No"||v==="NA"; if(it.type==="milestone")return v==="Yes"; return v!=null&&v!==""; }
+function subDone(c,sf){ var v=c.d[sf.k]; if(sf.type==="check")return v==="Yes"||v==="No"||v==="NA"; return v!=null&&v!==""; }
+function stageDone(c,st){ var its=st.items; for(var i=0;i<its.length;i++){ if(its[i].req&&!itemDone(c,its[i]))return false; } return true; }
+function stageUnlocked(c,st){ var stages=stagesFor(c); for(var i=0;i<stages.length;i++){ var s=stages[i]; if(s.id===st.id)break; if(!stageDone(c,s))return false; } return true; }
+/* Once the insurer has responded (Settled / Rejected / In Dispute / Query), the operational chain
+   is DONE by definition — the file must have been intimated, collected and submitted to get a response.
+   Staff may have forgotten to tick those boxes in Excel, so we never nag "Submit the file" after an outcome. */
+function hasOutcome(c){ var s=curStatus(c); return s==="reject"||s==="dispute"||s==="settled"||openQueries(c).length>0; }
+/* escalation (grievance → IGMS → ombudsman) only after an EXPLICITLY recorded Rejected / Partially-settled outcome — never from amount-derived status */
+function hasDisputeOutcome(c){ return c.statusManual==="reject"||c.statusManual==="dispute"||c.d.outcome==="reject"||c.d.outcome==="partial"; }
+function currentStep(c){ if(hasOutcome(c))return null; var stages=stagesFor(c); for(var i=0;i<stages.length;i++){ var st=stages[i]; if(!stageUnlocked(c,st))continue; var its=st.items; for(var j=0;j<its.length;j++){ if(its[j].req&&!itemDone(c,its[j]))return {stage:st,item:its[j]}; } } return null; }
+function progress(c){ var tot=0,dn=0; stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.req)return; tot++; if(itemDone(c,it))dn++; }); }); if(hasOutcome(c))dn=tot; return {dn:dn,tot:tot,pct:tot?Math.round(dn/tot*100):0}; }
+function isWaitingMonish(c){ if(c.lifecycle!=="active"||hasOutcome(c))return false; var stages=stagesFor(c),prior=true; for(var i=0;i<stages.length;i++){ var its=stages[i].items; for(var j=0;j<its.length;j++){ var it=its[j]; if(it.admin)return prior&&!itemDone(c,it); if(it.req&&!itemDone(c,it))prior=false; } } return false; }
+function openQueries(c){ return (c.queries||[]).filter(function(q){return q.status==="Open";}); }
+
+function anchorDate(c,from){ if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
+function deadlines(c){ var out=[]; if(c.lifecycle==="settled")return out;
+ if(c.lifecycle==="active"&&!hasOutcome(c)){
+   var mInt=findItem(intimKey(c));
+   if(mInt&&!itemDone(c,mInt)){ var a=anchorDate(c,"adm")||parseDate(c.d.mot_accDate); if(a){ var due=new Date(a);due.setDate(due.getDate()+1); out.push({label:"Intimate the claim",due:due}); } }
+   stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.tat||itemDone(c,it))return; var an=anchorDate(c,it.tat.from); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+it.tat.days); out.push({label:friendly(it),due:due}); }); });
+ }
+ if((c.lifecycle==="ombudsman")||(c.lifecycle==="active"&&["reject","dispute"].indexOf(curStatus(c))>=0)){ DISPUTE_ITEMS.forEach(function(it){ if(!it.tat||itemDone(c,it))return; var an=anchorDate(c,it.tat.from); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+it.tat.days); out.push({label:friendly(it),due:due,noAlert:it.tat.noAlert}); }); }
+ (c.queries||[]).forEach(function(q){ if(q.status==="Open"&&q.dueBy){ var d=parseDate(q.dueBy); if(d)out.push({label:"Reply to insurer "+(q.type||"query").toLowerCase(),due:d,query:true}); } });
+ (c.subs||[]).forEach(function(s){ if(s.collect)return; var an=parseDate(c.d.d_dchDate||c.d.dchEst); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+75); out.push({label:"Collect "+s.type.toLowerCase()+" papers",due:due}); });
+ out.forEach(function(o){ o.left=daysBetween(o.due,TODAY); }); out.sort(function(a,b){return a.due-b.due;}); return out; }
+function nextDeadline(c){ var d=deadlines(c); return d.length?d[0]:null; }
+
+/* plain-language instruction from an item */
+function friendly(it){ var L=it.label; var m=L.match(/^([A-Za-z &\/]+): (.+)$/);
+ if(m)return m[1].trim()+" the "+m[2];
+ if(it.type==="date"||it.type==="num")return "Enter the "+L;
+ return L; }
+/* the single next action for a claim, in plain words + timing */
+function nextAction(c){
+ if(c.lifecycle==="settled")return {cls:"ok",ar:"✓",html:"Claim settled & closed"};
+ if(c.lifecycle==="ombudsman"){ if(!c.d.d_firstComm)return {cls:"ov",ar:"⚑",html:"<b>Set the 1st communication date with the insurer</b> to start the escalation ladder"};
+   var fc=parseDate(c.d.d_firstComm); function _due(n){var d=new Date(fc);d.setDate(d.getDate()+n);return d;}
+   if(itemDone(c,findItem("m_ombudsman")))return {cls:"",ar:"⚑",html:"<b>At Ombudsman</b> — case filed"+(c.d.omb_id?" ("+esc(c.d.omb_id)+")":"")+"; hearing tentative (~1.5 yr) — keep monthly follow-up"};
+   if(itemDone(c,findItem("m_igms"))){var d1=_due(70),l1=daysBetween(d1,TODAY);return {cls:(l1<0?"ov":""),ar:"⚑",html:"<b>File with the Ombudsman (Form VI)</b>"+timeWord(l1,d1)};}
+   if(itemDone(c,findItem("m_insGrievance"))){var d2=_due(45),l2=daysBetween(d2,TODAY);return {cls:(l2<0?"ov":""),ar:"⚑",html:"<b>Escalate on the IRDAI IGMS portal</b> (insurer grievance exhausted)"+timeWord(l2,d2)};}
+   return {cls:"ov",ar:"⚑",html:"<b>Raise a complaint with the insurer's Grievance cell</b> first"+(c.d.d_firstComm?"":"")}; }
+ if(isWaitingMonish(c))return {cls:"wm",ar:"⏳",html:"<b>Your approval needed</b> before submission"};
+ var oq=openQueries(c); if(oq.length){ oq.sort(function(a,b){return (parseDate(a.dueBy)||9e15)-(parseDate(b.dueBy)||9e15);}); var q=oq[0]; var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
+   return {cls:(left!=null&&left<0?"ov":""),ar:"✉",html:"<b>Reply to the insurer "+esc((q.type||"query").toLowerCase())+"</b>"+(left!=null?timeWord(left,due):"")}; }
+ var cs=currentStep(c);
+ if(cs){ var nd=nextDeadline(c); var instr=friendly(cs.item);
+   var dl=null; if(cs.item.tat){ var an=anchorDate(c,cs.item.tat.from); if(an){ dl=new Date(an); dl.setDate(dl.getDate()+cs.item.tat.days); } }
+   else if((cs.item.k==="m_intimate"||cs.item.k==="m_preauth")){ var a=anchorDate(c,"adm"); if(a){ dl=new Date(a); dl.setDate(dl.getDate()+1); instr="Intimate the claim"; } }
+   var left=dl?daysBetween(dl,TODAY):null;
+   return {cls:(left!=null&&left<0?"ov":""),ar:"➡",html:"<b>"+esc(instr)+"</b>"+(left!=null?timeWord(left,dl):"")}; }
+ var st=curStatus(c);
+ if(st==="reject")return {cls:"ov",ar:"⚑",html:"<b>Rejected</b> — escalate to the insurer's Grievance cell, or mark Settled if resolved"};
+ if(st==="dispute")return {cls:"ov",ar:"⚑",html:"<b>In dispute</b> — pursue the recoverable amount / escalate to Grievance"};
+ return {cls:"ok",ar:"✓",html:"File submitted — <b>record the insurer's response</b> (Settled / Partial / Rejected / Query)"};
+}
+function timeWord(left,d){ if(left<0)return " — <b style='color:var(--bad)'>overdue, was due "+fmtDate(d)+" ("+(-left)+"d ago)</b>"; if(left===0)return " — <b>due today ("+fmtDate(d)+")</b>"; return " — "+left+" day"+(left===1?"":"s")+" left (by "+fmtDate(d)+")"; }
+function timing(nd){ if(nd.left<0)return " — overdue "+(-nd.left)+"d"; if(nd.left===0)return " — due today"; return " — "+nd.left+"d left"; }
+
+/* views */
+var MAIN="onboard", SUB="all";
+var SUBS=[["all","All"],["intimation","Intimation"],["collection","Collection Pending"],["submission","Submission Pending"],["inprocess","In Process"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"]];
+function onboardMatch(c,sub){ if(c.lifecycle!=="active"||c.kind==="prepost")return false; if(sub==="all")return true; return curStatus(c)===sub; }
+function mainList(main){
+ if(main==="prepost")return CLAIMS.filter(function(c){return c.kind==="prepost";});
+ if(main==="settled")return CLAIMS.filter(function(c){return c.lifecycle==="settled";});
+ if(main==="ombudsman")return CLAIMS.filter(function(c){return c.lifecycle==="ombudsman";});
+ return CLAIMS.filter(function(c){return c.lifecycle==="active"&&c.kind!=="prepost";}); }
+/* parent / child links by Claim & Intimation ID */
+function childrenOf(c){ var pid=idOf(c); if(!pid)return []; return CLAIMS.filter(function(k){return k.kind==="prepost"&&k.parentId&&k.parentId===pid;}); }
+function parentOf(c){ if(c.kind!=="prepost"||!c.parentId)return null; for(var i=0;i<CLAIMS.length;i++){ var m=CLAIMS[i]; if(m.kind!=="prepost"&&idOf(m)===c.parentId)return m; } return null; }
+
+function save(){ try{ var slim=CLAIMS.map(function(c){return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,_new:c._new};}); localStorage.setItem("claimsdesk",JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,claims:slim})); }catch(e){} }
+function migrate(c){ c.d=c.d||{}; c.cm=c.cm||[]; c.subs=c.subs||[]; c.queries=c.queries||[]; c.F=c.F||{}; if(!c.lifecycle)c.lifecycle="active"; if(c.statusManual===undefined)c.statusManual=""; if(["partial","inappropriate","disputed"].indexOf(c.statusManual)>=0)c.statusManual="dispute"; if(["inprocess","collection","intimation","submission","query"].indexOf(c.statusManual)>=0)c.statusManual=""; if(!c.kind)c.kind="main"; if(!c.cat)c.cat="health"; if(c.parentId===undefined)c.parentId=""; recompute(c); return c; }
+function load(){ try{ var s=JSON.parse(localStorage.getItem("claimsdesk"));
+ if(s&&s.claims&&s.claims.length){
+   if(s.seedVersion===SEED_VERSION){ CLAIMS=s.claims.map(migrate); return true; }
+   buildFromSeed(); var added=s.claims.filter(function(c){return c._new;}).map(migrate); if(added.length)CLAIMS=added.concat(CLAIMS); save(); return true;
+ } }catch(e){} return false; }
+function resetData(){ if(!confirm("Reset to the original 243 tracker claims? This clears claims you added and edits made in this browser.")){return;} try{localStorage.removeItem("claimsdesk");}catch(e){} buildFromSeed(); MAIN="onboard"; SUB="all"; document.getElementById("q").value=""; render(); toast("↻ Reset to the original tracker data"); }
+
+function mainTabsHtml(){ var t=[["onboard","Onboard",mainList("onboard").length],["settled","Settled",mainList("settled").length],["ombudsman","Ombudsman",mainList("ombudsman").length],["prepost","Pre & Post",mainList("prepost").length]];
+ return t.map(function(x){return '<button class="'+(MAIN===x[0]?"on":"")+'" onclick="setMain(\''+x[0]+'\')">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join(""); }
+function subTabsHtml(){ if(MAIN!=="onboard")return ""; return SUBS.map(function(v){ var n=CLAIMS.filter(function(c){return onboardMatch(c,v[0]);}).length; return '<button class="'+(SUB===v[0]?"on":"")+'" onclick="setSubtab(\''+v[0]+'\')">'+v[1]+'<span class="cnt">'+n+'</span></button>'; }).join(""); }
+function setMain(m){ MAIN=m; SUB="all"; render(); }
+function setSubtab(s){ SUB=s; render(); }
+function kpiHtml(){ var n=CLAIMS.length; var active=mainList("onboard").length; var waiting=CLAIMS.filter(isWaitingMonish).length;
+ var overdue=CLAIMS.filter(function(c){var d=nextDeadline(c);return d&&d.left<0;}).length;
+ var lodged=CLAIMS.reduce(function(a,c){return a+(num(c.d.lodged)||0);},0); var ded=CLAIMS.reduce(function(a,c){return a+(num(c.d.ded)>0?num(c.d.ded):0);},0);
+ var k=[["",n,"Total claims"],["a",active,"On board"],["w",waiting,"Waiting for me"],["b",overdue,"Overdue"],["g",money(lodged),"Lodged"],["b",money(ded),"Deductions"]];
+ return k.map(function(x){return '<div class="kpi '+x[0]+'"><div class="n">'+x[1]+'</div><div class="l">'+x[2]+'</div></div>';}).join(""); }
+function gv(id){ var e=document.getElementById(id); return e?e.value:""; }
+function clearFilters(){ ["q","fRoute","fStatus","fIns","fResp"].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=""; }); render(); }
+function filtered(){ var q=(gv("q")||"").toLowerCase(); var fr=gv("fRoute"), fst=gv("fStatus"), fi=gv("fIns"), fp=gv("fResp"), so=gv("fSort");
+ var list=mainList(MAIN); if(MAIN==="onboard")list=list.filter(function(c){return onboardMatch(c,SUB);});
+ if(fr)list=list.filter(function(c){return c.route===fr;});
+ if(fst)list=list.filter(function(c){return dispStatus(c)===fst;});
+ if(fi)list=list.filter(function(c){return c.ins===fi;});
+ if(fp)list=list.filter(function(c){return c.resp===fp;});
+ if(q)list=list.filter(function(c){return (c.nm+" "+idOf(c)+" "+c.ins+" "+(c.tpa||"")+" "+(c.d.hosp||"")+" "+(c.d.diag||"")+" "+(c.resp||"")).toLowerCase().indexOf(q)>=0;});
+ if(so==="name")list.sort(function(a,b){return a.nm.localeCompare(b.nm);});
+ else if(so==="lodged")list.sort(function(a,b){return (num(b.d.lodged)||0)-(num(a.d.lodged)||0);});
+ else if(so==="settled")list.sort(function(a,b){return (num(b.d.settled)||0)-(num(a.d.settled)||0);});
+ else if(so==="ded")list.sort(function(a,b){return (num(b.d.ded)||0)-(num(a.d.ded)||0);});
+ else if(so==="recent")list.sort(function(a,b){ var da=parseDate(a.F["Status Update Date"])||new Date(0), db=parseDate(b.F["Status Update Date"])||new Date(0); return db-da; });
+ else list.sort(function(a,b){ var da=nextDeadline(a),db=nextDeadline(b); return (da?da.left:9999)-(db?db.left:9999); });
+ return list; }
+
+function byId(uid){ for(var i=0;i<CLAIMS.length;i++)if(CLAIMS[i].uid===uid)return CLAIMS[i]; return null; }
+function stripPfx(s){ return s.replace(/^[A-Za-z &\/]+: /,""); }
+
+/* the card's action button = the single NEXT step in the chain (not a jump to Settled).
+   Outcome buttons (Settled/Partial/…) only appear once the file is actually submitted (In Process). */
+function cardCTA(c){ var uid=c.uid;
+ if(isWaitingMonish(c)) return {p:'<button class="go" onclick="openClaim(\''+uid+'\')">⏳ Awaiting your approval</button>',t:''};
+ if(openQueries(c).length) return {p:'<button class="go" onclick="openResponse(\''+uid+'\')">✉ Reply to query</button>',t:''};
+ if(hasDisputeOutcome(c)) return {p:'<button class="dis" onclick="openEscalate(\''+uid+'\')">🚨 Escalate</button>',t:'<button class="set" onclick="recordSettle(\''+uid+'\')">✓ Settled</button>'};
+ var cs=currentStep(c);
+ if(cs){ var k=cs.item.k;
+   if(k==="c_preauthok") return {p:'<button class="go" onclick="openResponse(\''+uid+'\')">📨 Record initial approval</button>',t:''};
+   if(k==="c_finalauth"||k==="c_ppappr") return {p:'<button class="go" onclick="openResponse(\''+uid+'\')">📨 Record insurer response</button>',t:''};
+   if(cs.item.type==="check"&&!cs.item.sub) return {p:'<button class="go" onclick="quickAdvance(\''+uid+'\')">✓ '+esc(stripPfx(cs.item.label))+'</button>',t:''};
+   return {p:'<button class="go" onclick="openClaim(\''+uid+'\')">➡ '+esc(friendly(cs.item))+'</button>',t:''};
+ }
+ if(responseReady(c)) return {p:'<button class="go" onclick="openResponse(\''+uid+'\')">📨 Record insurer response</button>',t:''};
+ return {p:'',t:''};
+}
+function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
+ var idv=idOf(c); var polName=c.polLink?(' <span title="Policy copy attached">📎</span>'):"";
+ var nameClick=c.polLink?("window.open('"+esc(c.polLink)+"','_blank')"):("openClaim('"+c.uid+"')");
+ var bal=isReimbBalance(c); var catPfx=c.cat==="motor"?"MOTOR · ":""; var rbadge=bal?"CASHLESS → REIMB BALANCE":(catPfx+(c.route==="cashless"?"CASHLESS":"REIMBURSEMENT"));
+ var insrow='<div class="idrow insrow"><span>'+(c.cat==="motor"?"🚗":"🏢")+' '+esc(c.ins||"—")+(c.tpa&&c.tpa!=="Others"?" · "+esc(c.tpa):"")+'</span><span class="routebadge '+(c.route==="cashless"?"cash":"reimb")+'"'+(bal?' style="background:#ede9fe;color:#5b21b6"':'')+'>'+rbadge+'</span></div>';
+ var idrow='<div class="idrow" title="'+esc(idv||"pending")+'"><span>Claim &amp; Intimation ID</span><b>'+(idv?esc(idv):"pending")+'</b></div>';
+ var dates='<div class="datarow">'
+   +'<div class="dbox"><div class="v">'+esc(c.d.d_admDate||c.d.admEst?fmtDate(c.d.d_admDate||c.d.admEst):"—")+'</div><div class="k">Admission</div></div>'
+   +'<div class="dbox"><div class="v">'+esc(c.d.d_dchDate?fmtDate(c.d.d_dchDate):"—")+'</div><div class="k">Discharge</div></div></div>';
+ var amts='<div class="amtrow">'
+   +'<div class="amt lodged"><div class="v">'+money(c.d.lodged)+'</div><div class="k">Claim amount</div></div>'
+   +'<div class="amt"><div class="v">'+money(c.d.settled)+'</div><div class="k">Settled</div></div>'
+   +'<div class="amt ded"><div class="v">'+(num(c.d.ded)!=null?money(c.d.ded):"—")+'</div><div class="k">Deduction'+(c.d.dedPct!=null&&num(c.d.ded)>0?' · '+c.d.dedPct+'%':'')+'</div></div></div>';
+ var kids=childrenOf(c);
+ var chips='<div class="metarow"><span class="chip">👤 <b>'+esc(c.resp||"—")+'</b></span>'
+   +(kids.length?'<span class="chip pp">Pre/Post <b>'+kids.length+'</b></span>':'')
+   +(openQueries(c).length?'<span class="chip q">Query <b>'+openQueries(c).length+'</b></span>':'')+'</div>';
+ var rel="";
+ var relS='display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:9px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#f4f3fb;font-size:11.5px;font-weight:700;color:var(--mut)';
+ var vbtn='display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border:1px solid var(--acc);border-radius:7px;background:#fff;color:var(--acc);font-weight:800;font-size:11px;cursor:pointer';
+ if(c.kind==="prepost"){ var par=parentOf(c);
+   rel='<div style="'+relS+'"><span>↳ Pre/Post of <b style="color:var(--ink,#1c1c28)">'+esc(par?par.nm:(c.parentId||"—"))+'</b>'+(c.parentId?' · '+esc(c.parentId):'')+'</span>'+(par?'<button style="'+vbtn+'" onclick="event.stopPropagation();openClaim(\''+par.uid+'\')">↗ Open main claim</button>':'<span style="color:var(--bad)">main claim not found</span>')+'</div>';
+ } else if(kids.length){
+   rel='<div style="'+relS+'"><span>📋 Pre &amp; Post:</span>'+kids.map(function(k){ var ks=deriveStatus(num(k.d.lodged),num(k.d.settled),k.d.dedPct); return '<button style="'+vbtn+'" onclick="event.stopPropagation();openClaim(\''+k.uid+'\')">↗ '+esc(k.id||"pre/post")+' · '+STLAB[k.lifecycle==="settled"?"settled":ks]+'</button>'; }).join("")+'</div>';
+ }
+ var nb='<div class="nextbox '+na.cls+'"><span class="ar">'+na.ar+'</span><span>'+na.html+'</span></div>';
+ var acts;
+ if(c.lifecycle==="settled")acts='<div class="cact"><button class="open" onclick="openClaim(\''+c.uid+'\')">Open</button><button class="reopen" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button></div>';
+ else if(c.lifecycle==="ombudsman")acts='<div class="cact"><button class="open" onclick="openClaim(\''+c.uid+'\')">Open</button><button class="set" onclick="markSettled(\''+c.uid+'\')">✓ Settled</button><button class="reopen" onclick="reopen(\''+c.uid+'\')">↩ Board</button></div>';
+ else { var cta=cardCTA(c); acts='<div class="cact">'+cta.p+'<button class="open" onclick="openClaim(\''+c.uid+'\')">Open</button>'+cta.t+'</div>'; }
+ return '<div class="card s-'+ds+'"><div class="barline"></div>'
+   +'<div class="ctop"><div class="ring" style="--p:'+pr.pct+'"><i>'+pr.dn+'/'+pr.tot+'</i></div>'
+   +'<div class="cname"><div class="nm" onclick="'+nameClick+'">'+esc(c.nm)+polName+'</div>'+((c.d.diag||c.diag)?'<div class="sub">'+esc(c.d.diag||c.diag)+'</div>':'')+'</div>'
+   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'+insrow+idrow+dates+amts+chips+rel+nb+acts+'</div>'; }
+function quickAdvance(uid){ var c=byId(uid), cs=currentStep(c); if(!cs){openClaim(uid);return;} var it=cs.item; if(it.type==="check"&&!it.sub){ c.d[it.k]="Yes"; recompute(c); save(); render(); toast("✓ "+esc(c.nm)+" — "+esc(it.label)); if(PANEL_UID===uid)drawPanel(); return; } openClaim(uid); }
+function markSettled(uid){ var c=byId(uid); c.lifecycle="settled"; save(); if(PANEL_UID===uid)drawPanel(); render(); toast("✓ "+esc(c.nm)+" moved to Settled"); }
+function moveDispute(uid){ var c=byId(uid); c.lifecycle="ombudsman"; save(); if(PANEL_UID===uid)drawPanel(); render(); toast("⚑ "+esc(c.nm)+" moved to Ombudsman"); }
+function reopen(uid){ var c=byId(uid); c.lifecycle="active"; save(); if(PANEL_UID===uid)drawPanel(); render(); toast("↩ "+esc(c.nm)+" back on the board"); }
+
+/* ---- sidebar screens + Action Center worklists ---- */
+var SCREEN="board", ACTIVEWL="admitted";
+var WORKLISTS=[
+ {k:"admitted",name:"Currently admitted",ico:"🏥",desc:"Patient in hospital — admission recorded, no discharge yet.",fn:function(c){return c.lifecycle==="active"&&!hasOutcome(c)&&!!(c.d.d_admDate||c.d.admEst)&&!c.d.d_dchDate;}},
+ {k:"intimate",name:"Intimation pending",ico:"📣",urgent:"bad",desc:"Not yet intimated — must be done within 24 hrs of admission / accident.",fn:function(c){return c.lifecycle==="active"&&!hasOutcome(c)&&!itemDone(c,findItem(intimKey(c)));}},
+ {k:"collect",name:"Papers to collect",ico:"📄",urgent:"warn",desc:"Discharged, claim file not yet collected (within 7 days).",fn:function(c){return c.lifecycle==="active"&&!hasOutcome(c)&&c.route==="reimb"&&!!c.d.d_dchDate&&!itemDone(c,findItem("c_collect"));}},
+ {k:"submit",name:"Files to submit",ico:"📤",urgent:"warn",desc:"File prepared & approved, not yet submitted (within 15 days).",fn:function(c){return c.lifecycle==="active"&&!hasOutcome(c)&&itemDone(c,findItem("m_prepare"))&&!itemDone(c,findItem("m_submit"));}},
+ {k:"monish",name:"Waiting for my approval",ico:"⏳",urgent:"warn",desc:"Prepared file / pre-auth awaiting your thumbs-up.",fn:isWaitingMonish},
+ {k:"query",name:"Queries to answer",ico:"✉",urgent:"bad",desc:"Insurer query or objection with a reply still pending.",fn:function(c){return openQueries(c).length>0;}},
+ {k:"overdue",name:"Overdue deadlines",ico:"⚠",urgent:"bad",desc:"Any claim past a time-bound deadline.",fn:function(c){var d=nextDeadline(c);return !!(d&&!d.noAlert&&d.left<0);}},
+ {k:"settle",name:"Settlement to record",ico:"₹",desc:"All steps done — enter the settled amount, then mark settled.",fn:function(c){return c.lifecycle==="active"&&!currentStep(c)&&curStatus(c)==="inprocess";}},
+ {k:"dispute",name:"In Dispute (to pursue)",ico:"⚑",urgent:"bad",desc:"Rejected or partially settled — fighting the insurer for the legit amount; escalate if needed.",fn:function(c){return c.lifecycle==="active"&&["dispute","reject"].indexOf(curStatus(c))>=0;}},
+ {k:"ombudsman",name:"Ombudsman cases",ico:"🚨",urgent:"bad",desc:"Filed with the Ombudsman — keep monthly follow-up.",fn:function(c){return c.lifecycle==="ombudsman";}}
+];
+function setScreen(s,wl){ SCREEN=s; if(wl)ACTIVEWL=wl; render(); }
+function renderSidebar(){
+ var acCount=CLAIMS.filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ if(WORKLISTS[i].fn(c))return true; } return false; }).length;
+ var urgent=CLAIMS.filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ var w=WORKLISTS[i]; if(w.urgent==="bad"&&w.fn(c))return true; } return false; }).length;
+ var h='<div class="sg">Workspace</div><button class="'+(SCREEN==="board"?"on":"")+'" onclick="setScreen(\'board\')"><span class="ic">🗂️</span><span class="lb">Board</span><span class="bg">'+mainList("onboard").length+'</span></button>';
+ h+='<button class="'+(SCREEN==="actions"?"on":"")+'" onclick="setScreen(\'actions\')"><span class="ic">⚡</span><span class="lb">Action Center</span><span class="bg'+(urgent?" bad":"")+'">'+acCount+'</span></button>';
+ h+='<div class="sg">Knowledge</div><button class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
+ h+='<div class="sg">System</div><button class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ document.getElementById("snav").innerHTML=h; }
+function renderAction(){ var wl=null; WORKLISTS.forEach(function(w){if(w.k===ACTIVEWL)wl=w;}); if(!wl){wl=WORKLISTS[0];ACTIVEWL=wl.k;}
+ var list=CLAIMS.filter(wl.fn);
+ var h='<div class="alist"><div class="ahead"><div class="ic">⚡</div><div><h2>Action Center</h2><p>Your worklists — what needs attention across every claim. Pick a list:</p></div></div>';
+ h+='<div class="fld" style="max-width:380px;margin:6px 0 2px"><label>Choose a worklist</label><select onchange="setScreen(\'actions\',this.value)">'+WORKLISTS.map(function(w){ var n=CLAIMS.filter(w.fn).length; return '<option value="'+w.k+'"'+(ACTIVEWL===w.k?" selected":"")+'>'+esc(w.name)+' ('+n+')</option>'; }).join("")+'</select></div>';
+ h+='<div class="ahead" style="margin-top:6px"><div class="ic">'+wl.ico+'</div><div><h2 style="font-size:16px">'+esc(wl.name)+'</h2><p>'+esc(wl.desc)+'</p></div><div class="ct">'+list.length+'</div></div>';
+ h+='<div class="board">'+(list.length?list.map(cardHtml).join(""):'<div class="empty"><div class="big">✓</div><div>Nothing here right now — all clear.</div></div>')+'</div></div>';
+ document.getElementById("actionScreen").innerHTML=h; }
+function render(){ renderSidebar();
+ var bs=document.getElementById("boardScreen"), asc=document.getElementById("actionScreen");
+ if(SCREEN==="board"){ bs.style.display=""; asc.style.display="none"; document.getElementById("screenTitle").textContent="Board";
+   document.getElementById("maintabs").innerHTML=mainTabsHtml(); document.getElementById("subtabs").innerHTML=subTabsHtml(); document.getElementById("kpis").innerHTML=kpiHtml();
+   var rs=document.getElementById("fResp"); if(rs.options.length<=1){ var staff={}; CLAIMS.forEach(function(c){if(c.resp)staff[c.resp]=1;}); Object.keys(staff).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;rs.appendChild(o);}); }
+   var is=document.getElementById("fIns"); if(is&&is.options.length<=1){ var ins={}; CLAIMS.forEach(function(c){if(c.ins)ins[c.ins]=1;}); Object.keys(ins).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;is.appendChild(o);}); }
+   var list=filtered(), b=document.getElementById("board"), tot=mainList(MAIN).length;
+   var anyFilter=gv("q")||gv("fRoute")||gv("fStatus")||gv("fIns")||gv("fResp")||(MAIN==="onboard"&&SUB!=="all");
+   var fc=document.getElementById("fcount"); if(fc)fc.innerHTML=anyFilter?('Showing <b>'+list.length+'</b> of '+tot):('<b>'+tot+'</b> claim'+(tot===1?'':'s'));
+   if(!list.length)b.innerHTML='<div class="empty"><div class="big">🗂️</div><div>No claims match these filters.</div></div>'; else b.innerHTML=list.map(cardHtml).join("");
+ } else if(SCREEN==="settings"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Settings & Import"; renderSettings(); }
+ else if(SCREEN==="products"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Policies & Products"; renderProducts(); }
+ else { bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Action Center"; renderAction(); }
+ refreshNotif(); }
+
+/* panel */
+var PANEL_UID=null, OPEN_STAGE={};
+function openClaim(uid){ PANEL_UID=uid; OPEN_STAGE={}; OUTCOME_OPEN=""; OD={}; PANEL_STEP=""; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
+function remarksBarHtml(c){ var cm=c.cm||[]; var list=cm.length?cm.slice().reverse().slice(0,8).map(function(m){return '<div class="cmt"><div class="who">'+esc(m.who||"Staff")+' · '+esc(m.when||"")+'</div><div class="tx">'+esc(m.tx)+'</div></div>';}).join(""):'<div style="color:var(--mut);font-size:12px">No remarks yet.</div>';
+ return '<div class="remhd">💬 Remarks'+(cm.length?' ('+cm.length+')':'')+'</div><div class="remlist">'+list+'</div><div class="addcmt"><input id="cmin" placeholder="Add a remark…" onkeydown="if(event.key===\'Enter\')addComment()"/><button class="btn sm" onclick="addComment()">Add</button></div>'; }
+var PANEL_STEP="";
+function keyDetailsHtml(c){ return '<div class="stephd">✎ Key details</div><div class="stepsub">Editable — amounts recalculate live</div>'
+   +editField(c,"nm",c.cat==="motor"?"Insured / Owner Name":"Patient Name","text")+editField(c,"id","Claim & Intimation ID","text")+editField(c,"polLink","Policy Copy link (optional)","text")
+   +'<div class="two">'+editField(c,"route","Route","route")+editField(c,"resp","Responsible","staff")+'</div>'
+   +'<div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div>'
+   +'<div class="two">'+editDField(c,"lodged","Claim Amount (Lodged)","num")+editDField(c,"settled","Amount Settled","num")+'</div>'
+   +'<div class="two">'+editDField(c,"d_admDate","Admission Date","date")+editDField(c,"d_dchDate","Discharge Date","date")+'</div>'+editStatusField(c); }
+function stageOneHtml(c,st){ var unlocked=stageUnlocked(c,st);
+ return '<div class="stephd">'+st.ico+' '+esc(st.name)+'</div><div class="stepsub">'+esc(unlocked?st.hint:"Unlocks after the previous stage is complete")+'</div>'+(unlocked?(stageItemsHtml(c,st)+convertHtml(c,st)):'<div class="gatebox">Complete the previous stage first.</div>'); }
+/* ===================== CLAIM COVERAGE ===================== */
+function covNum(s){ if(s==null)return null; var m=(""+s).replace(/[, ]/g,"").match(/\d+(\.\d+)?/); return m?parseFloat(m[0]):null; }
+function claimProduct(c){ return (typeof prodById==="function"&&c.d.productId)?prodById(c.d.productId):null; }
+function setClaimProduct(v){ var c=byId(PANEL_UID); if(!c)return; c.d.productId=v||""; var p=claimProduct(c); if(p&&!c.ins)c.ins=p.insurer; save(); drawCoverage(); drawPanel(); scheduleRender(); }
+function setCov(k,v,type){ var c=byId(PANEL_UID); if(!c)return; c.d.cov=c.d.cov||{}; if(type==="num")c.d.cov[k]=(v===""?null:covNum(v)); else c.d.cov[k]=v; save(); drawCoverage(); }
+function covIn(cov,k,label,type){ var v=cov[k]==null?"":cov[k]; return '<div class="fld"><label>'+label+'</label><input '+(type==="num"?'type="number" ':'')+'value="'+esc(v)+'" onchange="setCov(\''+k+'\',this.value,\''+(type||"text")+'\')"/></div>'; }
+function coverageHtml(c){
+ var cov=c.d.cov||{}; var p=claimProduct(c);
+ var opts='<option value="">— select product —</option>'+(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){return '<option value="'+x.id+'"'+(c.d.productId===x.id?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join("");
+ var sel='<div class="fld"><label>Policy product</label><select onchange="setClaimProduct(this.value)">'+opts+'</select></div>';
+ if(!p) return '<div class="stephd">📘 Claim coverage</div><div class="stepsub">Pick the policy product to see what it covers.</div>'+sel+'<div class="gatebox">Select a product above. Add products &amp; import policy wordings in <b>Policies &amp; Products</b> (sidebar).</div>';
+ var baseRows=COVGROUPS.map(function(gr){ var rows=gr.f.map(function(f){ var v=p.cov&&p.cov[f[0]]; if(!v)return ""; return '<div class="covrow"><div class="ck">'+esc(f[1])+'</div><div class="cvv">'+esc(v)+'</div></div>'; }).join(""); return rows?('<div class="covgrp">'+esc(gr.g)+'</div>'+rows):""; }).join("");
+ if(!baseRows)baseRows='<div style="color:var(--mut);font-size:12px;padding:8px 10px">No coverage details yet — import a policy wording / brochure (or type them) in <b>Policies &amp; Products</b>.</div>';
+ var attached=!!c.polLink;
+ var attachLine='<div class="covnote'+(attached?' ok':'')+'">'+(attached?'📎 Policy copy attached — fill the policy-specific overrides below for an exact picture.':'No policy copy attached — showing the product’s standard coverage only. Add the Policy Copy link in Key details, then confirm this policy’s waiting periods / riders / deductible below.')+'</div>';
+ var ov='<div class="sl" style="margin-top:14px">This policy’s specifics (overrides the baseline)</div>'
+   +'<div class="two">'+covIn(cov,"deductible","Deductible (₹ — override)","num")+covIn(cov,"copay","Co-pay (% — override)","num")+'</div>'
+   +'<div class="two">'+covIn(cov,"waitingExcl","Under waiting period (₹ not payable)","num")+covIn(cov,"fresh","Fresh / Ported","text")+'</div>'
+   +covIn(cov,"riders","Riders (e.g. no-waiting, room-rent waiver)","text")+covIn(cov,"notes","Other policy notes","text");
+ var L=num(c.d.lodged); var ded=(cov.deductible!=null?cov.deductible:covNum(p.cov&&p.cov.deductible))||0;
+ var copay=(cov.copay!=null?cov.copay:covNum(p.cov&&p.cov.copay))||0; var wait=cov.waitingExcl||0;
+ var est="";
+ if(L!=null){ var base=L-wait-ded; if(base<0)base=0; var copayAmt=copay?Math.round(base*copay/100):0; var adm=base-copayAmt;
+   est='<div class="covcalc"><div class="cct">Estimated admissible <span>on entered values</span></div>'
+     +'<div class="ccr"><span>Claim amount (lodged)</span><b>'+money(L)+'</b></div>'
+     +(wait?'<div class="ccr neg"><span>− Under waiting period</span><b>−'+money(wait)+'</b></div>':'')
+     +(ded?'<div class="ccr neg"><span>− Deductible</span><b>−'+money(ded)+'</b></div>':'')
+     +(copay?'<div class="ccr neg"><span>− Co-pay ('+copay+'%)</span><b>−'+money(copayAmt)+'</b></div>':'')
+     +'<div class="ccr tot"><span>Likely admissible</span><b>'+money(adm)+'</b></div>'
+     +'<div class="covsmall">Estimate only — verify against the final bill &amp; policy wording. Room-rent proportionate deduction and non-medical items are not auto-included.</div></div>';
+ } else est='<div class="covsmall" style="margin-top:12px">Enter the claim amount (Key details) to get an estimated admissible figure.</div>';
+ return '<div class="stephd">📘 Claim coverage</div><div class="stepsub">What '+esc(p.name)+' covers, and this policy’s specifics.</div>'+sel+attachLine
+   +'<div class="sl" style="margin-top:12px">Product baseline — '+esc(p.name)+(c.polLink?' · <a href="'+esc(c.polLink)+'" target="_blank">open policy copy</a>':'')+'</div><div class="covtbl">'+baseRows+'</div>'+ov+est;
+}
+var COV_OPEN=false;
+function toggleCoverage(){ var c=byId(PANEL_UID); if(!c)return; COV_OPEN=!COV_OPEN; var cp=document.getElementById("covpanel");
+ if(COV_OPEN){ drawCoverage(); cp.classList.add("on"); } else { cp.classList.remove("on"); } drawPanel(); }
+function drawCoverage(){ var c=byId(PANEL_UID); if(!c)return; var cp=document.getElementById("covpanel"); var prev=0; var ob=cp.querySelector(".pbody"); if(ob)prev=ob.scrollTop;
+ cp.innerHTML='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--acc);font-weight:800">🛡 CLAIM COVERAGE</div><div style="font-weight:800;font-size:15px;margin-top:2px">'+esc(c.nm)+'</div></div><div class="x" onclick="toggleCoverage()">×</div></div><div class="pbody">'+coverageHtml(c)+'</div>';
+ var nb=cp.querySelector(".pbody"); if(nb)nb.scrollTop=prev; }
+function shortHint(h){ h=h||""; return h.length>56?h.slice(0,54)+"…":h; }
+function panelSteps(c){
+ var steps=[{id:'ov',label:'Key details',ico:'✎',sub:'Patient, insurer, route & amounts',html:keyDetailsHtml(c)}];
+ stagesFor(c).forEach(function(st){ var done=stageDone(c,st),locked=!stageUnlocked(c,st); var dn=0,tot=0; st.items.forEach(function(it){if(it.req){tot++;if(itemDone(c,it))dn++;}});
+   steps.push({id:'st_'+st.id,label:st.name,ico:st.ico,done:done,locked:locked,cv:(tot?dn+'/'+tot:''),sub:done?'Completed':(locked?'Unlocks after the previous stage':shortHint(st.hint)),html:stageOneHtml(c,st)}); });
+ if(c.lifecycle==="active") steps.push({id:'resp',label:'Insurer Response',ico:'📨',sub:responseReady(c)?'Record Settled / Partial / Rejected / Query':'Available once the file is submitted',html:responseSectionHtml(c)});
+ if((c.lifecycle==="ombudsman")||(c.lifecycle==="active"&&hasDisputeOutcome(c))) steps.push({id:'esc',label:'Escalation',ico:'🚨',sub:'Grievance → IRDAI IGMS → Ombudsman',html:disputeSectionHtml(c)});
+ if(c.cat!=="motor") steps.push({id:'pp',label:'Pre & Post',ico:'📋',sub:'Linked pre/post claims',html:prePostHtml(c)});
+ steps.push({id:'data',label:'All tracker fields',ico:'📊',sub:'Every original Excel column',html:allFieldsHtml(c)});
+ return steps; }
+function defaultPanelStep(c){ if(c.lifecycle==="active"){ var cs=currentStep(c); if(cs)return 'st_'+cs.stage.id; if(responseReady(c))return 'resp'; } if(c.lifecycle==="ombudsman")return 'esc'; return 'ov'; }
+function drawPanel(){ var c=byId(PANEL_UID); if(!c)return; var prev=0; var op=document.querySelector("#panel .pbody"); if(op)prev=op.scrollTop;
+ var steps=panelSteps(c); var ids=steps.map(function(s){return s.id;});
+ if(!PANEL_STEP||ids.indexOf(PANEL_STEP)<0)PANEL_STEP=defaultPanelStep(c);
+ if(ids.indexOf(PANEL_STEP)<0)PANEL_STEP=steps[0].id;
+ var ds=dispStatus(c), pr=progress(c), idv=idOf(c);
+ var h='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--mut);font-weight:700">'+(idv?('CLAIM &amp; INTIMATION #'+esc(idv)):'ID PENDING — set at intimation')+(c.cat==="motor"?' · 🚗 MOTOR':'')+'</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(c.nm)+(c.polLink?' <a href="'+esc(c.polLink)+'" target="_blank" style="font-size:13px">📎</a>':'')+'</div></div><button class="shield'+(COV_OPEN?" on":"")+'" onclick="toggleCoverage()" title="Claim coverage">🛡</button><div class="x" onclick="closeAll()">×</div></div>';
+ var ctx='<div class="pctx2"><div class="amts"><div class="a"><div class="v">'+money(c.d.lodged)+'</div><div class="k">Claim amount</div></div><div class="a"><div class="v">'+money(c.d.settled)+'</div><div class="k">Settled</div></div><div class="a ded"><div class="v">'+(num(c.d.ded)!=null?money(c.d.ded):"—")+'</div><div class="k">Deduction'+(c.d.dedPct!=null&&num(c.d.ded)>0?' · '+c.d.dedPct+'%':'')+'</div></div></div>'
+   +'<div class="pills"><span class="pz">'+STLAB[ds]+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span><span class="pz">👤 '+esc(c.resp||"—")+'</span>'+(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')+'</div></div>';
+ var nb=""; if(c.lifecycle==="active"){ var na2=nextAction(c); nb='<div class="nextbox '+na2.cls+'" style="margin:0 0 14px"><span class="ar">'+na2.ar+'</span><span>'+na2.html+'</span></div>'; }
+ var tl='<div class="tline">'+steps.map(function(s){
+   var state=s.done?'done':(s.locked?'lock':(s.id===PANEL_STEP?'cur':'')); var open=(s.id===PANEL_STEP)?' open':'';
+   var mark=s.done?'✓':(s.locked?'🔒':(s.id===PANEL_STEP?'●':''));
+   return '<div class="tlx '+state+open+'"><div class="node">'+mark+'</div><div class="tlbody"><div class="tlhead" onclick="this.parentNode.parentNode.classList.toggle(\'open\')"><div class="tt">'+esc(s.label)+(s.cv?' <span class="tcv">'+s.cv+'</span>':'')+'</div><div class="ts">'+esc(s.sub||"")+'</div></div><div class="tlexp">'+s.html+'</div></div></div>'; }).join("")+'</div>';
+ document.getElementById("panel").innerHTML=h+ctx+'<div class="pbody">'+nb+tl+'</div><div class="premarks">'+remarksBarHtml(c)+'</div>';
+ var np=document.querySelector("#panel .pbody"); if(np)np.scrollTop=prev; }
+/* ===================== INSURER RESPONSE — outcome engine ===================== */
+var OUTCOME_OPEN="", OD={};
+function responseReady(c){ if(c.statusManual||["reject","dispute","settled"].indexOf(curStatus(c))>=0)return true; return submittedToInsurer(c); }
+function isReimbBalance(c){ return c.route==="cashless"&&!!c.d.reimbLeg; }
+function canPivot(c){ return c.route==="cashless"&&!c.d.reimbLeg&&["reject","dispute"].indexOf(curStatus(c))>=0; }
+function cashlessPreAuthPhase(c){ return c.cat!=="motor"&&!c.d.reimbLeg&&c.route==="cashless"&&c.d.c_preauthok!=="Yes"; }
+var REJ_REASONS=["Non-disclosure of PED","Blacklisted / non-network hospital","Policy exclusion / waiting period","Insufficient / deficient documents","Non-medical / cosmetic","Other"];
+var PARTIAL_NEXT=["Re-submit to insurer","Re-follow-up with insurer","Escalate to Grievance cell"];
+function outcomeBtns(c){ var pre=cashlessPreAuthPhase(c);
+ var defs=pre?[["initappr","✅ Initial Approval","#16a34a"],["query","✉ Query","#b45309"],["reject","⛔ Rejected","#dc2626"]]
+              :[["settled","✓ Settled","#16a34a"],["partial","◐ Partially Settled","#b45309"],["reject","⛔ Rejected","#dc2626"],["query","✉ Query","#4f46e5"]];
+ return '<div style="display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 4px">'+defs.map(function(d){ var on=OUTCOME_OPEN===d[0]; return '<button onclick="openOutcome(\''+d[0]+'\')" style="flex:1;min-width:120px;padding:9px 10px;border-radius:9px;border:1.5px solid '+d[2]+';background:'+(on?d[2]:'#fff')+';color:'+(on?'#fff':d[2])+';font-weight:800;font-size:12.5px;cursor:pointer">'+d[1]+'</button>'; }).join("")+'</div>'; }
+function odIn(k,label,type,req,opts){ var v=OD[k]==null?"":OD[k];
+ if(type==="select"){ return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><select onchange="odSet(\''+k+'\',this.value)"><option value="">— select —</option>'+opts.map(function(o){return '<option'+(v===o?" selected":"")+'>'+esc(o)+'</option>';}).join("")+'</select></div>'; }
+ if(type==="date")return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><input type="date" value="'+esc(v)+'" onchange="odSet(\''+k+'\',this.value)"/></div>';
+ if(type==="num")return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="odSet(\''+k+'\',this.value)"/></div>';
+ return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><input value="'+esc(v)+'" onchange="odSet(\''+k+'\',this.value)"/></div>'; }
+function outcomeFormHtml(c,kind){ var f="";
+ if(kind==="settled")f='<div class="sl">Settled — enter the amounts (mandatory). Deduction = Lodged − Settled.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false);
+ else if(kind==="partial")f='<div class="sl">Partially settled — part is a legit deduction, part was wrongly deducted and is recoverable.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled (received)","num",true)+'</div><div class="two">'+odIn("legitDed","Legit deduction (accepted)","num",false)+odIn("recoverable","Wrongly deducted — to claim back","num",false)+'</div>'+odIn("partialNext","Next action","select",false,PARTIAL_NEXT)+odIn("setlDate","Settlement Date","date",false);
+ else if(kind==="reject")f='<div class="sl">Rejected — record the reason; the claim stays on the board to escalate.</div>'+odIn("rejReason","Rejection reason","select",true,REJ_REASONS)+odIn("rejNote","Details / note","text",false)+odIn("rejDate","Rejection Date","date",false);
+ else if(kind==="query")f='<div class="sl">Insurer raised a query / requirement. Reply by their deadline; the claim stays In Process.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qdue","Reply by (insurer deadline)","date",true);
+ else if(kind==="initappr")f='<div class="sl">Cashless pre-auth got initial approval (usually ~50-60%). Record the amounts; this unlocks admission & final authorisation.</div><div class="two">'+odIn("claimAmt","Claim Amount (estimated)","num",true)+odIn("initAmt","Initial approved amount","num",true)+'</div>'+odIn("note","Note","text",false);
+ return '<div class="qcard" style="margin-top:4px">'+f+'<div class="subadd"><button onclick="confirmOutcome(\''+kind+'\')">✓ Confirm</button><button onclick="cancelOutcome()" style="background:#eee;color:#444">Cancel</button></div></div>'; }
+function recordedResponseHtml(c){ var st=curStatus(c);
+ if(st==="settled")return '<div class="gatebox" style="background:#eafaf0;border-color:#b7ebcb;color:#166534">Recorded: <b>Settled</b> — '+money(c.d.settled)+' of '+money(c.d.lodged)+(num(c.d.ded)!=null?' (deduction '+money(c.d.ded)+')':'')+'.</div>';
+ if(st==="reject")return '<div class="gatebox" style="background:#fdecec;border-color:#f6c9c9;color:#991b1b">Recorded: <b>Rejected</b>'+(c.d.rejReason?' — '+esc(c.d.rejReason):'')+(c.d.rejNote?' ('+esc(c.d.rejNote)+')':'')+'. Escalate below if unjust.</div>';
+ if(st==="dispute")return '<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">Recorded: <b>Partially Settled / In Dispute</b> — received '+money(c.d.settled)+' of '+money(c.d.lodged)+(num(c.d.recoverable)!=null?', <b>'+money(c.d.recoverable)+'</b> to recover':'')+(c.d.partialNext?'. Next: '+esc(c.d.partialNext):'')+'.</div>';
+ if(st==="query")return '<div class="gatebox" style="background:#eef0ff;border-color:#cfd6ff;color:#3730a3">Recorded: <b>Query open</b> — reply to the insurer (see Queries below). Claim stays In Process.</div>';
+ return '<div class="gatebox">In Process — file is with the insurer. Record their response when it arrives.</div>'; }
+function responseSectionHtml(c){ if(c.lifecycle!=="active")return "";
+ var ready=responseReady(c);
+ var head='<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">📨</div><div><div class="t">Insurer Response'+(isReimbBalance(c)?' <span style="font-size:10px;background:#ede9fe;color:#5b21b6;padding:2px 7px;border-radius:20px;font-weight:800">BALANCE VIA REIMBURSEMENT</span>':'')+'</div><div class="sm">'+(cashlessPreAuthPhase(c)?"Pre-auth outcome: Initial Approval / Query / Rejected":"Record the insurer’s response: Settled / Partial / Rejected / Query")+'</div></div><div class="caret">▸</div></div><div class="sbody">';
+ if(!ready)return head+'<div class="gatebox">Available once the '+(c.route==="cashless"?"pre-auth":"file")+' is submitted. Finish the steps above first.</div></div></div>';
+ var body=recordedResponseHtml(c)+outcomeBtns(c)+(OUTCOME_OPEN?outcomeFormHtml(c,OUTCOME_OPEN):"")+queryBlock(c);
+ return head+body+'</div></div>'; }
+function queryBlock(c){ if(!(c.queries&&c.queries.length))return ""; var body=(c.queries||[]).map(function(q,i){ var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
+   return '<div class="qcard"><div class="sct"><span class="tg q">'+esc(q.type||"Query")+'</span>'+(q.status==="Open"&&left!=null?'<span class="pill '+(left<0?"reject":"partial")+'" style="font-size:10px">'+(left<0?("Overdue "+(-left)+"d"):(left+"d left"))+'</span>':'<span class="pill '+(q.status==="Resolved"?"settled":"inprocess")+'" style="font-size:10px">'+esc(q.status)+'</span>')+'<div class="rm" onclick="removeQuery('+i+')">×</div></div>'
+     +'<div class="subf"><label>What the insurer asked</label><input value="'+esc(q.desc||"")+'" onchange="setQuery('+i+',\'desc\',this.value)"/></div>'
+     +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
+     +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
+ return '<div class="sl" style="margin-top:10px">Open / past queries — reply by the insurer’s deadline (stacks Query → Repeated → Objection)</div>'+body; }
+function openOutcome(kind){ var c=byId(PANEL_UID); if(!c)return; OUTCOME_OPEN=kind; OD={}; PANEL_STEP="resp";
+ if(kind==="settled"||kind==="partial"){ if(c.d.lodged!=null)OD.lodged=c.d.lodged; if(c.d.settled!=null)OD.settled=c.d.settled; }
+ if(kind==="initappr"&&c.d.lodged!=null)OD.claimAmt=c.d.lodged;
+ drawPanel(); }
+function cancelOutcome(){ OUTCOME_OPEN=""; OD={}; drawPanel(); }
+function odSet(k,v){ OD[k]=v; }
+function _d(iso){ return iso?fmtDate(new Date(iso+"T00:00:00")):""; }
+function confirmOutcome(kind){ var c=byId(PANEL_UID); if(!c)return;
+ function miss(ks){ for(var i=0;i<ks.length;i++){ var v=OD[ks[i]]; if(v==null||(""+v).trim()==="")return true; } return false; }
+ if(kind==="settled"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
+   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="settled"; c.statusManual="settled"; recompute(c); c.lifecycle="settled"; }
+ else if(kind==="partial"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
+   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); c.d.legitDed=num(OD.legitDed); c.d.recoverable=num(OD.recoverable); c.d.partialNext=OD.partialNext||""; if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="partial"; c.statusManual="dispute"; if(!c.d.d_firstComm&&OD.setlDate)c.d.d_firstComm=_d(OD.setlDate); recompute(c); }
+ else if(kind==="reject"){ if(miss(["rejReason"])){ toast("Pick the rejection reason"); return; }
+   c.d.rejReason=OD.rejReason; c.d.rejNote=OD.rejNote||""; if(OD.rejDate)c.d.rejDate=_d(OD.rejDate); c.d.outcome="reject"; c.statusManual="reject"; if(!c.d.d_firstComm)c.d.d_firstComm=_d(OD.rejDate)||fmtDate(TODAY); }
+ else if(kind==="query"){ if(miss(["qstatement","qdue"])){ toast("Enter the query statement and the reply-by date"); return; }
+   c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:OD.qstatement,dueBy:_d(OD.qdue),status:"Open"}); c.d.outcome=""; c.statusManual=""; }
+ else if(kind==="initappr"){ if(miss(["claimAmt","initAmt"])){ toast("Enter the claim amount and the initial approved amount"); return; }
+   c.d.lodged=num(OD.claimAmt); c.d.initAmt=num(OD.initAmt); c.d.c_preauthok="Yes"; c.d.ppInitNote=OD.note||""; c.statusManual=""; recompute(c); }
+ OUTCOME_OPEN=""; OD={}; save(); drawPanel(); scheduleRender();
+ toast(kind==="settled"?("✓ "+esc(c.nm)+" marked Settled"):kind==="partial"?("◐ "+esc(c.nm)+" — In Dispute (recover "+money(c.d.recoverable)+")"):kind==="reject"?("⛔ "+esc(c.nm)+" marked Rejected"):kind==="query"?("✉ Query added for "+esc(c.nm)+" — claim In Process"):("✅ "+esc(c.nm)+" — initial approval recorded")); }
+function openResponse(uid){ openClaim(uid); OUTCOME_OPEN=""; PANEL_STEP="resp"; drawPanel(); }
+function openEscalate(uid){ openClaim(uid); PANEL_STEP="esc"; drawPanel(); }
+function recordSettle(uid){ openClaim(uid); PANEL_STEP="resp"; openOutcome("settled"); }
+/* cashless → reimbursement pivot: the insurer deducted an amount the patient paid upfront;
+   recover only that balance as a reimbursement claim, restarting the operational steps at Collection Pending. */
+function pivotToReimb(uid){ var c=byId(uid); if(c.route!=="cashless"||c.d.reimbLeg)return;
+ var L=num(c.d.lodged),S=num(c.d.settled); var bal=num(c.d.recoverable); if(bal==null)bal=(L!=null&&S!=null)?(L-S):(L!=null?L:null);
+ c.d.caLodged=(c.d.lodged==null?"":c.d.lodged); c.d.caSettled=(c.d.settled==null?"":c.d.settled);
+ c.d.reimbLeg=true; c.d.balanceAmount=bal; c.d.lodged=bal; c.d.settled=null; c.statusManual=""; c.d.outcome="";
+ if(c.cat!=="motor"&&!c.d.d_admDate)c.d.d_admDate=c.d.d_dchDate||c.d.admEst||"";
+ var colKey=c.cat==="motor"?"c_motrepair":"c_collect"; var stages=stagesFor(c);
+ for(var i=0;i<stages.length;i++){ var st=stages[i]; if(st.items.some(function(it){return it.k===colKey;}))break; st.items.forEach(function(it){ if(it.req&&(it.type==="check"||it.type==="milestone"))c.d[it.k]="Yes"; }); }
+ recompute(c); save(); drawPanel(); render();
+ toast("↪ "+esc(c.nm)+" — claiming "+money(bal)+" balance via Reimbursement (now Collection Pending)"); }
+function undoPivot(uid){ var c=byId(uid); if(!c.d.reimbLeg)return; c.d.reimbLeg=false; c.d.lodged=(c.d.caLodged===""?null:num(c.d.caLodged)); c.d.settled=(c.d.caSettled===""?null:num(c.d.caSettled)); c.statusManual="dispute"; recompute(c); save(); drawPanel(); render(); toast("↩ Pivot undone — back to the cashless dispute"); }
+
+function disputeSectionHtml(c){ var onBoardDispute=(c.lifecycle==="active"&&hasDisputeOutcome(c)); var show=(c.lifecycle==="ombudsman")||onBoardDispute; if(!show)return ""; var st=DISPUTE_STAGE;
+ var foot="";
+ if(onBoardDispute){ foot='<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">Exhaust the insurer’s Grievance cell first. If the amount is recovered, mark the claim <b>Settled</b> above. If the insurer finally refuses, file with the Ombudsman.</div><div class="subadd">'+(canPivot(c)?'<button onclick="pivotToReimb(\''+c.uid+'\')">↪ Claim balance via Reimbursement</button>':'')+'<button onclick="moveDispute(\''+c.uid+'\')">⚖ Move to Ombudsman tab</button></div>'; }
+ else if(c.lifecycle==="ombudsman"){ foot='<div class="subadd"><button onclick="markSettled(\''+c.uid+'\')">✓ Resolved — mark Settled</button><button onclick="reopen(\''+c.uid+'\')">↩ Back to board</button></div>'; }
+ var openCls=(c.lifecycle==="ombudsman")?" open":""; // on-board dispute starts collapsed (tidy); ombudsman opens it
+ return '<div class="stage'+openCls+'"><div class="shead" onclick="togDom(this)"><div class="ico">'+st.ico+'</div><div><div class="t">'+st.name+'</div><div class="sm">'+st.hint+'</div></div><div class="caret">▸</div></div><div class="sbody">'+st.items.map(function(it){return itemHtml(c,it);}).join("")+foot+'</div></div>'; }
+function allFieldsHtml(c){ var keys=Object.keys(c.F); var filled=keys.filter(function(k){return c.F[k]!==""&&c.F[k]!=null;});
+ var rows=filled.map(function(k){ return '<div style="display:flex;gap:8px;padding:5px 0;border-top:1px dashed var(--line);font-size:12px"><div style="flex:1;color:var(--mut);font-weight:600">'+esc(k)+'</div><div style="font-weight:600;text-align:right">'+esc(c.F[k])+'</div></div>'; }).join("");
+ return '<div class="stage"><div class="shead" onclick="togDom(this)"><div class="ico">📊</div><div><div class="t">All tracker fields (from Excel)</div><div class="sm">Every original column &amp; value — '+filled.length+' filled</div></div><div class="caret">▸</div></div><div class="sbody">'+(rows||'<div style="color:var(--mut);font-size:12px">No data.</div>')+'</div></div>'; }
+function togDom(el){ el.parentNode.classList.toggle("open"); }
+function toggleStage(id){ var c=byId(PANEL_UID); var cur=OPEN_STAGE[id]; if(cur===undefined){ var st=null; stagesFor(c).forEach(function(s){if(s.id===id)st=s;}); cur=st?(stageUnlocked(c,st)&&!stageDone(c,st)):false; } OPEN_STAGE[id]=!cur; drawPanel(); }
+function stageItemsHtml(c,st){ return st.items.map(function(it){ return itemHtml(c,it); }).join(""); }
+function convertHtml(c,st){ if(st.id==="setl"&&c.route==="cashless"&&["reject","partial","inappropriate"].indexOf(curStatus(c))>=0) return '<button class="convbtn" onclick="convertReimb()">↻ Settled inappropriately — move this claim to the Reimbursement route</button>'; return ""; }
+function convertReimb(){ var c=byId(PANEL_UID); c.route="reimb"; OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); toast("Moved "+esc(c.nm)+" to the Reimbursement route"); }
+function itemHtml(c,it){ var done=itemDone(c,it);
+ if(it.type==="check"){ var admin=it.admin?' <small>(your approval)</small>':''; var defi=(it.k==="c_review")?'<div style="margin:4px 0 2px"><button onclick="markDeficient()" style="font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fcd9a3;border-radius:8px;padding:5px 10px;cursor:pointer">⟲ Papers deficient — send back to collection</button></div>':''; return '<div class="item"><div class="lab">'+esc(it.label)+admin+'</div><div class="ck">'+ckBtn(c,it,"Yes","y","Yes")+ckBtn(c,it,"No","n","No")+ckBtn(c,it,"Pending","p","Pend")+ckBtn(c,it,"NA","na","N/A")+'</div></div>'+defi; }
+ if(it.type==="milestone"){ var v=c.d[it.k]==="Yes", subh="";
+   if(it.sub&&it.sub.length){ subh='<div class="sub"><div class="sl">Mandatory for: '+esc(it.label)+'</div>'+it.sub.map(function(sf){ return subFieldHtml(c,sf); }).join(""); var can=true; it.sub.forEach(function(sf){ if(sf.req&&!subDone(c,sf))can=false; });
+     if(v)subh+='<button class="milebtn undo" onclick="setMile(\''+it.k+'\',false)">✓ Done · tap to undo</button>'; else subh+='<button class="milebtn" '+(can?'':'disabled')+' onclick="setMile(\''+it.k+'\',true)">✓ Mark as done</button>'+(can?'':'<div style="font-size:11px;color:var(--mut);margin-top:5px;text-align:center">Fill the mandatory fields first</div>'); subh+='</div>'; }
+   else subh='<div class="sub"><button class="milebtn'+(v?' undo':'')+'" onclick="setMile(\''+it.k+'\','+(v?'false':'true')+')">'+(v?'✓ Done · tap to undo':'✓ Mark as done')+'</button></div>';
+   return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+subh; }
+ return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":"admission")+'</small>':'')+'</div>'+dataInput(c,it)+'</div>'; }
+function ckBtn(c,it,val,cls,lab){ var on=c.d[it.k]===val?' on':''; return '<button class="'+cls+on+'" onclick="setCheck(\''+it.k+'\',\''+val+'\')">'+lab+'</button>'; }
+function setCheck(k,v){ var c=byId(PANEL_UID); c.d[k]=(c.d[k]===v?"":v); save(); drawPanel(); scheduleRender(); }
+function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k]; if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit" value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
+function subFieldHtml(c,sf){ if(sf.type==="check")return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label><div class="ck">'+ckBtn(c,sf,"Yes","y","Yes")+ckBtn(c,sf,"No","n","No")+ckBtn(c,sf,"NA","na","N/A")+'</div></div>';
+ var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
+function toISO(v){ if(!v)return ""; var d=parseDate(v); if(!d)return ""; var m=(d.getMonth()+1),day=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
+function setData(k,v,type){ var c=byId(PANEL_UID); if(type==="num")c.d[k]=v===""?null:num(v); else if(type==="date")c.d[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else c.d[k]=v; if(k==="claimId")c.id=v; if(k==="lodged"||k==="settled")recompute(c); save(); drawPanel(); scheduleRender(); }
+function setMile(k,on){ var c=byId(PANEL_UID); c.d[k]=on?"Yes":""; save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
+function markDeficient(){ var c=byId(PANEL_UID); c.d.c_collect=""; c.d.c_review=""; c.cm=c.cm||[]; c.cm.push({who:"System",when:fmtDate(new Date()),tx:"Papers found deficient — sent back to Collection."}); save(); drawPanel(); scheduleRender(); toast("⟲ "+esc(c.nm)+" — papers deficient, back to Collection Pending"); }
+function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
+ if(type==="route")return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)"><option value="reimb"'+(c.route==="reimb"?" selected":"")+'>Reimbursement</option><option value="cashless"'+(c.route==="cashless"?" selected":"")+'>Cashless</option></select></div>';
+ if(type==="staff"){ var o='<option value="">—</option>'+STAFF.map(function(s){return '<option'+(c.resp===s?" selected":"")+'>'+esc(s)+'</option>';}).join(""); if(c.resp&&STAFF.indexOf(c.resp)<0)o+='<option selected>'+esc(c.resp)+'</option>'; return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)">'+o+'</select></div>'; }
+ return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
+function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
+function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
+function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var c=byId(PANEL_UID); if(!c)return; c[k]=v; if(k==="route")OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); }
+function addComment(){ var c=byId(PANEL_UID); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:"Admin",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
+var _rt=null; function scheduleRender(){ clearTimeout(_rt); _rt=setTimeout(render,250); }
+
+/* queries */
+function queryHtml(c){ var body=(c.queries||[]).map(function(q,i){ var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
+   return '<div class="qcard"><div class="sct"><span class="tg q">'+esc(q.type||"Query")+'</span>'+(q.status==="Open"&&left!=null?'<span class="pill '+(left<0?"reject":"partial")+'" style="font-size:10px">'+(left<0?("Overdue "+(-left)+"d"):(left+"d left"))+'</span>':'<span class="pill '+(q.status==="Resolved"?"settled":"inprocess")+'" style="font-size:10px">'+esc(q.status)+'</span>')+'<div class="rm" onclick="removeQuery('+i+')">×</div></div>'
+     +'<div class="subf"><label>What the insurer asked</label><input value="'+esc(q.desc||"")+'" onchange="setQuery('+i+',\'desc\',this.value)"/></div>'
+     +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
+     +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
+ return '<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">✉</div><div><div class="t">Queries & Objections</div><div class="sm">Insurer query → reply by their deadline; stacks Query → Repeated → Objection</div></div><div class="caret">▸</div></div><div class="sbody">'+(body||'<div style="color:var(--mut);font-size:12.5px;padding:2px 0">No query raised yet.</div>')+'<div class="subadd"><button onclick="addQuery()">＋ Raise a query</button></div></div></div>'; }
+function addQuery(){ var c=byId(PANEL_UID); c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:"",status:"Open"}); save(); drawPanel(); scheduleRender(); toast("Query added — set the insurer's reply-by date"); }
+function removeQuery(i){ var c=byId(PANEL_UID); c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
+function setQuery(i,k,v){ var c=byId(PANEL_UID); if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):""; c.queries[i][k]=v; save(); drawPanel(); scheduleRender(); if(k==="status"&&(v==="Replied"||v==="Resolved"))toast("✉ Query submitted — "+esc(c.nm)+" is back In Process, awaiting the insurer"); }
+
+/* pre/post — linked child cards (related to the main claim by Claim & Intimation ID) */
+function prePostHtml(c){
+ if(c.kind==="prepost"){ var par=parentOf(c);
+   return '<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">🔗</div><div><div class="t">Linked main claim</div><div class="sm">This is a Pre/Post claim — part of the main hospitalisation</div></div><div class="caret">▸</div></div><div class="sbody">'
+     +(par?'<div class="subcard"><div class="sct"><span class="tg">MAIN CLAIM</span><span class="pill '+dispStatus(par)+'" style="font-size:10px">'+STLAB[dispStatus(par)]+'</span></div><div style="font-weight:800;margin:4px 0">'+esc(par.nm)+'</div><div style="font-size:12px;color:var(--mut)">'+esc(par.ins)+' · '+esc(idOf(par)||"ID pending")+'</div><div class="subadd"><button onclick="openClaim(\''+par.uid+'\')">↗ Open main claim</button></div></div>'
+        :'<div style="color:var(--bad);font-size:12.5px;padding:2px 0">Parent Claim &amp; Intimation ID <b>'+esc(c.parentId||"—")+'</b> not found. Set it correctly in Key details, or on the main claim.</div>')
+     +'</div></div>';
+ }
+ var kids=childrenOf(c);
+ var kidsH=kids.map(function(k){ var ks=dispStatus(k);
+   return '<div class="subcard"><div class="sct"><span class="tg'+(/post/i.test(k.id)?" post":"")+'">PRE / POST</span><span class="pill '+ks+'" style="font-size:10px">'+STLAB[ks]+'</span></div>'
+     +'<div style="font-weight:800;margin:3px 0 1px">'+esc(k.id||"(no pre/post claim no. yet)")+'</div>'
+     +'<div class="two"><div class="subf"><label>Lodged</label><div style="padding:6px 0;font-weight:700">'+money(k.d.lodged)+'</div></div><div class="subf"><label>Settled</label><div style="padding:6px 0;font-weight:700">'+money(k.d.settled)+'</div></div></div>'
+     +'<div class="subadd"><button onclick="openClaim(\''+k.uid+'\')">↗ Open pre/post card</button></div></div>'; }).join("");
+ var idv=idOf(c); var canAdd=!!idv;
+ var legacy=(c.subs||[]).map(function(s,i){ var st=deriveStatus(num(s.lodged),num(s.settled),s.dedPct);
+   return '<div class="subcard"><div class="sct"><span class="tg'+(s.type==="Post"?" post":"")+'">'+s.type.toUpperCase()+' HOSPITALISATION</span><span class="pill '+st+'" style="font-size:10px">'+STLAB[st]+'</span><div class="rm" onclick="removeSub('+i+')">×</div></div>'
+     +'<div class="two"><div class="subf"><label>Amount Lodged</label><input type="number" value="'+esc(s.lodged==null?"":s.lodged)+'" placeholder="₹" onchange="setSub('+i+',\'lodged\',this.value,\'num\')"/></div><div class="subf"><label>Amount Settled</label><input type="number" value="'+esc(s.settled==null?"":s.settled)+'" placeholder="₹" onchange="setSub('+i+',\'settled\',this.value,\'num\')"/></div></div>'
+     +'<div class="two"><div class="subf"><label>Papers Collected On</label><input type="date" value="'+esc(toISO(s.collect))+'" onchange="setSub('+i+',\'collect\',this.value,\'date\')"/></div><div class="subf"><label>Deduction</label><div style="font-size:12px;color:var(--bad);font-weight:700;padding:7px 0">'+(s.ded!=null?money(s.ded)+(s.dedPct!=null?' ('+s.dedPct+'%)':''):"—")+'</div></div></div>'
+     +'<div class="subf"><label>Note</label><input value="'+esc(s.note||"")+'" onchange="setSub('+i+',\'note\',this.value,\'text\')"/></div></div>'; }).join("");
+ var legacyH=legacy?('<div class="sl" style="margin-top:6px">Old inline entries</div>'+legacy):"";
+ var emptyMsg=(kidsH||legacyH)?"":'<div style="color:var(--mut);font-size:12.5px;padding:2px 0">No linked Pre/Post claim yet. Each Pre/Post claim is its own card in the <b>Pre &amp; Post</b> section, linked here by the Claim &amp; Intimation ID.</div>';
+ var addBtn=canAdd?'<button onclick="newPrePost(\''+c.uid+'\')">＋ New Pre/Post claim (linked card)</button>':'<span style="font-size:11.5px;color:var(--mut)">Set this claim’s Claim &amp; Intimation ID first to link a Pre/Post claim.</span>';
+ return '<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">📋</div><div><div class="t">Pre &amp; Post Hospitalisation</div><div class="sm">Pre/Post claims linked to this one — collect within 75 days of discharge</div></div><div class="caret">▸</div></div><div class="sbody">'+kidsH+emptyMsg+legacyH+'<div class="subadd">'+addBtn+'</div></div></div>'; }
+function newPrePost(uid){ var m=byId(uid); var pid=idOf(m); if(!pid){ toast("Set the main claim’s Claim & Intimation ID first"); return; }
+ var c=hydrate({kind:"prepost",parentId:pid,nm:m.nm,ins:m.ins,tpa:m.tpa,route:m.route,resp:m.resp,priority:m.priority,F:{"Patient Name":m.nm,"Policy No.":m.F["Policy No."]||"","Company":m.ins||"","Claim Type":m.route==="cashless"?"Cashless":"Reimbursement"},_new:true},"k"+Date.now());
+ CLAIMS.unshift(c); save(); render(); openClaim(c.uid); toast("Pre/Post claim created — linked to "+esc(m.nm)); }
+function addSub(type){ var c=byId(PANEL_UID); c.subs=c.subs||[]; c.subs.push({id:Date.now(),type:type,lodged:null,settled:null,ded:null,dedPct:null,collect:"",note:""}); save(); drawPanel(); scheduleRender(); toast("Added a "+type+" sub-claim"); }
+function removeSub(i){ var c=byId(PANEL_UID); c.subs.splice(i,1); save(); drawPanel(); scheduleRender(); }
+function setSub(i,k,v,type){ var c=byId(PANEL_UID); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
+
+/* wizard */
+var WIZ=null;
+function openWizard(){ WIZ={step:0,c:{uid:"k"+Date.now(),id:"",nm:"",polLink:"",route:"",cat:"health",kind:"main",parentId:"",ins:"",tpa:"",resp:"",priority:"Medium",statusManual:"",lifecycle:"active",cm:[],subs:[],queries:[],F:{},d:{},_new:true}}; drawWiz(); document.getElementById("scrim").classList.add("on"); document.getElementById("modal").classList.add("on"); document.body.style.overflow="hidden"; }
+var WIZSTEPS=[
+ {t:"Health or Motor?",p:"Pick the claim type — they run completely different processes.",f:function(c){ return '<div class="seg"><button class="'+(c.cat!=="motor"?"on":"")+'" onclick="wizSetCat(\'health\')">🏥 Health / GI<br><small style="font-weight:500;color:var(--mut)">Hospitalisation claim</small></button><button class="'+(c.cat==="motor"?"on":"")+'" onclick="wizSetCat(\'motor\')">🚗 Motor<br><small style="font-weight:500;color:var(--mut)">Vehicle accident claim</small></button></div>'; },valid:function(c){return true;}},
+ {t:"What kind of claim?",p:"A main hospitalisation claim, or a Pre/Post claim linked to one.",skipIf:function(c){return c.cat==="motor";},f:function(c){ return '<div class="seg"><button class="'+(c.kind!=="prepost"?"on":"")+'" onclick="wizSetKind(\'main\')">🗂️ Main claim<br><small style="font-weight:500;color:var(--mut)">Primary hospitalisation</small></button><button class="'+(c.kind==="prepost"?"on":"")+'" onclick="wizSetKind(\'prepost\')">📋 Pre / Post<br><small style="font-weight:500;color:var(--mut)">Linked to a main claim</small></button></div>'; },valid:function(c){return true;}},
+ {t:"Link to the main claim",p:"Pick the main claim this Pre/Post belongs to — they are related by the Claim & Intimation ID.",skipIf:function(c){return c.kind!=="prepost"||c.cat==="motor";},f:function(c){ var mains=CLAIMS.filter(function(m){return m.kind!=="prepost"&&idOf(m);}); if(!mains.length)return '<div style="color:var(--bad);font-size:13px">No main claim has a Claim &amp; Intimation ID yet. Create / intimate the main claim first, then add its Pre/Post.</div>'; var opts='<option value="">— select main claim —</option>'+mains.map(function(m){return '<option value="'+esc(idOf(m))+'"'+(c.parentId===idOf(m)?' selected':'')+'>'+esc(m.nm)+' · '+esc(idOf(m))+'</option>';}).join(""); return '<div class="fld"><label>Main claim (Claim &amp; Intimation ID)</label><select onchange="wizPickParent(this.value)">'+opts+'</select></div>'+(c.parentId?'<div style="font-size:12.5px;color:var(--mut);margin-top:8px">Linked to <b>'+esc(c.parentId)+'</b> — patient, insurer &amp; route copied from it (editable next).</div>':''); },valid:function(c){return !!c.parentId;},vmsg:"Select the main claim to link to"},
+ {t:"Who is the claim for?",p:"Patient (health) or insured / vehicle owner (motor). Attach the policy copy link so clicking the name opens it.",f:function(c){ return editField(c,"nm",c.cat==="motor"?"Insured / Owner name":"Patient Name","text")+editField(c,"polLink","Policy Copy link (optional)","text"); },valid:function(c){return c.nm.trim().length>0;}},
+ {t:"Which route?",p:"Cashless and reimbursement run different processes.",f:function(c){ var cash=c.cat==="motor"?["🚗 Cashless","Garage network, insurer pays garage"]:["🏥 Cashless","Insurer pays hospital"]; var reim=c.cat==="motor"?["₹ Reimbursement","Owner pays garage, claims back"]:["₹ Reimbursement","Client pays, claims back"]; return '<div class="seg"><button class="'+(c.route==="cashless"?"on":"")+'" onclick="wizSet(\'route\',\'cashless\')">'+cash[0]+'<br><small style="font-weight:500;color:var(--mut)">'+cash[1]+'</small></button><button class="'+(c.route==="reimb"?"on":"")+'" onclick="wizSet(\'route\',\'reimb\')">'+reim[0]+'<br><small style="font-weight:500;color:var(--mut)">'+reim[1]+'</small></button></div>'; },valid:function(c){return !!c.route;}},
+ {t:"Policy & product",p:"Pick the policy product and insurer. Attach the policy copy link so coverage can be checked. The Claim & Intimation ID is captured later, at intimation.",f:function(c){ var popts='<option value="">— select product —</option>'+(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){return '<option value="'+x.id+'"'+(c.d.productId===x.id?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join(""); return '<div class="fld"><label>Policy product</label><select onchange="wizSetProduct(this.value)">'+popts+'</select></div><div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div><div class="fld"><label>Policy No.</label><input value="'+esc(c.F["Policy No."]||"")+'" onchange="WIZ.c.F[\'Policy No.\']=this.value"/></div>'+editField(c,"polLink","Policy Copy link (optional)","text")+'<div class="two">'+editField(c,"resp","Responsible staff","staff")+'<div class="fld"><label>Priority</label><select onchange="wizSet(\'priority\',this.value)"><option>High</option><option selected>Medium</option><option>Low</option><option>Critical</option></select></div></div>'; },valid:function(c){return true;}}
+];
+function wizLast(){ for(var i=WIZSTEPS.length-1;i>=0;i--){ if(!(WIZSTEPS[i].skipIf&&WIZSTEPS[i].skipIf(WIZ.c)))return i; } return WIZSTEPS.length-1; }
+function drawWiz(){ var c=WIZ.c, s=WIZSTEPS[WIZ.step]; var shown=WIZSTEPS.filter(function(st){return !(st.skipIf&&st.skipIf(c));}); var pos=0; for(var i=0;i<=WIZ.step&&i<WIZSTEPS.length;i++){ if(!(WIZSTEPS[i].skipIf&&WIZSTEPS[i].skipIf(c)))pos++; }
+ var dots='<div class="stepdots">'+shown.map(function(_,i){return '<i class="'+(i<pos?"on":"")+'"></i>';}).join("")+'</div>';
+ document.getElementById("modal").innerHTML='<div class="mh">'+dots+'<h3>'+s.t+'</h3><p>'+s.p+'</p></div><div class="mbody">'+s.f(c)+'</div><div class="mfoot">'+(WIZ.step>0?'<button class="btn line" onclick="wizBack()">Back</button>':'<button class="btn line" onclick="closeAll()">Cancel</button>')+'<button class="btn" onclick="wizNext()">'+(WIZ.step<wizLast()?"Next":"Create claim")+'</button></div>'; }
+function wizSet(k,v){ WIZ.c[k]=v; drawWiz(); }
+function wizSetCat(k){ WIZ.c.cat=k; if(k==="motor"){ WIZ.c.kind="main"; WIZ.c.parentId=""; } drawWiz(); }
+function wizSetKind(k){ WIZ.c.kind=k; if(k!=="prepost")WIZ.c.parentId=""; drawWiz(); }
+function wizSetProduct(v){ WIZ.c.d.productId=v; var p=(typeof prodById==="function")?prodById(v):null; if(p&&!WIZ.c.ins)WIZ.c.ins=p.insurer; drawWiz(); }
+function wizPickParent(v){ WIZ.c.parentId=v; var m=null; for(var i=0;i<CLAIMS.length;i++){ if(CLAIMS[i].kind!=="prepost"&&idOf(CLAIMS[i])===v){m=CLAIMS[i];break;} } if(m){ var c=WIZ.c; if(!c.nm)c.nm=m.nm; if(!c.ins)c.ins=m.ins; if(!c.tpa)c.tpa=m.tpa; if(!c.route)c.route=m.route; if(!c.resp)c.resp=m.resp; if(!c.F["Policy No."]&&m.F["Policy No."])c.F["Policy No."]=m.F["Policy No."]; } drawWiz(); }
+function wizBack(){ var pi=WIZ.step-1; while(pi>=0&&WIZSTEPS[pi].skipIf&&WIZSTEPS[pi].skipIf(WIZ.c))pi--; if(pi>=0){ WIZ.step=pi; drawWiz(); } }
+function wizNext(){ var s=WIZSTEPS[WIZ.step]; if(!s.valid(WIZ.c)){ toast(s.vmsg||"Please fill the required field"); return; }
+ var ni=WIZ.step+1; while(ni<WIZSTEPS.length&&WIZSTEPS[ni].skipIf&&WIZSTEPS[ni].skipIf(WIZ.c))ni++;
+ if(ni<WIZSTEPS.length){ WIZ.step=ni; drawWiz(); return; }
+ var c=WIZ.c; if(c.kind!=="prepost")c.parentId=""; c.d.lodged=null; c.d.settled=null; recompute(c); CLAIMS.unshift(c); save(); closeAll(); render();
+ toast(c.kind==="prepost"?("✓ Pre/Post claim created for "+esc(c.nm)+" — linked to "+esc(c.parentId)):("✓ Claim created for "+esc(c.nm)+" — walk the chain to intimate")); openClaim(c.uid); }
+
+/* ===================== SETTINGS / IMPORT / EXPORT ===================== */
+/* ===================== POLICIES & PRODUCTS ===================== */
+function _doc(n){ return [{name:n,kind:"Policy wording",parsed:true}]; }
+/* Built-in product library — coverage extracted from the uploaded policy wordings / brochures.
+   Contractual values (waiting periods, pre/post days, benefit presence) are from the documents;
+   plan-variant figures (sum insured, co-pay, NCB %) are marked "confirm from schedule". */
+var DEFAULT_PRODUCTS=[
+ {id:"care_supreme",name:"Care Supreme",insurer:"Care Health Insurance",docs:_doc("care-supreme policy-terms-&-conditions.pdf"),cov:{roomRent:"No room-rent capping (per plan)",preHosp:"60 days",postHosp:"180 days",waitPED:"36 months",waitInitial:"30 days",restore:"Unlimited Automatic Recharge",ayush:"Covered",ambulance:"Air + road ambulance",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered (optional)",healthCheckup:"Covered (annual)",modernTreatments:"Covered",notes:"Confirm Sum Insured, co-pay & No-Claim-Bonus % from the policy schedule."}},
+ {id:"care_ultimate",name:"Ultimate Care",insurer:"Care Health Insurance",docs:_doc("ultimate-care policy-terms-&-conditions.pdf"),cov:{waitInitial:"30 days",restore:"Automatic Recharge Booster",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Confirm PED, Sum Insured, room rent & co-pay from the schedule."}},
+ {id:"care_supreme_enhance",name:"Supreme Enhance",insurer:"Care Health Insurance",docs:_doc("supreme-enhance policy-terms-and-conditions.pdf"),cov:{ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",restore:"Recharge + Restore",notes:"Confirm PED, Sum Insured, room rent & co-pay from the schedule."}},
+ {id:"care_enhance",name:"Enhance (High-Deductible)",insurer:"Care Health Insurance",docs:_doc("enhance - t&c (effective 12 Sep 2024).pdf"),cov:{deductible:"High-deductible plan — pays above the chosen deductible",waitPED:"36 months",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",restore:"Covered",notes:"Set Deductible = the chosen threshold. Confirm Sum Insured from schedule."}},
+ {id:"hdfc_optima_restore",name:"Optima Restore",insurer:"HDFC ERGO General Insurance",docs:_doc("PolicyWordings_OptimaRestore.pdf"),cov:{waitPED:"36 months",restore:"100% Restore Benefit",ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Confirm Sum Insured, pre/post days, room rent & co-pay from schedule."}},
+ {id:"hdfc_optima_secure",name:"Optima Secure",insurer:"HDFC ERGO General Insurance",docs:_doc("PolicyWordings_myOptimaSecure.pdf"),cov:{roomRent:"No room-rent capping (per plan)",preHosp:"60 days",postHosp:"180 days",waitPED:"36 months",restore:"100% Restore + Plus (bonus)",consumables:"Covered (Protect Benefit)",ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Secure (2× cover), Plus (bonus), Protect (non-medical). Confirm Sum Insured & co-pay from schedule."}},
+ {id:"hdfc_medisure_topup",name:"my:health Medisure Super Top-Up",insurer:"HDFC ERGO General Insurance",docs:_doc("myhealth-medisure-super-top-up.pdf"),cov:{deductible:"Super top-up — pays above the chosen deductible",preHosp:"30 days",postHosp:"60 days",waitPED:"36 months",ayush:"Covered",domiciliary:"Covered",maternity:"Covered",notes:"Super top-up over a deductible. Set Deductible = chosen threshold. Confirm Sum Insured from schedule."}},
+ {id:"tata_medicare_plus",name:"Medicare Plus",insurer:"TATA AIG General Insurance",docs:_doc("Tata_AIG_Medi_Care_Plus.pdf"),cov:{ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Confirm PED, Sum Insured, room rent, co-pay & pre/post days from schedule."}},
+ {id:"tata_medicare_select",name:"Medicare Select",insurer:"TATA AIG General Insurance",docs:_doc("medicare_select_policy_wording.pdf"),cov:{preHosp:"90 days",waitPED:"36 months",subLimits:"Network / sub-limits apply (Select plan)",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",restore:"Covered",notes:"Select = network/sub-limit plan. Confirm Sum Insured, room rent & co-pay from schedule."}},
+ {id:"tata_medicare_premier",name:"Medicare Premier",insurer:"TATA AIG General Insurance",docs:_doc("tata_aig_medicare_premier_policy_wordings.pdf"),cov:{preHosp:"60 days",waitPED:"24 months",restore:"Covered",ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Confirm Sum Insured, room rent & co-pay from schedule."}},
+ {id:"icici_elevate",name:"Elevate",insurer:"ICICI Lombard General Insurance",docs:_doc("elevate.pdf"),cov:{roomRent:"No room-rent capping (per plan)",waitPED:"36 months",waitInitial:"30 days",modernTreatments:"Covered",ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Confirm Sum Insured, co-pay & bonus from schedule."}},
+ {id:"icici_health_booster",name:"Health Booster (Activate)",insurer:"ICICI Lombard General Insurance",docs:_doc("activate-booster.pdf"),cov:{deductible:"Top-up — pays above the chosen deductible",waitPED:"36 months",waitSpecific:"24 months",waitInitial:"30 days",ambulance:"Air + road ambulance",ayush:"Covered",domiciliary:"Covered",organDonor:"Covered",maternity:"Covered",healthCheckup:"Covered",notes:"Top-up / booster. Set Deductible = chosen threshold. Confirm Sum Insured from schedule."}}
+];
+var LIB_VERSION="lib-2026-11-uploads";
+var PRODUCTS=[], PROD_SEL="";
+function loadProducts(){ try{ var s=JSON.parse(localStorage.getItem("cd_products")); PRODUCTS=(s&&s.length)?s:JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)); }catch(e){ PRODUCTS=JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)); }
+ try{ if(localStorage.getItem("cd_prodlib")!==LIB_VERSION){ mergeBuiltin(); localStorage.setItem("cd_prodlib",LIB_VERSION); } }catch(e){}
+ saveProducts(); }
+function mergeBuiltin(){ DEFAULT_PRODUCTS.forEach(function(sp){ var ex=prodById(sp.id); if(!ex){ PRODUCTS.push(JSON.parse(JSON.stringify(sp))); } else if(!ex.cov||Object.keys(ex.cov).length===0){ ex.cov=JSON.parse(JSON.stringify(sp.cov||{})); if(!ex.insurer)ex.insurer=sp.insurer; if(sp.docs&&(!ex.docs||!ex.docs.length))ex.docs=JSON.parse(JSON.stringify(sp.docs)); } }); }
+function reloadBuiltin(){ if(!confirm("Load the built-in product library? Adds any missing products and fills blank coverage — your edits are kept."))return; mergeBuiltin(); saveProducts(); PROD_SEL=DEFAULT_PRODUCTS[0].id; renderProducts(); renderSidebar(); toast("Built-in library loaded"); }
+function saveProducts(){ try{ localStorage.setItem("cd_products",JSON.stringify(PRODUCTS)); }catch(e){} }
+function prodById(id){ for(var i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i].id===id)return PRODUCTS[i]; return null; }
+var COVGROUPS=[
+ {g:"Sum insured & bonus",f:[["sumInsured","Sum insured","₹5 L / 10 L / 1 Cr"],["cumulativeBonus","No-claim / cumulative bonus","e.g. 50% per claim-free yr, max 100%"],["restore","Restore / recharge","100% unlimited / once a year"]]},
+ {g:"Hospitalisation limits",f:[["roomRent","Room rent","Single Private AC / 1% of SI / no cap"],["icuRent","ICU rent","2% of SI / no cap"],["preHosp","Pre-hospitalisation","e.g. 60 days"],["postHosp","Post-hospitalisation","e.g. 90 / 180 days"],["dayCare","Day-care procedures","All listed / 500+"],["domiciliary","Domiciliary hospitalisation","covered?"],["ambulance","Ambulance (road/air)","₹ limit"]]},
+ {g:"Cost sharing",f:[["copay","Co-pay","0% / 10% / 20% (61+)"],["deductible","Deductible","₹0 / ₹25,000"],["subLimits","Sub-limits / capping","cataract ₹40k/eye, etc."]]},
+ {g:"Waiting periods",f:[["waitPED","Pre-existing disease (PED)","e.g. 36 months"],["waitSpecific","Specific illnesses","e.g. 24 months"],["waitInitial","Initial waiting","30 days"],["waitMaternity","Maternity waiting","e.g. 24 / 36 months"]]},
+ {g:"Treatments & benefits covered",f:[["modernTreatments","Modern treatments (robotic etc.)","covered / listed"],["consumables","Consumables / non-medical","covered?"],["ayush","AYUSH","covered / limit"],["maternity","Maternity","₹ limit"],["newborn","Newborn / infant care","covered?"],["organDonor","Organ donor","covered?"],["healthCheckup","Health check-up","₹ limit / every yr"],["opd","OPD / consultations","covered / limit"],["mentalHealth","Mental illness","covered?"]]},
+ {g:"Other",f:[["riders","Riders / add-ons","no-waiting, room-rent waiver…"],["exclusions","Key exclusions","free text"],["notes","Other notes","free text"]]}
+];
+var COVALL=[]; COVGROUPS.forEach(function(gr){gr.f.forEach(function(x){COVALL.push(x);});});
+var COVFIELDS=COVALL;
+function renderProducts(){
+ if((!PROD_SEL||!prodById(PROD_SEL))&&PRODUCTS.length)PROD_SEL=PRODUCTS[0].id;
+ var p=prodById(PROD_SEL);
+ var h='<div class="alist"><div class="ahead"><div class="ic">📘</div><div><h2>Policies &amp; Products</h2><p>Keep each insurer product’s coverage on file. Import the policy wording / brochure / prospectus, or type the key benefits. A claim’s Claim-Coverage view will read this.</p></div></div>';
+ h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 12px">';
+ h+='<div class="fld" style="min-width:280px;margin:0"><label>Product</label><select onchange="selectProduct(this.value)">'+PRODUCTS.map(function(x){return '<option value="'+x.id+'"'+(x.id===PROD_SEL?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join("")+'</select></div>';
+ h+='<button class="btn line" onclick="addProduct()">＋ Add new product</button>';
+ h+='<button class="btn line" onclick="reloadBuiltin()" title="Load the 12 built-in products">↻ Built-in library</button>';
+ h+='</div>';
+ if(p){
+  var filled=COVALL.filter(function(f){return p.cov&&p.cov[f[0]];}).length;
+  h+=setCard("📥 Import policy literature — auto-extract","Upload the <b>policy wording, prospectus, brochure</b> or any product document (PDF or text). The tool reads it and extracts the coverage — sum insured, bonus, room/ICU rent, pre/post, co-pay, deductible, all waiting periods, AYUSH, maternity, restore, modern treatments and more — then shows them for you to <b>review &amp; confirm</b> before saving (so nothing wrong is stored).",'<button class="btn" onclick="pickProdImport()">📄 Import &amp; extract…</button> <span style="font-size:11.5px;color:var(--mut)">PDF or .txt</span>');
+  h+=setCard("📄 "+esc(p.name)+" — coverage details ("+filled+"/"+COVALL.length+" filled)","Imported or typed. Edit anything — this is the baseline for every claim on this product.",
+     '<div class="two">'+prodInp(p,"name","Product name",true)+prodInp(p,"insurer","Insurer",true)+'</div>'
+     +COVGROUPS.map(function(gr){ return '<div class="sl" style="margin-top:13px">'+esc(gr.g)+'</div>'+gr.f.map(function(f){ return prodInp(p,f[0],f[1]); }).join(""); }).join(""));
+  var docs=(p.docs||[]).map(function(d,i){ return '<div class="cmt" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(d.name)+'</b> <span style="font-size:11px;color:var(--mut)">'+esc(d.kind||"")+(d.parsed?' · ✓ extracted':'')+'</span></div><div class="rm" onclick="removeProductDoc(\''+p.id+'\','+i+')">×</div></div>'; }).join("")||'<div style="color:var(--mut);font-size:12.5px">No document imported yet.</div>';
+  h+=setCard("📎 Imported documents",'Every file you’ve imported for this product is kept here for reference.',docs);
+  h+=setCard("Remove","",'<button class="btn line" onclick="removeProduct(\''+p.id+'\')" style="color:#b91c1c;border-color:#f6c9c9">🗑 Delete this product</button>');
+ }
+ h+='</div>';
+ document.getElementById("actionScreen").innerHTML=h;
+}
+function prodInp(p,k,label,top){ var v=top?(p[k]!=null?p[k]:""):((p.cov&&p.cov[k]!=null)?p.cov[k]:""); var ph=""; for(var i=0;i<COVFIELDS.length;i++)if(COVFIELDS[i][0]===k)ph=COVFIELDS[i][2]; return '<div class="fld"><label>'+esc(label)+'</label><input value="'+esc(v)+'" placeholder="'+esc(ph)+'" onchange="setProductField(\''+p.id+'\',\''+k+'\',this.value,'+(top?"true":"false")+')"/></div>'; }
+function setProductField(id,k,v,top){ var p=prodById(id); if(!p)return; if(top){p[k]=v;} else {p.cov=p.cov||{}; p.cov[k]=v;} saveProducts(); if(k==="name"||k==="insurer"){renderProducts();renderSidebar();} }
+function selectProduct(id){ PROD_SEL=id; renderProducts(); }
+function addProduct(){ var nm=prompt("New product name (e.g. Care Advantage):"); if(!nm)return; var ins=prompt("Insurer for "+nm+":")||""; var id="p_"+Date.now(); PRODUCTS.push({id:id,name:nm,insurer:ins,cov:{},docs:[]}); PROD_SEL=id; saveProducts(); renderProducts(); renderSidebar(); toast("Added product "+esc(nm)); }
+function removeProduct(id){ if(!confirm("Delete this product from the library?"))return; PRODUCTS=PRODUCTS.filter(function(x){return x.id!==id;}); PROD_SEL=PRODUCTS.length?PRODUCTS[0].id:""; saveProducts(); renderProducts(); renderSidebar(); }
+function pickProdImport(){ if(!PROD_SEL){alert("Select or add a product first.");return;} document.getElementById("prodFile").click(); }
+var PEX={
+ sumInsured:[/sum\s*insured[^0-9₹]{0,30}(?:rs\.?|₹|inr)?\s*([\d.,]+\s*(?:lac|lakh|lakhs|crore|cr|l)\b|[\d,]{5,})/i],
+ cumulativeBonus:[/(?:cumulative|no[\s-]*claim)\s*bonus[^%0-9]{0,60}(\d{1,3})\s*%/i],
+ restore:[/(?:restore|recharge|refill)[^.\n;]{0,70}/i],
+ roomRent:[/room\s*rent[^.\n;]{0,70}/i],
+ icuRent:[/\b(?:icu|intensive\s*care)[^.\n;]{0,60}/i],
+ preHosp:[/pre[\s-]*hospitali[sz]ation[^0-9]{0,30}(\d{2,3})\s*days/i],
+ postHosp:[/post[\s-]*hospitali[sz]ation[^0-9]{0,30}(\d{2,3})\s*days/i],
+ dayCare:[/day[\s-]*care[^.\n;]{0,60}/i],
+ domiciliary:[/domiciliary[^.\n;]{0,60}/i],
+ ambulance:[/ambulance[^.\n;]{0,60}/i],
+ copay:[/co[\s-]*pay(?:ment)?[^%0-9]{0,40}(\d{1,2})\s*%/i],
+ deductible:[/deductible[^0-9₹]{0,30}(?:rs\.?|₹)?\s*([\d,]{3,})/i],
+ subLimits:[/(?:sub[\s-]*limit|cataract)[^.\n;]{0,70}/i],
+ waitPED:[/pre[\s-]*existing[^0-9]{0,80}?(\d{2,3})\s*months/i,/(\d{2,3})\s*months[^.\n;]{0,40}pre[\s-]*existing/i],
+ waitSpecific:[/specific(?:\s*(?:illness|disease|ailment|treatment)s?)?[^0-9]{0,60}?(\d{1,3})\s*months/i],
+ waitInitial:[/initial\s*waiting[^0-9]{0,30}(\d{2})\s*days/i,/\b(30|15)\s*days[^.\n;]{0,30}(?:initial|waiting)/i],
+ waitMaternity:[/maternity[^0-9]{0,60}?(\d{1,3})\s*months/i],
+ modernTreatments:[/modern\s*treatment[^.\n;]{0,80}/i],
+ consumables:[/consumabl[^.\n;]{0,60}/i],
+ ayush:[/ayush[^.\n;]{0,60}/i],
+ maternity:[/maternity[^.\n;]{0,70}/i],
+ newborn:[/(?:new[\s-]*born|infant)[^.\n;]{0,60}/i],
+ organDonor:[/organ\s*donor[^.\n;]{0,60}/i],
+ healthCheckup:[/health\s*check[\s-]*up[^.\n;]{0,60}/i],
+ opd:[/out[\s-]*patient[^.\n;]{0,60}/i],
+ mentalHealth:[/mental\s*(?:illness|health)[^.\n;]{0,60}/i]
+};
+function cleanSnip(s){ return (s||"").replace(/\s+/g," ").trim().replace(/[;:.,\-]+$/,"").slice(0,140); }
+function extractPolicy(text){ var t=(text||"").replace(/ /g," "); var found={};
+ Object.keys(PEX).forEach(function(k){ var pats=PEX[k]; for(var i=0;i<pats.length;i++){ var m=t.match(pats[i]); if(m){ var v;
+   if(m[1]){ v=m[1]; if(k==="copay"||k==="cumulativeBonus")v=v+"%"; else if(k==="waitPED"||k==="waitSpecific"||k==="waitMaternity")v=v+" months"; else if(k==="waitInitial")v=v+" days"; else if(k==="preHosp"||k==="postHosp")v=v+" days"; else if(k==="sumInsured")v="₹"+cleanSnip(v); else if(k==="deductible")v="₹"+v.replace(/[^\d,]/g,""); else v=cleanSnip(m[0]); }
+   else v=cleanSnip(m[0]);
+   if(v){ found[k]=v; break; } } } });
+ return found; }
+function pdfText(ab){ if(typeof pdfjsLib==="undefined")return Promise.reject(new Error("PDF reader not loaded — needs internet"));
+ return pdfjsLib.getDocument({data:ab}).promise.then(function(pdf){ var n=Math.min(pdf.numPages,60); var chain=Promise.resolve(""); for(var i=1;i<=n;i++){ (function(pg){ chain=chain.then(function(acc){ return pdf.getPage(pg).then(function(page){ return page.getTextContent(); }).then(function(tc){ return acc+tc.items.map(function(x){return x.str;}).join(" ")+"\n"; }); }); })(i); } return chain; }); }
+function onProdFile(input){ var f=input.files&&input.files[0]; input.value=""; if(!f)return; var p=prodById(PROD_SEL); if(!p)return;
+ var ext=(f.name.split(".").pop()||"").toLowerCase(); var meta={name:f.name,kind:ext.toUpperCase()+" · "+Math.round(f.size/1024)+" KB"};
+ function finish(text){ var found=extractPolicy(text||""); meta.parsed=Object.keys(found).length>0; p.docs=p.docs||[]; p.docs.push(meta); saveProducts(); showExtractReview(p.id,found,f.name); }
+ toast("Reading "+esc(f.name)+" …");
+ if(ext==="pdf"){ var r=new FileReader(); r.onload=function(e){ pdfText(new Uint8Array(e.target.result)).then(finish).catch(function(err){ p.docs=p.docs||[]; p.docs.push(meta); saveProducts(); renderProducts(); alert("Couldn’t read that PDF automatically ("+err.message+"). It’s attached — type the details, or try a .txt version."); }); }; r.readAsArrayBuffer(f); }
+ else if(ext==="txt"){ var r2=new FileReader(); r2.onload=function(e){ finish(e.target.result); }; r2.readAsText(f); }
+ else { p.docs=p.docs||[]; p.docs.push(meta); saveProducts(); renderProducts(); alert("Attached. Auto-extract works on PDF or .txt — for .doc/.docx, save as PDF (or paste the text into a .txt) and import again."); }
+}
+var EXTRACT={pid:"",found:{}};
+function showExtractReview(pid,found){ EXTRACT={pid:pid,found:found}; var p=prodById(pid); if(!p)return; var cnt=Object.keys(found).length;
+ var body=COVGROUPS.map(function(gr){ return '<div class="sl" style="margin-top:10px">'+esc(gr.g)+'</div>'+gr.f.map(function(f){ var k=f[0]; var fv=found[k]; var cur=(p.cov&&p.cov[k])||""; var val=fv!=null?fv:cur; var hit=fv!=null?' style="border-color:#8b7cff;background:#f6f4ff"':''; return '<div class="fld"><label>'+esc(f[1])+(fv!=null?' <span style="color:var(--acc);font-weight:800">• found</span>':'')+'</label><input id="ex_'+k+'" value="'+esc(val)+'"'+hit+'/></div>'; }).join(""); }).join("");
+ document.getElementById("modal").innerHTML='<div class="mh"><h3>Review extracted coverage</h3><p><b>'+cnt+'</b> field(s) auto-found (highlighted). Check &amp; fix anything, then apply — nothing is saved until you click Apply, so no wrong value slips in.</p></div><div class="mbody">'+body+'</div><div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button><button class="btn" onclick="applyExtract()">✓ Apply to '+esc(p.name)+'</button></div>';
+ document.getElementById("scrim").classList.add("on"); document.getElementById("modal").classList.add("on"); document.body.style.overflow="hidden";
+}
+function applyExtract(){ var p=prodById(EXTRACT.pid); if(!p){closeAll();return;} p.cov=p.cov||{}; COVALL.forEach(function(f){ var el=document.getElementById("ex_"+f[0]); if(el){ var v=(el.value||"").trim(); if(v)p.cov[f[0]]=v; else delete p.cov[f[0]]; } }); saveProducts(); closeAll(); renderProducts(); renderSidebar(); toast("✓ Coverage updated for "+esc(p.name)); }
+function removeProductDoc(id,i){ var p=prodById(id); if(!p)return; (p.docs||[]).splice(i,1); saveProducts(); renderProducts(); }
+
+function renderSettings(){
+ var h='<div class="alist"><div class="ahead"><div class="ic">⚙</div><div><h2>Settings &amp; Import</h2><p>Replace the tool’s data from your Excel tracker, and back up what’s in the tool.</p></div></div>';
+ h+=setCard("📥 Import from the Excel tracker","Upload your <b>GI Claims Tracker (.xlsx)</b>. It rebuilds every card from the <b>Master Claims Tracker</b>, <b>Master Settled</b>, <b>Settled Claims Tracker</b> and <b>Ombudsman &amp; Dispute Tracker</b> sheets — each row (even name-only), placed by its Claim Status, deduped by the full fingerprint (<b>Claim ID + lodged + settled + admission + discharge</b>) — never ID alone, so pre/post and separate claims on the same ID are kept separately, not deleted. Ombudsman-sheet claims go to Ombudsman and are removed from the board. <b>This replaces all current data</b> (you’ll be asked to back up first).",'<button class="btn" onclick="pickImport()">Choose tracker file…</button>');
+ h+=setCard("↓ Download current data","Save what’s in the tool right now — do this before importing.",'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" onclick="downloadBackupJSON()">Backup (JSON — restorable)</button><button class="btn line" onclick="downloadExcelValues()">Export to Excel (values)</button></div>');
+ h+=setCard("🔗 Exact tracker file (all formulas, data validation, filters, sheet links)","A download that is byte-identical to your tracker — every formula, dropdown, filter and cross-sheet link intact — comes with the <b>Google Sheet connection</b> we discussed: the tool writes cells into the live sheet, so nothing is regenerated and nothing changes. A single offline file can’t reproduce that perfectly, so this stays reserved for that phase.","");
+ h+=setCard("Staff","Current staff list: "+STAFF.join(", ")+". (Editable staff management comes with the multi-user Google/Firebase phase.)","");
+ h+='</div>';
+ document.getElementById("actionScreen").innerHTML=h;
+}
+function setCard(t,d,act){ return '<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px"><div style="font-weight:800;font-size:14.5px;margin-bottom:6px">'+t+'</div><div style="font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:'+(act?'12px':'0')+'">'+d+'</div>'+act+'</div></div>'; }
+function pickImport(){ if(typeof XLSX==="undefined"){ alert("The Excel library hasn’t loaded. Open the tool in a browser with internet access and try again."); return; } document.getElementById("importFile").click(); }
+
+var PENDING_IMPORT=null;
+function onImportFile(input){ var f=input.files&&input.files[0]; input.value=""; if(!f)return;
+ if(typeof XLSX==="undefined"){ alert("Excel library not loaded (needs internet)."); return; }
+ var rd=new FileReader();
+ rd.onload=function(e){ try{ var wb=XLSX.read(new Uint8Array(e.target.result),{type:"array",cellDates:true});
+   var res=importFromWorkbook(wb); if(!res.claims.length){ alert("No claim rows found in that file — is it the right tracker?"); return; }
+   PENDING_IMPORT=res.claims; showImportConfirm(res.report,f.name);
+ }catch(err){ alert("Could not read that file: "+err.message); } };
+ rd.onerror=function(){ alert("Could not read the file."); };
+ rd.readAsArrayBuffer(f);
+}
+function cellTxt(v){ if(v==null)return ""; if(v instanceof Date)return fmtDate(v); if(typeof v==="number")return v; return (""+v).trim(); }
+function impSheet(ws){ var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,cellDates:true,defval:""});
+ var hi=0,best=-1; for(var i=0;i<Math.min(4,aoa.length);i++){ var n=(aoa[i]||[]).filter(function(c){return c!==""&&c!=null;}).length; if(n>best){best=n;hi=i;} }
+ var hdr=(aoa[hi]||[]).map(function(h){return h==null?"":(""+(h instanceof Date?fmtDate(h):h)).trim();});
+ var out=[]; for(var r=hi+1;r<aoa.length;r++){ var row=aoa[r]||[]; var F={}; for(var ci=0;ci<hdr.length;ci++){ var hh=hdr[ci]; if(!hh)continue; var vv=cellTxt(row[ci]); if(vv!=="")F[hh]=vv; } if(!(F["Patient Name"]||F["Claim ID"]))continue; out.push(F); } return out; }
+function findSheet(wb,sub,notsub){ for(var i=0;i<wb.SheetNames.length;i++){ var n=wb.SheetNames[i].toLowerCase(); if(n.indexOf(sub)>=0&&(!notsub||n.indexOf(notsub)<0))return wb.Sheets[wb.SheetNames[i]]; } return null; }
+function importFromWorkbook(wb){
+ var STM={"Settled":"settled","Rejected":"reject","Inappropriate Settlement":"inapp","Partially Settled":"partial","In Process":"inproc","Collection Pending":"collection","Dispute Escalated":"disputed"};
+ function rt(F){ return ((""+(F["Claim Type"]||"")).toLowerCase().indexOf("cashless")>=0)?"cashless":"reimb"; }
+ function mk(F,life,src){ var st=F["Claim Status"]||F["Main Claim Status"]||""; var Fs={}; for(var k in F)Fs[k]=""+F[k];
+   return {id:""+(F["Claim ID"]||""),nm:F["Patient Name"]||"(name not recorded)",polLink:"",ins:F["Company"]||"",tpa:F["TPA"]||"Others",route:rt(F),
+     status:STM[st]||(life==="active"?"inproc":"settled"),lifecycle:life,resp:F["Responsible Person"]||"",priority:F["Priority"]||"Medium",
+     pol:F["Policy No."]||"",hosp:F["Hospital Name"]||"",diag:F["Diagnosis"]||"",lodged:num(F["Amount Lodged"]),settled:num(F["Amount Settled"]),
+     cm:[],subs:[],queries:[],F:Fs,src:src}; }
+ var wsMC=findSheet(wb,"master claim"), wsMS=findSheet(wb,"master settled"), wsOMB=findSheet(wb,"ombudsman"), wsSCT=findSheet(wb,"settled claims");
+ // ombudsman rows (header row: the one containing 'Master Claim ID' within first 3)
+ var ombRows=[], ombIds={};
+ if(wsOMB){ var oaoa=XLSX.utils.sheet_to_json(wsOMB,{header:1,raw:true,cellDates:true,defval:""});
+   var ohi=0; for(var i2=0;i2<Math.min(4,oaoa.length);i2++){ if((oaoa[i2]||[]).some(function(c){return (""+c).trim()==="Master Claim ID";})){ohi=i2;break;} }
+   var ohdr=(oaoa[ohi]||[]).map(function(h){return (""+(h==null?"":h)).trim();}); var OH={}; ohdr.forEach(function(h,i){if(h)OH[h]=i;});
+   function og(row,k){ if(!(k in OH))return ""; return cellTxt(row[OH[k]]); }
+   for(var r2=ohi+1;r2<oaoa.length;r2++){ var row=oaoa[r2]||[]; var cid=""+og(row,"Master Claim ID"),nm=""+og(row,"Patient Name"); if(!cid&&!nm)continue;
+     var F={}; [["Claim ID",cid],["Patient Name",nm],["Company",og(row,"Company")],["TPA",og(row,"TPA")],["Policy No.",og(row,"Policy No.")],["Claim Type",og(row,"Claim Type")],["Responsible Person",og(row,"Responsible Person")],["Amount Lodged",og(row,"Main Amount Lodged")],["Amount Settled",og(row,"Main Amount Settled")],["Ombudsman Case ID",og(row,"Case Number")]].forEach(function(p){ if(p[1]!=="")F[p[0]]=p[1]; });
+     cid.split(/[,;]/).forEach(function(x){ x=x.trim(); if(x&&x!=="-")ombIds[x]=1; });
+     ombRows.push({F:F,disp:{firstComm:og(row,"1st Clarification Date"),disputedAmt:og(row,"Actual Disputed Amount")||og(row,"Total Disputed Amount")||og(row,"Main Disputed Amount"),dtype:og(row,"Dispute Type"),greivFiled:og(row,"Grievance Filed"),greivDate:og(row,"Grievance Date"),greivStatus:og(row,"Grievance Status"),ombFiled:og(row,"Ombudsman Filed"),ombDate:og(row,"Ombudsman Filing Date"),caseNo:og(row,"Case Number")}}); }
+ }
+ // ---- duplicate detection uses the FULL fingerprint (Claim ID + lodged + settled + admission + discharge), never ID alone ----
+ function realId(F){ var i=(""+(F["Claim ID"]||"")).trim(); return (i&&i!=="-")?i:null; }
+ function sigOf(F){ return [(""+(F["Claim ID"]||"")).trim(),(""+(F["Amount Lodged"]||"")),(""+(F["Amount Settled"]||"")),(""+(F["Admission Date"]||"")),(""+(F["Discharge Date"]||""))].join("|"); }
+ function hasData(F){ return !!(F["Amount Lodged"]||F["Amount Settled"]||F["Admission Date"]||F["Discharge Date"]||F["Settlement Date"]||F["Settlement/Rejection Date"]); }
+ var rep={removedBoard:0}; var board=[],pool=[];
+ (wsMC?impSheet(wsMC):[]).forEach(function(F){ var cid=(""+(F["Claim ID"]||"")).trim();
+   if(F["Claim Status"]==="Settled")pool.push(mk(F,"settled","MasterClaims"));
+   else if(cid&&ombIds[cid])rep.removedBoard++;
+   else board.push(mk(F,"active","MasterClaims")); });
+ (wsMS?impSheet(wsMS):[]).forEach(function(F){ var st=F["Claim Status"]||""; if(st&&st!=="Settled")board.push(mk(F,"active","MasterSettled")); else pool.push(mk(F,"settled","MasterSettled")); });
+ (wsSCT?impSheet(wsSCT):[]).forEach(function(F){ pool.push(mk(F,"settled","SettledClaimsTracker")); });
+ // signature dedup on the settled pool (blank / "-" IDs are never deduped)
+ var seenSig={},seenId={},settled=[],dExact=0,dStub=0,flagDiff=[];
+ pool.forEach(function(c){ var rid=realId(c.F); if(!rid){ settled.push(c); return; }
+   var s=sigOf(c.F);
+   if(seenSig[s]){ dExact++; return; }
+   if(seenId[rid]){ if(!hasData(c.F)){ dStub++; return; } else flagDiff.push(c.nm+" ["+rid+"]"); }
+   settled.push(c); seenSig[s]=1; if(hasData(c.F))seenId[rid]=1; });
+ var omb=ombRows.map(function(o){ var c=mk(o.F,"ombudsman","Ombudsman"); c.status="disputed"; c.disp=o.disp; return c; });
+ // cross-section overlaps: same real ID in 2+ sections (board/settled/ombudsman)
+ var sec={}; function tagSec(list,nm){ list.forEach(function(c){ var rid=realId(c.F); if(!rid)return; (sec[rid]=sec[rid]||{})[nm]=c.nm; }); }
+ tagSec(board,"Board"); tagSec(settled,"Settled"); tagSec(omb,"Ombudsman");
+ var flagCross=[]; for(var k in sec){ var secs=Object.keys(sec[k]); if(secs.length>1)flagCross.push(sec[k][secs[0]]+" ["+k+"] → "+secs.join(" + ")); }
+ // ---- fold inline Pre/Post columns into their own linked child cards (related by Claim & Intimation ID) ----
+ function rl(v){ v=(""+(v==null?"":v)).trim(); return v!==""&&v!=="-"&&!/^n\/?a$/i.test(v); }
+ var PPC=["Pre Period (Days)","Post Period (Days)","Collect: Pre-Post Papers (75 Days)","Pre-Post Claim No.","Pre Amount Lodged","Post Amount Lodged","Pre-Post Amount Total","Pre-Post Amount Settled","Pre-Post Amount Disputed","Pre-Post Settlement Date","Pre & Post Claim Status","Pre/Post Settlement Letter"];
+ function hasPP(F){ return rl(F["Pre-Post Claim No."])||rl(F["Pre & Post Claim Status"])||["Pre Amount Lodged","Post Amount Lodged","Pre-Post Amount Total","Pre-Post Amount Settled"].some(function(k){var v=(""+(F[k]||"")).trim();return v!==""&&v!=="-";}); }
+ function mkChild(p){ var F=p.F; var ppst=(""+(F["Pre & Post Claim Status"]||"")).trim();
+   var life=ppst==="Settled"?"settled":(/dispute/i.test(ppst)?"ombudsman":"active");
+   var lod=num(F["Pre-Post Amount Total"]); if(lod==null){ var a=num(F["Pre Amount Lodged"])||0,b=num(F["Post Amount Lodged"])||0; lod=(a||b)?a+b:null; }
+   var setl=num(F["Pre-Post Amount Settled"]); var ppno=(""+(F["Pre-Post Claim No."]||"")).trim(); if(ppno==="-"||/^n\/?a$/i.test(ppno))ppno="";
+   var cF={"Patient Name":p.nm,"Claim ID":ppno,"Company":p.ins,"TPA":p.tpa,"Policy No.":p.pol,"Claim Type":p.route==="cashless"?"Cashless":"Reimbursement","Responsible Person":p.resp};
+   PPC.forEach(function(k){ var v=(""+(F[k]||"")).trim(); if(v!==""&&v!=="-")cF[k]=v; }); if(p.diag)cF["Diagnosis"]=p.diag;
+   return {id:ppno,nm:p.nm,polLink:"",ins:p.ins,tpa:p.tpa||"Others",route:p.route,kind:"prepost",parentId:p.id,
+     status:STM[ppst]||(life==="settled"?"settled":"inproc"),lifecycle:life,resp:p.resp,priority:"Medium",
+     pol:p.pol,hosp:"",diag:p.diag,lodged:lod,settled:setl,cm:[],subs:[],queries:[],F:cF,src:"inline-prepost"}; }
+ var children=[]; board.concat(settled).forEach(function(p){ if(p.id&&hasPP(p.F))children.push(mkChild(p)); });
+ var entries=board.concat(settled).concat(omb).concat(children), stamp=Date.now();
+ var claims=entries.map(function(s,i){ return hydrate(s,"imp"+i+"_"+stamp); });
+ rep.board=board.length; rep.settled=settled.length; rep.ombudsman=omb.length; rep.prepost=children.length; rep.total=claims.length;
+ rep.dExact=dExact; rep.dStub=dStub; rep.flagDiff=flagDiff; rep.flagCross=flagCross;
+ return {claims:claims,report:rep};
+}
+function showImportConfirm(rep,fname){
+ var h='<div class="mh"><h3>Import “'+esc(fname)+'”</h3><p>This will <b>replace all current data</b> in the tool.</p></div>'
+  +'<div class="mbody"><div style="font-size:13px;line-height:1.9">New data from this file:<br>'
+   +'• Board: <b>'+rep.board+'</b> &nbsp; • Settled: <b>'+rep.settled+'</b> &nbsp; • Ombudsman: <b>'+rep.ombudsman+'</b> &nbsp; • Pre/Post: <b>'+(rep.prepost||0)+'</b><br>'
+   +'• Total cards: <b>'+rep.total+'</b></div>'
+   +'<div style="background:#fff4e2;border:1px solid #fcd9a3;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:12px;color:#9a3412">Back up your current data first — replacing cannot be undone.</div></div>'
+  +'<div class="mfoot"><button class="btn line" onclick="downloadBackupJSON()">↓ Backup current</button><button class="btn line" onclick="closeAll()">Cancel</button><button class="btn" onclick="confirmImport()">Replace now</button></div>';
+ document.getElementById("modal").innerHTML=h; document.getElementById("scrim").classList.add("on"); document.getElementById("modal").classList.add("on");
+}
+function confirmImport(){ if(!PENDING_IMPORT)return; CLAIMS=PENDING_IMPORT; PENDING_IMPORT=null; save(); closeAll(); SCREEN="board"; MAIN="onboard"; SUB="all"; render(); toast("✓ Imported — "+CLAIMS.length+" cards now loaded"); }
+function dlBlob(blob,name){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},200); }
+function ymd(){ var d=new Date(); return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2); }
+function downloadBackupJSON(){ var slim=CLAIMS.map(function(c){return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,_new:c._new};});
+ dlBlob(new Blob([JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,exported:new Date().toISOString(),claims:slim})],{type:"application/json"}),"claims-desk-backup-"+ymd()+".json"); toast("Backup downloaded"); }
+function downloadExcelValues(){ if(typeof XLSX==="undefined"){ alert("Excel library not loaded (needs internet)."); return; }
+ var cols=["Section","Claim ID","Patient Name","Claim Status","Company","TPA","Claim Type","Responsible Person","Priority","Policy No.","Hospital Name","Diagnosis","Admission Date","Discharge Date","Amount Lodged","Amount Settled","Deduction","Deduction %"];
+ function row(c){ var sec=c.lifecycle==="ombudsman"?"Ombudsman":(c.lifecycle==="settled"?"Settled":"Board"); return [sec,idOf(c),c.nm,STLAB[dispStatus(c)]||"",c.ins,c.tpa,c.route==="cashless"?"Cashless":"Reimbursement",c.resp,c.priority,c.pol||c.F["Policy No."]||"",c.d.hosp||"",c.d.diag||"",c.d.d_admDate||c.d.admEst||"",c.d.d_dchDate||"",num(c.d.lodged)==null?"":num(c.d.lodged),num(c.d.settled)==null?"":num(c.d.settled),num(c.d.ded)==null?"":num(c.d.ded),c.d.dedPct==null?"":c.d.dedPct]; }
+ var wb=XLSX.utils.book_new();
+ function add(title,list){ var aoa=[cols].concat(list.map(row)); XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),title); }
+ add("Board",mainList("onboard")); add("Settled",mainList("settled")); add("Ombudsman",mainList("ombudsman"));
+ XLSX.writeFile(wb,"claims-desk-data-"+ymd()+".xlsx"); toast("Excel (values) downloaded"); }
+
+/* notifications */
+var NALERTS=[];
+function refreshNotif(){ NALERTS=[]; CLAIMS.forEach(function(c){ deadlines(c).forEach(function(d){ if(d.left<=7)NALERTS.push({uid:c.uid,nm:c.nm,label:d.label,left:d.left,due:d.due}); }); }); NALERTS.sort(function(a,b){return a.left-b.left;}); var bell=document.getElementById("bell"); if(NALERTS.length)bell.classList.add("has"); else bell.classList.remove("has"); }
+function toggleNotif(){ var n=document.getElementById("notif"); if(n.classList.contains("on")){n.classList.remove("on");return;} var h='<h4>Reminders ('+NALERTS.length+')</h4>'; if(!NALERTS.length)h+='<div style="padding:14px;color:var(--mut);font-size:12.5px">Nothing due in the next 7 days.</div>'; else h+=NALERTS.map(function(a){ var cls=a.left<0?"ov":(a.left<=2?"so":"up"); var txt=a.left<0?(a.label+" — overdue "+(-a.left)+"d"):(a.left===0?(a.label+" — due today"):(a.label+" — "+a.left+"d left")); return '<div class="nrow" onclick="openClaim(\''+a.uid+'\');toggleNotif()"><div class="nd '+cls+'"></div><div><div class="nt">'+esc(a.nm)+'</div><div class="ns">'+esc(txt)+' · '+fmtDate(a.due)+'</div></div></div>'; }).join(""); n.innerHTML=h; n.classList.add("on"); }
+
+function toast(msg){ var t=document.getElementById("toast"); t.innerHTML=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on");},2600); }
+function closeAll(){ ["scrim","panel","modal","notif","covpanel"].forEach(function(id){var e=document.getElementById(id); if(e)e.classList.remove("on");}); PANEL_UID=null; WIZ=null; OPEN_STAGE={}; OUTCOME_OPEN=""; OD={}; COV_OPEN=false; document.body.style.overflow=""; }
+document.addEventListener("keydown",function(e){ if(e.key==="Escape")closeAll(); });
+
+loadProducts();
+if(!load())buildFromSeed();
+render();
+window.__api={CLAIMS:CLAIMS,currentStep:currentStep,deadlines:deadlines,curStatus:curStatus,dispStatus:dispStatus,progress:progress,isWaitingMonish:isWaitingMonish,nextAction:nextAction,recompute:recompute,findItem:findItem,itemDone:itemDone,stageUnlocked:stageUnlocked,stagesFor:stagesFor,mainList:mainList,onboardMatch:onboardMatch,CHAINS:CHAINS};
+</script>
+</body>
+</html>
