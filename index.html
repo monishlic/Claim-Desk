@@ -10,6 +10,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>try{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}catch(e){}</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{
  --bg:#f5f6fb; --card:#ffffff; --ink:#1c2130; --mut:#6b7285; --line:#e7e9f2;
@@ -259,9 +262,44 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .cmt{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:7px 0} .cmt .who{font-size:11px;color:var(--mut);font-weight:700} .cmt .tx{font-size:13px;margin-top:2px}
 .addcmt{display:flex;gap:8px;margin-top:8px} .addcmt input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:9px}
 @media(max-width:860px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.loginwrap{position:fixed;inset:0;z-index:300;background:linear-gradient(135deg,#6d5cff,#8b7cff);display:none;align-items:center;justify-content:center;padding:20px}
+.loginwrap.on{display:flex}
+.logincard{background:#fff;border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.3);width:min(380px,100%);padding:26px 24px;text-align:center}
+.logincard .logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#6d5cff,#8b7cff);display:grid;place-items:center;font-size:26px;margin:0 auto 12px}
+.logincard h2{margin:0 0 2px;font-size:20px} .logincard .tg{color:var(--mut);font-size:12.5px;margin-bottom:18px}
+.logincard label{display:block;text-align:left;font-size:12px;font-weight:700;color:var(--mut);margin:10px 2px 5px}
+.logincard input{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#fbfbfe}
+.logincard .pbtn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#6d5cff,#8b7cff);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer}
+.logincard .lk{margin-top:14px;font-size:12.5px;color:var(--acc);cursor:pointer;font-weight:700}
+.logincard .msg{min-height:18px;margin-top:12px;font-size:12.5px;font-weight:600}
+.logincard .msg.err{color:var(--bad)} .logincard .msg.ok{color:var(--ok)}
+.userchip{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px;border-top:1px solid var(--line)}
+.userchip .av{width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.userchip .un{font-weight:700;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .userchip .lo{font-size:11px;color:var(--mut);cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
+<div class="loginwrap" id="loginScreen">
+ <div class="logincard">
+  <div class="logo">🛡️</div>
+  <h2>Claims Desk</h2>
+  <div class="tg" id="lgSub">Sign in with your name &amp; passkey</div>
+  <div id="lgIn">
+   <label>Name</label><input id="lgName" autocomplete="off" placeholder="e.g. Monish" onkeydown="if(event.key==='Enter')cloudLogin()"/>
+   <label>Passkey</label><input id="lgPass" type="password" autocomplete="off" placeholder="your passkey" onkeydown="if(event.key==='Enter')cloudLogin()"/>
+   <button class="pbtn" onclick="cloudLogin()">Sign in</button>
+   <div class="lk" onclick="setLgMode('new')">＋ Create a new login</div>
+  </div>
+  <div id="lgNew" style="display:none">
+   <label>Name</label><input id="cuName" autocomplete="off" placeholder="staff name"/>
+   <label>Passkey</label><input id="cuPass" type="password" autocomplete="off" placeholder="choose a passkey"/>
+   <label>Setup key (admin only)</label><input id="cuKey" type="password" autocomplete="off" placeholder="setup key"/>
+   <button class="pbtn" onclick="cloudCreate()">Create login</button>
+   <div class="lk" onclick="setLgMode('in')">‹ Back to sign in</div>
+  </div>
+  <div class="msg" id="lgMsg"></div>
+ </div>
+</div>
 <div class="app">
  <aside class="sidebar">
   <div class="sbrand"><span class="logo">&#9670;</span><div>GI Claims Desk<small>General &amp; Health &middot; SOP v4.0</small></div></div>
@@ -300,6 +338,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none" onchange="onImportFile(this)"/>
 <input type="file" id="prodFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="display:none" onchange="onProdFile(this)"/>
+<input type="file" id="jsonFile" accept=".json" style="display:none" onchange="onRestoreJSON(this)"/>
 <script id="seed" type="application/json">[]</script>
 <script>
 var DATA_VERSION="desk-v14";
@@ -465,13 +504,241 @@ var PREPOST=[
    CK("c_ppappr","Pre/Post file acknowledged by insurer","",true)
  ]}
 ];
-var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST};
+/* ===== FIRE — proposed chain (Monish to confirm at review) =====
+   intimate → loss essentials → surveyor → assess loss → submit file → follow-up */
+var FIRE_CHAIN=[
+ {id:"fintim",name:"Intimation",ico:"📣",hint:"Inform the insurer the same day. Fire brigade / police report if applicable.",items:[
+   {k:"m_fireintim",label:"Intimate: Claim to insurer",type:"milestone",col:"Intimate: Claim",req:true,sub:[
+     {k:"d_lossDate",label:"Date of Loss",type:"date",col:"Date of Loss",req:true},
+     {k:"d_intimId",label:"Intimation ID",type:"text",col:"Intimation ID",req:false},
+     {k:"d_premises",label:"Premises & Occupancy",type:"text",col:"Premises & Occupancy",req:false},
+     {k:"d_cause",label:"Cause of Loss",type:"text",col:"Cause of Loss",req:false}]}]},
+ {id:"floss",name:"Loss Essentials",ico:"🧯",hint:"Protect what is left, photograph everything before anything is moved.",items:[
+   CK("c_firebrigade","Fire brigade report obtained","Fire Brigade Report",false),
+   CK("c_firefir","FIR / police intimation (if applicable)","FIR / Police Intimation",false),
+   CK("c_firephotos","Photographs & videos of the damage taken","",true)]},
+ {id:"fsurvey",name:"Surveyor",ico:"🔍",hint:"Insurer appoints a surveyor — do not dispose of damaged stock.",items:[
+   {k:"m_firesurvey",label:"Surveyor appointed",type:"milestone",col:"Surveyor Name & Contact",req:true,sub:[
+     {k:"d_fsurveyor",label:"Surveyor Name & Contact",type:"text",col:"Surveyor Name & Contact",req:false},
+     {k:"d_fsurveyDate",label:"Survey Date",type:"date",col:"Survey Date",req:false}]},
+   CK("c_fireinterim","Interim survey report received","Interim Survey Report Date",false)]},
+ {id:"fassess",name:"Assess Loss",ico:"📊",hint:"Stock statement, purchase invoices, books of account. Check under-insurance.",items:[
+   CK("c_firepapers","Collect: claim papers (stock statement, invoices, books)","Collect: Claim Papers",true),
+   CK("c_fireunder","Check: under-insurance (average clause)","Check: Under-insurance",false),
+   {k:"d_festLoss",label:"Estimated Loss",type:"num",col:"Estimated Loss",req:false}]},
+ {id:"fsubmit",name:"Submit File",ico:"📤",hint:"Submit the full claim file to the insurer.",items:[
+   {k:"m_firesubmit",label:"Submit: Claim File to insurer",type:"milestone",col:"Submit: Claim File",req:true,sub:[
+     {k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:true}]},
+   CK("c_firefinal","Final survey report received","Final Survey Report Date",false)]},
+ {id:"ffollow",name:"Follow-up",ico:"📞",hint:"Then record Settled / Partial / Rejected / Query in Insurer Response.",items:[
+   CK("c_firefollow","Follow-up: Insurer","",false),
+   CK("c_firedv","Discharge voucher signed","Discharge Voucher Signed",false)]}
+];
+/* ===== MARINE CARGO — proposed chain (Monish to confirm at review) =====
+   intimate + notice on carrier → survey → collect papers → submit → follow-up */
+var MARINE_CHAIN=[
+ {id:"mrintim",name:"Intimation",ico:"📣",hint:"Inform the insurer the same day. Note the damage on the delivery receipt BEFORE signing.",items:[
+   {k:"m_marintim",label:"Intimate: Claim to insurer",type:"milestone",col:"Intimate: Claim",req:true,sub:[
+     {k:"d_lossDate",label:"Date of Loss",type:"date",col:"Date of Loss",req:true},
+     {k:"d_intimId",label:"Intimation ID",type:"text",col:"Intimation ID",req:false},
+     {k:"d_consign",label:"Consignment",type:"text",col:"Consignment",req:false},
+     {k:"d_lrno",label:"LR / BL / AWB No.",type:"text",col:"LR / BL / AWB No.",req:false}]},
+   CK("c_marnotice","Notice of claim served on the carrier (strict time limit)","Notice of Claim on Carrier",true)]},
+ {id:"mrsurvey",name:"Survey",ico:"🔍",hint:"Keep the damaged goods and packing exactly as received.",items:[
+   {k:"m_marsurvey",label:"Surveyor appointed",type:"milestone",col:"Surveyor Name & Contact",req:true,sub:[
+     {k:"d_msurveyor",label:"Surveyor Name & Contact",type:"text",col:"Surveyor Name & Contact",req:false},
+     {k:"d_msurveyDate",label:"Survey Date",type:"date",col:"Survey Date",req:false}]},
+   CK("c_marcert","Carrier damage / shortage certificate obtained","Carrier Damage Certificate",false)]},
+ {id:"mrpapers",name:"Collect Papers",ico:"📄",hint:"Invoice, packing list, LR/BL/AWB, carrier certificate, claim bill.",items:[
+   CK("c_marpapers","Collect: claim papers","Collect: Claim Papers",true)]},
+ {id:"mrsubmit",name:"Submit File",ico:"📤",hint:"Submit the claim file to the insurer.",items:[
+   {k:"m_marsubmit",label:"Submit: Claim File to insurer",type:"milestone",col:"Submit: Claim File",req:true,sub:[
+     {k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:true}]}]},
+ {id:"mrfollow",name:"Follow-up",ico:"📞",hint:"Letter of subrogation is signed at settlement. Then record the insurer's response.",items:[
+   CK("c_marfollow","Follow-up: Insurer","",false),
+   CK("c_marsubro","Letter of subrogation signed","Letter of Subrogation",false)]}
+];
+var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST,fire:FIRE_CHAIN,marine:MARINE_CHAIN};
 /* effective route — a cashless claim that has pivoted to a reimbursement balance leg runs the reimbursement chain */
 function effRoute(c){ return (c.d&&c.d.reimbLeg)?"reimb":c.route; }
 function stagesFor(c){ if(c.kind==="prepost")return PREPOST;
+ if(c.cat==="fire")return FIRE_CHAIN;
+ if(c.cat==="marine")return MARINE_CHAIN;
  if(c.cat==="motor")return effRoute(c)==="cashless"?MOTOR_CASHLESS:MOTOR_REIMB;
  return effRoute(c)==="cashless"?CASHLESS:REIMB; }
-var ALLSTAGES=REIMB.concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat([DISPUTE_STAGE]);
+var ALLSTAGES=REIMB.concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat(FIRE_CHAIN).concat(MARINE_CHAIN).concat([DISPUTE_STAGE]);
+/* the four lines of business */
+var LINES={health:{k:"health",label:"Health",ico:"🏥"},motor:{k:"motor",label:"Motor",ico:"🚗"},fire:{k:"fire",label:"Fire",ico:"🔥"},marine:{k:"marine",label:"Marine",ico:"🚢"}};
+function lineOf(c){ return LINES[c.cat]||LINES.health; }
+function isHealth(c){ return c.cat!=="motor"&&c.cat!=="fire"&&c.cat!=="marine"; }
+
+/* =====================================================================
+   PHASE A — FIELD SCHEMA, LOOKUPS, CALCULATED FIELDS, AUDIT, RULES
+   The single source of truth the later phases build on. Defining the
+   schema here does NOT change any existing screen; it lets one claim
+   record hold every tracker field for every line of business.
+   ===================================================================== */
+
+/* Dropdown lists — taken from the tracker's "Data Validation" sheet */
+var LOOKUPS={
+ "Companies":["New India","United India","National Insurance","Oriental Insurance","HDFC Ergo","ICICI Lombard","Bajaj Allianz","Tata AIG","Care Health","Star Health","Manipal Cigna","Niva Bupa","Aditya Birla"],
+ "TPAs":["Medi Assist","MD India","Vidal","Paramount","Heritage","Good Health","Health India","Raksha","Family Health","Ericson","Vipul Medcorp","Medsave","Health Insurance","Others"],
+ "Claim Status":["In Process","Settled","Rejected","Collection Pending","Dispute Escalated","Partially Settled","Inappropriate Settlement","Inadmissible Claim"],
+ "Claim Type":["Cashless","Reimbursement"],
+ "Priority":["Critical","High","Medium","Low"],
+ "Yes/No":["Yes","No","Pending","N/A"],
+ "Proposal Check":["Yes","No","Not Available"],
+ "Network Hospital":["Yes","No","Blacklisted"],
+ "Accepted With":["Not Applicable","Permanent Exclusion","Time Bound Exclusion"],
+ "Room Rent":["1% Of Sum Insured","Single Private Room","Any Room","Twin Sharing","Other"],
+ "Disposable Coverage":["Fully Covered","Partly Covered","Not Covered","Subject to Limits"],
+ "Dispute Type":["Partial Deduction","Full Rejection","Clause Dispute","PED Dispute","Room Rent Capping","Sub-limit Applied","Documentation Issue"],
+ "Grievance Status":["Not Filed","Filed","Under Review","Resolved","Rejected","Escalated"],
+ "Ombudsman Status":["Not Filed","Filed","Hearing Scheduled","Decided","Implemented"],
+ "Decision Type":["Favorable","Partially Favorable","Against Complainant","Settlement","Dismissed"],
+ "Company Type":["PSU General","Private General","Standalone Health","Life Insurance"],
+ "Responsible Person":["Purva","Aashvi","Kapil"],
+ "Motor Sub-type":["Own Damage","Theft","Third Party"],
+ "Marine Loss":["Damage","Shortage","Non-delivery"],
+ "Marine Policy":["Open","Specific"]
+};
+
+/* The 82 HEALTH tracker fields, in the 8 workflow groups.
+   [name, type, lookupKey]  type: text|area|date|num|money|sel|calc|link */
+var F82=[
+ ["Basic policy details",[
+  ["Sr. No.","calc"],["Claim ID","text"],["Patient Name","text"],["Claim Status","sel","Claim Status"],
+  ["Status Update Date","date"],["Priority","sel","Priority"],["Remarks","area"],["Responsible Person","sel","Responsible Person"],
+  ["Company","sel","Companies"],["TPA","sel","TPAs"],["Policy No.","text"]]],
+ ["Pre-intimation checklist",[
+  ["Check: Proposal Form","sel","Proposal Check"],["Check: Nominee","sel","Yes/No"],["Check & Inform: Medical History","sel","Yes/No"],
+  ["Check: PED/Specific Illness","sel","Yes/No"],["Check: Co-Pay/Capping","sel","Yes/No"],["Check: Accepted With","sel","Accepted With"],
+  ["Ask: Consultation Papers","sel","Yes/No"],["Inform: Network Hospital","sel","Network Hospital"],["Inform: Room Rent Category","sel","Room Rent"],
+  ["Inform: Disposable Coverage","sel","Disposable Coverage"],["Send: Policy Copy","sel","Yes/No"],["Send: Claim Form","sel","Yes/No"],
+  ["Send: Do's & Don'ts","sel","Yes/No"]]],
+ ["Claim essentials",[
+  ["Intimate: Claim","sel","Yes/No"],["Intimation Date","date"],["Admission Date","date"],["Intimation ID","text"],
+  ["Claim Type","sel","Claim Type"],["Hospital Name","text"],["Treating Doctor","text"],["Diagnosis","text"],
+  ["Remind: Indoor Papers","sel","Yes/No"],["Discharge Date","date"],["LOS (Days)","calc"]]],
+ ["Claim file",[
+  ["Remind: 2 Sets Photocopy","sel","Yes/No"],["KYC Status","sel","Yes/No"],["Collect: Claim Papers (TAT 10 Days)","calc"],
+  ["Review: Papers & Deficiency","sel","Yes/No"],["Prepare: Claim File","sel","Yes/No"],["Final Submission Check","sel","Yes/No"],
+  ["Record: Scan & Upload","sel","Yes/No"],["Submission Deadline (TAT 25 Days)","calc"],["Submission Date","date"],
+  ["Days To Deadline","calc"],["Submit: Claim File","sel","Yes/No"],["Acknowledgement Upload","sel","Yes/No"]]],
+ ["Main claim",[
+  ["Amount Lodged","money"],["Amount Settled","money"],["Deduction Amount","calc"],["Deduction %","calc"],
+  ["Deduction Impact","calc"],["Settlement/Rejection Date","date"],["Main Claim Status","sel","Claim Status"],["Settlement TAT","calc"]]],
+ ["Dispute escalation",[
+  ["Email: Clarification","sel","Yes/No"],["1st Company Communication","date"],["Last Company Communication","date"],
+  ["Days Since Communication","calc"],["Social Media Post","date"],["Posted On Social Media?","sel","Yes/No"],
+  ["Grievance Date","date"],["Email: Grievance","sel","Yes/No"],["Grievance Status","sel","Grievance Status"],
+  ["Ombudsman Date","date"],["Register: Ombudsman","sel","Yes/No"],["Ombudsman Case ID","text"]]],
+ ["Pre-post hospitalisation",[
+  ["Pre Period (Days)","num"],["Post Period (Days)","num"],["Collect: Pre-Post Papers (75 Days)","calc"],
+  ["Pre-Post Claim No.","text"],["Pre Amount Lodged","money"],["Post Amount Lodged","money"],["Pre-Post Amount Total","calc"],
+  ["Pre-Post Amount Settled","money"],["Pre-Post Amount Disputed","money"],["Pre-Post Settlement Date","date"],["Pre & Post Claim Status","sel","Claim Status"]]],
+ ["Document links",[
+  ["Cashless Imp. Docs Collect","link"],["Claim File","link"],["Settlement / Dispute Details","link"],["Pre/Post Settlement Letter","link"]]]
+];
+/* Common core — identical field names across Motor / Fire / Marine so the
+   dashboard, alerts and escalation work the same way on every line */
+var FCORE=[
+ ["Basic details",[
+  ["Record ID","calc"],["Line of Business","calc"],["Claim ID","text"],["Insured Name","text"],
+  ["Claim Status","sel","Claim Status"],["Status Update Date","date"],["Priority","sel","Priority"],["Remarks","area"],
+  ["Responsible Person","sel","Responsible Person"],["Company","sel","Companies"],["Policy No.","text"],
+  ["Intimation Date","date"],["Intimation ID","text"],["Date of Loss","date"]]],
+ ["Financials",[
+  ["Amount Lodged","money"],["Amount Settled","money"],["Deduction Amount","calc"],["Deduction %","calc"],
+  ["Deduction Impact","calc"],["Settlement/Rejection Date","date"],["Settlement TAT","calc"]]],
+ ["Dispute escalation",[
+  ["Email: Clarification","sel","Yes/No"],["1st Company Communication","date"],["Last Company Communication","date"],
+  ["Days Since Communication","calc"],["Social Media Post","date"],["Posted On Social Media?","sel","Yes/No"],
+  ["Grievance Date","date"],["Email: Grievance","sel","Yes/No"],["Grievance Status","sel","Grievance Status"],
+  ["Ombudsman Date","date"],["Register: Ombudsman","sel","Yes/No"],["Ombudsman Case ID","text"],["Ombudsman Eligible?","sel","Yes/No"]]],
+ ["Document links",[["Claim File","link"],["Settlement / Dispute Details","link"]]]
+];
+/* Line-specific sections — PROPOSED, for Monish to correct at review */
+var FMOTOR=["Motor details (proposed)",[
+ ["Vehicle Reg. No.","text"],["Make & Model","text"],["Claim Sub-type","sel","Motor Sub-type"],["Place of Loss","text"],
+ ["Driver Name","text"],["Check: Driving Licence","sel","Yes/No"],["Check: RC","sel","Yes/No"],["FIR / Panchnama","text"],
+ ["Cashless Garage?","sel","Yes/No"],["Garage Name","text"],["Surveyor Name & Contact","text"],["Survey Date","date"],
+ ["Estimate Amount","money"],["Repair Approval Date","date"],["Final Bill Amount","money"],["Depreciation / Excess / Salvage","text"],
+ ["Inform: NCB Impact","sel","Yes/No"],["Collect: Claim Papers","sel","Yes/No"],["Vehicle Delivery Date","date"]]];
+var FFIRE=["Fire details (proposed)",[
+ ["Premises & Occupancy","text"],["Sum Insured","money"],["Cause of Loss","text"],["Fire Brigade Report","sel","Yes/No"],
+ ["FIR / Police Intimation","sel","Yes/No"],["Surveyor Name & Contact","text"],["Survey Date","date"],["Estimated Loss","money"],
+ ["Collect: Claim Papers","sel","Yes/No"],["Check: Under-insurance","sel","Yes/No"],["Excess","money"],["Salvage Value","money"],
+ ["Interim Survey Report Date","date"],["Final Survey Report Date","date"],["On-account Payment","money"],["Discharge Voucher Signed","sel","Yes/No"]]];
+var FMARINE=["Marine cargo details (proposed)",[
+ ["Policy Type","sel","Marine Policy"],["Invoice No. & Value","text"],["Consignment","text"],["Transit From-To","text"],
+ ["Mode & Carrier","text"],["LR / BL / AWB No.","text"],["Nature of Loss","sel","Marine Loss"],["Carrier Damage Certificate","sel","Yes/No"],
+ ["Notice of Claim on Carrier","sel","Yes/No"],["Surveyor Name & Contact","text"],["Survey Date","date"],["Collect: Claim Papers","sel","Yes/No"],
+ ["Letter of Subrogation","sel","Yes/No"],["Salvage Value","money"],["Excess","money"]]];
+/* the field groups that apply to one claim */
+function schemaFor(c){
+ if(isHealth(c))return F82;
+ var extra=c.cat==="motor"?FMOTOR:(c.cat==="fire"?FFIRE:FMARINE);
+ return [FCORE[0],extra,FCORE[1],FCORE[2],FCORE[3]];
+}
+function fieldCount(groups){ return groups.reduce(function(a,g){return a+g[1].length;},0); }
+var F82COUNT=fieldCount(F82); /* must be 82 */
+
+/* ---- CALCULATED FIELDS — worked out, never typed (rules from the tracker) ---- */
+function fNum(c,k){ return num(c.F[k]); }
+function fDate(c,k){ return parseDate(c.F[k]); }
+function calcField(c,name){
+ var L=num(c.d.lodged)!=null?num(c.d.lodged):fNum(c,"Amount Lodged");
+ var S=num(c.d.settled)!=null?num(c.d.settled):fNum(c,"Amount Settled");
+ var adm=c.d.d_admDate?parseDate(c.d.d_admDate):fDate(c,"Admission Date");
+ var dch=c.d.d_dchDate?parseDate(c.d.d_dchDate):fDate(c,"Discharge Date");
+ var ded=(L!=null&&S!=null)?Math.max(0,L-S):null;
+ switch(name){
+  case "Record ID": return c.uid||"";
+  case "Line of Business": return lineOf(c).label;
+  case "Sr. No.": return c.F["Sr. No."]||"";
+  case "LOS (Days)": return (adm&&dch)?daysBetween(dch,adm):"";
+  case "Collect: Claim Papers (TAT 10 Days)": return dch?fmtDate(addDays(dch,10)):"";
+  case "Submission Deadline (TAT 25 Days)": return dch?fmtDate(addDays(dch,25)):"";
+  case "Collect: Pre-Post Papers (75 Days)": return dch?fmtDate(addDays(dch,75)):"";
+  case "Days To Deadline": return dch?daysBetween(addDays(dch,25),today()):"";
+  case "Deduction Amount": return ded==null?"":ded;
+  case "Deduction %": return (ded==null||!L)?"":(Math.round(ded/L*1000)/10)+"%";
+  case "Deduction Impact": { if(ded==null||!L)return ""; var p=ded/L*100; return p>10?"High":(p>=5?"Medium":"Low"); }
+  case "Settlement TAT": { var sd=fDate(c,"Settlement/Rejection Date")||parseDate(c.d.setlDate); var base=dch||fDate(c,"Date of Loss")||parseDate(c.d.lossDate); return (sd&&base)?daysBetween(sd,base):""; }
+  case "Days Since Communication": { var lc=fDate(c,"Last Company Communication")||parseDate(c.d.d_lastComm); return lc?daysBetween(today(),lc):""; }
+  case "Pre-Post Amount Total": { var a=fNum(c,"Pre Amount Lodged"),b=fNum(c,"Post Amount Lodged"); return (a==null&&b==null)?"":((a||0)+(b||0)); }
+ }
+ return "";
+}
+function addDays(d,n){ var x=new Date(parseDate(d)); x.setDate(x.getDate()+n); return x; }
+function today(){ var t=new Date(); t.setHours(0,0,0,0); return t; }
+/* read any schema field: calculated ones are derived, the rest come from F */
+function fieldValue(c,name,type){ if(type==="calc")return calcField(c,name); var v=c.F[name]; return (v==null?"":v); }
+
+/* ---- AUDIT TRAIL — who changed what, when. No edit/delete path. ---- */
+function auditWho(){ return (typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff"; }
+function audit(c,action,field,oldV,newV){
+ if(!c)return; c.audit=c.audit||[];
+ if((""+(oldV==null?"":oldV))===(""+(newV==null?"":newV))&&action==="edit")return;
+ c.audit.push({t:new Date().toISOString(),u:auditWho(),a:action,f:field||"",o:(oldV==null?"":""+oldV).slice(0,120),n:(newV==null?"":""+newV).slice(0,120)});
+ if(c.audit.length>200)c.audit=c.audit.slice(-200);
+}
+
+/* ---- RULES & TIMERS — the numbers the whole tool obeys ---- */
+var RULES_DEFAULT={clarDays:15,followDays:30,grvDays:45,ombDays:70,followGap:15,noCommDays:15,dueSoonDays:7,collectTat:10,submitTat:25,prePostTat:75,digestTime:"08:00",msfpsPhone:"",setupKey:"MSFPS-SETUP"};
+var RULES=JSON.parse(JSON.stringify(RULES_DEFAULT));
+function loadRules(){ try{ var r=JSON.parse(localStorage.getItem("cd_rules")); if(r)for(var k in RULES_DEFAULT)if(r[k]!==undefined)RULES[k]=r[k]; }catch(e){} }
+function saveRules(){ try{ localStorage.setItem("cd_rules",JSON.stringify(RULES)); }catch(e){}
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db){ db.collection("settings").doc("rules").set(JSON.parse(JSON.stringify(RULES))).catch(function(){}); } }
+function setRule(k,v){ var old=RULES[k];
+ if(["clarDays","followDays","grvDays","ombDays","followGap","noCommDays","dueSoonDays","collectTat","submitTat","prePostTat"].indexOf(k)>=0){
+   var n=parseInt(v,10); if(isNaN(n)||n<1||n>365){ toast("⚠ Enter a number between 1 and 365"); renderRules(); return; } v=n; }
+ RULES[k]=v; saveRules();
+ if(!(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays)) toast("⚠ Escalation days are no longer in rising order");
+ else toast("✓ Saved");
+ renderRules();
+}
 
 var MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 var MONN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -489,9 +756,9 @@ function idOf(c){ return c.id || c.d.claimId || ""; }
 var CLAIMS=[];
 function hydrate(s,uid){
   var c={uid:uid, id:s.id||"", nm:s.nm||"(unnamed)", polLink:s.polLink||"", ins:s.ins||"", tpa:s.tpa||"",
-    route:(s.route==="cashless"?"cashless":"reimb"), cat:(s.cat==="motor"?"motor":"health"), kind:(s.kind==="prepost"?"prepost":"main"), parentId:s.parentId||"",
+    route:(s.route==="cashless"?"cashless":"reimb"), cat:(LINES[s.cat]?s.cat:"health"), kind:(s.kind==="prepost"?"prepost":"main"), parentId:s.parentId||"",
     resp:s.resp||"", priority:s.priority||"Medium",
-    statusManual:"", lifecycle:"active", cm:s.cm||[], subs:s.subs||[], queries:s.queries||[], F:s.F||{}, d:{}, _new:s._new };
+    statusManual:"", lifecycle:"active", cm:s.cm||[], subs:s.subs||[], queries:s.queries||[], F:s.F||{}, d:{}, audit:s.audit||[], _new:s._new };
   /* Only insurer OUTCOMES are stored as a manual status. Phase statuses (intimation / collection / submission / in process) are derived live from how far the chain has progressed — so the card always shows the true next step, not the Excel's coarse "In Process" label. */
   var SM={inapp:"dispute",partial:"dispute",reject:"reject",settled:"settled",disputed:"dispute",dispute:"dispute"};
   if(s.status&&SM[s.status])c.statusManual=SM[s.status];
@@ -521,13 +788,13 @@ function recompute(c){ var L=num(c.d.lodged),S=num(c.d.settled);
  (c.subs||[]).forEach(function(s){ var l=num(s.lodged),v=num(s.settled); if(l!=null&&v!=null){s.ded=l-v;s.dedPct=l>0?Math.round((l-v)/l*1000)/10:0;}else{s.ded=null;s.dedPct=null;} }); }
 function deriveStatus(L,S,pct){ if(S!=null&&L!=null){ if(S>=L&&L>0)return "settled"; if(S===0)return "reject"; if(S>0&&S<L)return "dispute"; } return "inprocess"; }
 /* which operational phase an active, pre-outcome claim is in (drives the card's next-step button + sub-tabs) */
-function submitKey(c){ if(c.kind==="prepost")return "c_ppsubmit"; if(c.cat==="motor")return effRoute(c)==="cashless"?"m_motgarage":"m_motsubmit"; return effRoute(c)==="cashless"?"m_preauth":"m_submit"; }
-function intimKey(c){ if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="motor")return "m_motintim"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
+function submitKey(c){ if(c.kind==="prepost")return "c_ppsubmit"; if(c.cat==="fire")return "m_firesubmit"; if(c.cat==="marine")return "m_marsubmit"; if(c.cat==="motor")return effRoute(c)==="cashless"?"m_motgarage":"m_motsubmit"; return effRoute(c)==="cashless"?"m_preauth":"m_submit"; }
+function intimKey(c){ if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="fire")return "m_fireintim"; if(c.cat==="marine")return "m_marintim"; if(c.cat==="motor")return "m_motintim"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
 function submittedToInsurer(c){ return itemDone(c,findItem(submitKey(c))); }
 function phaseStatus(c){
  if(!itemDone(c,findItem(intimKey(c))))return "intimation";
  var er=effRoute(c);
- if(c.kind!=="prepost"&&er==="reimb"){ var ck=c.cat==="motor"?"c_motrepair":"c_collect"; if(!itemDone(c,findItem(ck)))return "collection"; }
+ if(c.kind!=="prepost"&&(er==="reimb"||c.cat==="fire"||c.cat==="marine")){ var ck=c.cat==="motor"?"c_motrepair":(c.cat==="fire"?"c_firepapers":(c.cat==="marine"?"c_marpapers":"c_collect")); if(!itemDone(c,findItem(ck)))return "collection"; }
  if(!submittedToInsurer(c))return "submission";
  return "inprocess";
 }
@@ -609,14 +876,16 @@ function mainList(main){
 function childrenOf(c){ var pid=idOf(c); if(!pid)return []; return CLAIMS.filter(function(k){return k.kind==="prepost"&&k.parentId&&k.parentId===pid;}); }
 function parentOf(c){ if(c.kind!=="prepost"||!c.parentId)return null; for(var i=0;i<CLAIMS.length;i++){ var m=CLAIMS[i]; if(m.kind!=="prepost"&&idOf(m)===c.parentId)return m; } return null; }
 
-function save(){ try{ var slim=CLAIMS.map(function(c){return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,_new:c._new};}); localStorage.setItem("claimsdesk",JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,claims:slim})); }catch(e){} }
-function migrate(c){ c.d=c.d||{}; c.cm=c.cm||[]; c.subs=c.subs||[]; c.queries=c.queries||[]; c.F=c.F||{}; if(!c.lifecycle)c.lifecycle="active"; if(c.statusManual===undefined)c.statusManual=""; if(["partial","inappropriate","disputed"].indexOf(c.statusManual)>=0)c.statusManual="dispute"; if(["inprocess","collection","intimation","submission","query"].indexOf(c.statusManual)>=0)c.statusManual=""; if(!c.kind)c.kind="main"; if(!c.cat)c.cat="health"; if(c.parentId===undefined)c.parentId=""; recompute(c); return c; }
+function slimClaim(c){ return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,audit:(c.audit||[]).slice(-200),_new:c._new}; }
+var _cst=null;
+function save(){ try{ var slim=CLAIMS.map(slimClaim); localStorage.setItem("claimsdesk",JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,claims:slim})); }catch(e){} if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ clearTimeout(_cst); _cst=setTimeout(cloudSyncAll,500); } }
+function migrate(c){ c.d=c.d||{}; c.cm=c.cm||[]; c.subs=c.subs||[]; c.queries=c.queries||[]; c.F=c.F||{}; c.audit=c.audit||[]; if(!c.lifecycle)c.lifecycle="active"; if(c.statusManual===undefined)c.statusManual=""; if(["partial","inappropriate","disputed"].indexOf(c.statusManual)>=0)c.statusManual="dispute"; if(["inprocess","collection","intimation","submission","query"].indexOf(c.statusManual)>=0)c.statusManual=""; if(!c.kind)c.kind="main"; if(!LINES[c.cat])c.cat="health"; if(c.parentId===undefined)c.parentId=""; recompute(c); return c; }
 function load(){ try{ var s=JSON.parse(localStorage.getItem("claimsdesk"));
  if(s&&s.claims&&s.claims.length){
    if(s.seedVersion===SEED_VERSION){ CLAIMS=s.claims.map(migrate); return true; }
    buildFromSeed(); var added=s.claims.filter(function(c){return c._new;}).map(migrate); if(added.length)CLAIMS=added.concat(CLAIMS); save(); return true;
  } }catch(e){} return false; }
-function resetData(){ if(!confirm("Reset to the original 243 tracker claims? This clears claims you added and edits made in this browser.")){return;} try{localStorage.removeItem("claimsdesk");}catch(e){} buildFromSeed(); MAIN="onboard"; SUB="all"; document.getElementById("q").value=""; render(); toast("↻ Reset to the original tracker data"); }
+function resetData(){ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ if(!confirm("Reload all data fresh from the cloud? (Discards any unsynced local change.)"))return; cloudLoad(); toast("↻ Reloaded from cloud"); return; } if(!confirm("Reset to the original tracker claims? This clears claims you added and edits made in this browser.")){return;} try{localStorage.removeItem("claimsdesk");}catch(e){} buildFromSeed(); MAIN="onboard"; SUB="all"; document.getElementById("q").value=""; render(); toast("↻ Reset to the original tracker data"); }
 
 function mainTabsHtml(){ var t=[["onboard","Onboard",mainList("onboard").length],["settled","Settled",mainList("settled").length],["ombudsman","Ombudsman",mainList("ombudsman").length],["prepost","Pre & Post",mainList("prepost").length]];
  return t.map(function(x){return '<button class="'+(MAIN===x[0]?"on":"")+'" onclick="setMain(\''+x[0]+'\')">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join(""); }
@@ -724,7 +993,9 @@ function renderSidebar(){
  var h='<div class="sg">Workspace</div><button class="'+(SCREEN==="board"?"on":"")+'" onclick="setScreen(\'board\')"><span class="ic">🗂️</span><span class="lb">Board</span><span class="bg">'+mainList("onboard").length+'</span></button>';
  h+='<button class="'+(SCREEN==="actions"?"on":"")+'" onclick="setScreen(\'actions\')"><span class="ic">⚡</span><span class="lb">Action Center</span><span class="bg'+(urgent?" bad":"")+'">'+acCount+'</span></button>';
  h+='<div class="sg">Knowledge</div><button class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
- h+='<div class="sg">System</div><button class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ h+='<div class="sg">System</div><button class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span></button>';
+ h+='<button class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ var un=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"User"; h+='<div class="userchip"><div class="av">'+esc(un.charAt(0).toUpperCase())+'</div><div class="un">'+esc(un)+'</div><div class="lo" onclick="logout()">Log out</div></div>'; }
  document.getElementById("snav").innerHTML=h; }
 function renderAction(){ var wl=null; WORKLISTS.forEach(function(w){if(w.k===ACTIVEWL)wl=w;}); if(!wl){wl=WORKLISTS[0];ACTIVEWL=wl.k;}
  var list=CLAIMS.filter(wl.fn);
@@ -743,7 +1014,8 @@ function render(){ renderSidebar();
    var anyFilter=gv("q")||gv("fRoute")||gv("fStatus")||gv("fIns")||gv("fResp")||(MAIN==="onboard"&&SUB!=="all");
    var fc=document.getElementById("fcount"); if(fc)fc.innerHTML=anyFilter?('Showing <b>'+list.length+'</b> of '+tot):('<b>'+tot+'</b> claim'+(tot===1?'':'s'));
    if(!list.length)b.innerHTML='<div class="empty"><div class="big">🗂️</div><div>No claims match these filters.</div></div>'; else b.innerHTML=list.map(cardHtml).join("");
- } else if(SCREEN==="settings"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Settings & Import"; renderSettings(); }
+ } else if(SCREEN==="rules"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Rules & Timers"; renderRules(); }
+ else if(SCREEN==="settings"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Settings & Import"; renderSettings(); }
  else if(SCREEN==="products"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Policies & Products"; renderProducts(); }
  else { bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Action Center"; renderAction(); }
  refreshNotif(); }
@@ -945,7 +1217,7 @@ function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
 function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
 function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
 function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var c=byId(PANEL_UID); if(!c)return; c[k]=v; if(k==="route")OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); }
-function addComment(){ var c=byId(PANEL_UID); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:"Admin",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
+function addComment(){ var c=byId(PANEL_UID); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
 var _rt=null; function scheduleRender(){ clearTimeout(_rt); _rt=setTimeout(render,250); }
 
 /* queries */
@@ -1044,7 +1316,7 @@ function loadProducts(){ try{ var s=JSON.parse(localStorage.getItem("cd_products
  saveProducts(); }
 function mergeBuiltin(){ DEFAULT_PRODUCTS.forEach(function(sp){ var ex=prodById(sp.id); if(!ex){ PRODUCTS.push(JSON.parse(JSON.stringify(sp))); } else if(!ex.cov||Object.keys(ex.cov).length===0){ ex.cov=JSON.parse(JSON.stringify(sp.cov||{})); if(!ex.insurer)ex.insurer=sp.insurer; if(sp.docs&&(!ex.docs||!ex.docs.length))ex.docs=JSON.parse(JSON.stringify(sp.docs)); } }); }
 function reloadBuiltin(){ if(!confirm("Load the built-in product library? Adds any missing products and fills blank coverage — your edits are kept."))return; mergeBuiltin(); saveProducts(); PROD_SEL=DEFAULT_PRODUCTS[0].id; renderProducts(); renderSidebar(); toast("Built-in library loaded"); }
-function saveProducts(){ try{ localStorage.setItem("cd_products",JSON.stringify(PRODUCTS)); }catch(e){} }
+function saveProducts(){ try{ localStorage.setItem("cd_products",JSON.stringify(PRODUCTS)); }catch(e){} if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ PRODUCTS.forEach(cloudSaveProduct); } }
 function prodById(id){ for(var i=0;i<PRODUCTS.length;i++)if(PRODUCTS[i].id===id)return PRODUCTS[i]; return null; }
 var COVGROUPS=[
  {g:"Sum insured & bonus",f:[["sumInsured","Sum insured","₹5 L / 10 L / 1 Cr"],["cumulativeBonus","No-claim / cumulative bonus","e.g. 50% per claim-free yr, max 100%"],["restore","Restore / recharge","100% unlimited / once a year"]]},
@@ -1142,12 +1414,64 @@ function renderSettings(){
  var h='<div class="alist"><div class="ahead"><div class="ic">⚙</div><div><h2>Settings &amp; Import</h2><p>Replace the tool’s data from your Excel tracker, and back up what’s in the tool.</p></div></div>';
  h+=setCard("📥 Import from the Excel tracker","Upload your <b>GI Claims Tracker (.xlsx)</b>. It rebuilds every card from the <b>Master Claims Tracker</b>, <b>Master Settled</b>, <b>Settled Claims Tracker</b> and <b>Ombudsman &amp; Dispute Tracker</b> sheets — each row (even name-only), placed by its Claim Status, deduped by the full fingerprint (<b>Claim ID + lodged + settled + admission + discharge</b>) — never ID alone, so pre/post and separate claims on the same ID are kept separately, not deleted. Ombudsman-sheet claims go to Ombudsman and are removed from the board. <b>This replaces all current data</b> (you’ll be asked to back up first).",'<button class="btn" onclick="pickImport()">Choose tracker file…</button>');
  h+=setCard("↓ Download current data","Save what’s in the tool right now — do this before importing.",'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn line" onclick="downloadBackupJSON()">Backup (JSON — restorable)</button><button class="btn line" onclick="downloadExcelValues()">Export to Excel (values)</button></div>');
+ h+=setCard("↺ Restore from a JSON backup","Load a <b>JSON backup</b> (from “Download current data”). "+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?"It uploads straight to the cloud, so every staff member gets it. Use this once to move your existing data in.":"Replaces what’s in the tool now.")+" You’ll be asked to confirm.",'<button class="btn" onclick="pickRestoreJSON()">Choose a .json backup…</button>');
  h+=setCard("🔗 Exact tracker file (all formulas, data validation, filters, sheet links)","A download that is byte-identical to your tracker — every formula, dropdown, filter and cross-sheet link intact — comes with the <b>Google Sheet connection</b> we discussed: the tool writes cells into the live sheet, so nothing is regenerated and nothing changes. A single offline file can’t reproduce that perfectly, so this stays reserved for that phase.","");
  h+=setCard("Staff","Current staff list: "+STAFF.join(", ")+". (Editable staff management comes with the multi-user Google/Firebase phase.)","");
  h+='</div>';
  document.getElementById("actionScreen").innerHTML=h;
 }
 function setCard(t,d,act){ return '<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px"><div style="font-weight:800;font-size:14.5px;margin-bottom:6px">'+t+'</div><div style="font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:'+(act?'12px':'0')+'">'+d+'</div>'+act+'</div></div>'; }
+
+/* ---- Rules & Timers screen (Phase A) ---- */
+function ruleRow(k,label,hint,suffix){
+ var v=RULES[k];
+ return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'
+  +'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px">'+esc(label)+'</div>'
+  +(hint?'<div style="font-size:11.5px;color:var(--mut);margin-top:1px">'+hint+'</div>':'')+'</div>'
+  +'<input value="'+esc(v)+'" onchange="setRule(\''+k+'\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/>'
+  +(suffix?'<div style="font-size:11.5px;color:var(--mut);width:34px">'+suffix+'</div>':'<div style="width:34px"></div>')+'</div>';
+}
+function renderRules(){
+ var order=(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays);
+ var h='<div class="alist"><div class="ahead"><div class="ic">⏱</div><div><h2>Rules &amp; Timers</h2><p>The numbers the whole tool obeys. Change one here and every deadline, reminder and letter follows.</p></div></div>';
+ h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
+   +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">🚨 Escalation clock</div>'
+   +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">Days counted from the date the claim became Rejected / Inappropriate Settlement / Dispute Escalated.</div>'
+   +ruleRow("clarDays","Clarification to the insurer","First written ask to the claims team","days")
+   +ruleRow("followDays","Second follow-up","Before going to the grievance cell","days")
+   +ruleRow("grvDays","Grievance to the GRO","Formal grievance / IRDAI IGMS","days")
+   +ruleRow("ombDays","Insurance Ombudsman","Shown only when Ombudsman Eligible is Yes","days")
+   +ruleRow("followGap","Gap between follow-ups","How long to wait before chasing again","days")
+   +'<div style="font-size:12px;margin-top:9px;color:'+(order?"var(--ok)":"var(--bad)")+';font-weight:700">'+(order?"✓ Days are in rising order":"⚠ These must rise: clarification &lt; follow-up &lt; grievance &lt; ombudsman")+'</div>'
+   +'</div></div>';
+ h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
+   +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">📅 Claim deadlines (TAT)</div>'
+   +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">Counted from the discharge date. These drive the deadline chips and the alerts.</div>'
+   +ruleRow("collectTat","Collect claim papers","Deadline to collect the originals","days")
+   +ruleRow("submitTat","Submit the claim file","Deadline to lodge the file with the insurer","days")
+   +ruleRow("prePostTat","Collect pre/post papers","Deadline for the pre &amp; post bills","days")
+   +'</div></div>';
+ h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
+   +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">🔔 Alerts</div>'
+   +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">What the bell and the alerts panel watch for.</div>'
+   +ruleRow("noCommDays","Flag insurer silence after","No reply from the insurer for this long","days")
+   +ruleRow("dueSoonDays","“Due soon” window","Highlight deadlines falling within this many days","days")
+   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Daily digest time</div><div style="font-size:11.5px;color:var(--mut)">Morning summary (needs the optional background helper)</div></div><input value="'+esc(RULES.digestTime)+'" onchange="setRule(\'digestTime\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/><div style="width:34px;font-size:11.5px;color:var(--mut)">IST</div></div>'
+   +'</div></div>';
+ h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
+   +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">✉ Signature &amp; access</div>'
+   +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">The phone number that appears at the bottom of client messages, and the key needed to create a new staff login.</div>'
+   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">MSFPS phone number</div><div style="font-size:11.5px;color:var(--mut)">Appended to client message cards</div></div><input value="'+esc(RULES.msfpsPhone)+'" placeholder="+91 …" onchange="setRule(\'msfpsPhone\',this.value)" style="width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:700"/></div>'
+   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Setup key (to create a login)</div><div style="font-size:11.5px;color:var(--mut)">Keep this private — anyone with it can create a staff login</div></div><input value="'+esc(RULES.setupKey)+'" onchange="setRule(\'setupKey\',this.value)" style="width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:700"/></div>'
+   +'</div></div>';
+ /* line / field coverage — proof the record can hold every tracker field */
+ var rows=[["🏥 Health",fieldCount(F82)+" fields (8 groups)"],["🚗 Motor",fieldCount([FCORE[0],FMOTOR,FCORE[1],FCORE[2],FCORE[3]])+" fields (core + "+FMOTOR[1].length+" motor)"],
+           ["🔥 Fire",fieldCount([FCORE[0],FFIRE,FCORE[1],FCORE[2],FCORE[3]])+" fields (core + "+FFIRE[1].length+" fire)"],["🚢 Marine",fieldCount([FCORE[0],FMARINE,FCORE[1],FCORE[2],FCORE[3]])+" fields (core + "+FMARINE[1].length+" marine)"]];
+ h+=setCard("🗂 Lines of business &amp; fields","Each claim record now holds every tracker field for its line. Fire and Marine fields are <b>proposed</b> — correct them at the Phase B review.",
+   '<div style="font-size:12.5px">'+rows.map(function(r){return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--line)"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';}).join("")+'</div>');
+ h+='</div>';
+ document.getElementById("actionScreen").innerHTML=h;
+}
 function pickImport(){ if(typeof XLSX==="undefined"){ alert("The Excel library hasn’t loaded. Open the tool in a browser with internet access and try again."); return; } document.getElementById("importFile").click(); }
 
 var PENDING_IMPORT=null;
@@ -1242,6 +1566,13 @@ function showImportConfirm(rep,fname){
 function confirmImport(){ if(!PENDING_IMPORT)return; CLAIMS=PENDING_IMPORT; PENDING_IMPORT=null; save(); closeAll(); SCREEN="board"; MAIN="onboard"; SUB="all"; render(); toast("✓ Imported — "+CLAIMS.length+" cards now loaded"); }
 function dlBlob(blob,name){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},200); }
 function ymd(){ var d=new Date(); return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2); }
+function pickRestoreJSON(){ document.getElementById("jsonFile").click(); }
+function onRestoreJSON(input){ var f=input.files&&input.files[0]; input.value=""; if(!f)return; var rd=new FileReader();
+ rd.onload=function(e){ try{ var o=JSON.parse(e.target.result); var arr=Array.isArray(o)?o:(o.claims||[]); if(!arr.length){ alert("No claims found in that file."); return; }
+   if(!confirm("Restore "+arr.length+" claims from this backup? This replaces the current list"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" and uploads them to the cloud for everyone.":"."))) return;
+   CLAIMS=arr.map(migrate); if(o.products&&o.products.length){ PRODUCTS=o.products; saveProducts(); } save(); MAIN="onboard"; SUB="all"; render(); toast("↺ Restored "+CLAIMS.length+" claims"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" → syncing to cloud":""));
+ }catch(err){ alert("Couldn’t read that backup: "+err.message); } };
+ rd.onerror=function(){ alert("Could not read the file."); }; rd.readAsText(f); }
 function downloadBackupJSON(){ var slim=CLAIMS.map(function(c){return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,_new:c._new};});
  dlBlob(new Blob([JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,exported:new Date().toISOString(),claims:slim})],{type:"application/json"}),"claims-desk-backup-"+ymd()+".json"); toast("Backup downloaded"); }
 function downloadExcelValues(){ if(typeof XLSX==="undefined"){ alert("Excel library not loaded (needs internet)."); return; }
@@ -1261,9 +1592,71 @@ function toast(msg){ var t=document.getElementById("toast"); t.innerHTML=msg; t.
 function closeAll(){ ["scrim","panel","modal","notif","covpanel"].forEach(function(id){var e=document.getElementById(id); if(e)e.classList.remove("on");}); PANEL_UID=null; WIZ=null; OPEN_STAGE={}; OUTCOME_OPEN=""; OD={}; COV_OPEN=false; document.body.style.overflow=""; }
 document.addEventListener("keydown",function(e){ if(e.key==="Escape")closeAll(); });
 
-loadProducts();
-if(!load())buildFromSeed();
-render();
+/* ===================== CLOUD BACKEND (Firebase) ===================== */
+var FBCFG={apiKey:"AIzaSyC_6ATeswFABpIZJGPtjSgiBOVZz589XKo",authDomain:"claim-desk-3acc7.firebaseapp.com",projectId:"claim-desk-3acc7",storageBucket:"claim-desk-3acc7.firebasestorage.app",messagingSenderId:"81183315140",appId:"1:81183315140:web:ee7e298b55de59df7e6591"};
+var SETUP_KEY="MSFPS-SETUP";  /* change this — it's required to create a new login */
+var db=null,auth=null,CU=null,CLOUD=false,CURRENT_USER="",_cloudLast={},_unsub=null;
+function gv2(id){ var e=document.getElementById(id); return e?(e.value||"").trim():""; }
+function lgMsg(t,cls){ var e=document.getElementById("lgMsg"); if(e){ e.textContent=t||""; e.className="msg"+(cls?" "+cls:""); } }
+function setLgMode(m){ document.getElementById("lgIn").style.display=m==="new"?"none":""; document.getElementById("lgNew").style.display=m==="new"?"":"none"; document.getElementById("lgSub").textContent=m==="new"?"Create a staff login":"Sign in with your name & passkey"; lgMsg(""); }
+function nameToEmail(n){ return (n||"").trim().toLowerCase().replace(/\s+/g,"")+"@claimsdesk.app"; }
+function padPass(pk){ pk=(pk||""); return pk.length>=6?pk:(pk+"cd$ecure").substring(0,6); }
+function fbErr(e){ var c=(e&&e.code)||""; if(/user-not-found|invalid-credential|wrong-password|invalid-login/.test(c))return "Wrong name or passkey"; if(/email-already-in-use/.test(c))return "That name already has a login"; if(/weak-password/.test(c))return "Passkey too short (min 4)"; if(/network/.test(c))return "No internet — check the connection"; return (e&&e.message)||"Something went wrong"; }
+function fbInit(){ try{ if(typeof firebase==="undefined")return false; firebase.initializeApp(FBCFG); auth=firebase.auth(); db=firebase.firestore(); try{ db.enablePersistence({synchronizeTabs:true}); }catch(e){} CLOUD=true; return true; }catch(e){ return false; } }
+/* ---- Access hardening (Phase A): 5 wrong tries locks that name for 15 minutes; sessions last 12 hours ---- */
+var MAX_TRIES=5, LOCK_MIN=15, SESSION_HOURS=12;
+function lockKey(n){ return "cd_lock_"+(n||"").trim().toLowerCase(); }
+function lockState(n){ try{ return JSON.parse(localStorage.getItem(lockKey(n))||"null")||{fails:0,until:0}; }catch(e){ return {fails:0,until:0}; } }
+function lockSet(n,s){ try{ localStorage.setItem(lockKey(n),JSON.stringify(s)); }catch(e){} }
+function lockLeft(n){ var ms=(lockState(n).until||0)-Date.now(); return ms>0?Math.ceil(ms/60000):0; }
+function noteFail(n){ var s=lockState(n); s.fails=(s.fails||0)+1; if(s.fails>=MAX_TRIES){ s.until=Date.now()+LOCK_MIN*60000; s.fails=0; } lockSet(n,s); return s; }
+function clearFail(n){ lockSet(n,{fails:0,until:0}); }
+function sessionStart(){ try{ localStorage.setItem("cd_session",String(Date.now())); }catch(e){} }
+function sessionClear(){ try{ localStorage.removeItem("cd_session"); }catch(e){} }
+function sessionExpired(){ try{ var t=parseInt(localStorage.getItem("cd_session")||"0",10); return t?((Date.now()-t)>SESSION_HOURS*3600000):false; }catch(e){ return false; } }
+
+function cloudLogin(){ var n=gv2("lgName"),pk=gv2("lgPass"); if(!n||!pk){ lgMsg("Enter your name and passkey","err"); return; }
+ var left=lockLeft(n); if(left){ lgMsg(n+" is locked for "+left+" more minute"+(left===1?"":"s")+" after "+MAX_TRIES+" wrong tries.","err"); return; }
+ lgMsg("Signing in…");
+ auth.signInWithEmailAndPassword(nameToEmail(n),padPass(pk))
+  .then(function(){ clearFail(n); sessionStart(); })
+  .catch(function(e){ var s=noteFail(n), l=lockLeft(n);
+    if(l) lgMsg("Too many wrong tries — "+n+" is locked for "+l+" minutes.","err");
+    else lgMsg(fbErr(e)+" · "+(MAX_TRIES-(s.fails||0))+" tries left","err"); }); }
+function cloudCreate(){ var n=gv2("cuName"),pk=gv2("cuPass"),sk=gv2("cuKey"); if(!n||!pk){ lgMsg("Enter a name and passkey","err"); return; } if(sk!==((typeof RULES!=="undefined"&&RULES.setupKey)||SETUP_KEY)){ lgMsg("Wrong setup key","err"); return; } lgMsg("Creating login…");
+ var sec=firebase.initializeApp(FBCFG,"sec"+Date.now());
+ sec.auth().createUserWithEmailAndPassword(nameToEmail(n),padPass(pk)).then(function(r){ return r.user.updateProfile({displayName:n.trim()}).catch(function(){}); }).then(function(){ return sec.auth().signOut(); }).then(function(){ sec.delete(); lgMsg("Created ✓ — now sign in with that name & passkey.","ok"); setLgMode("in"); var el=document.getElementById("lgName"); if(el)el.value=n.trim(); }).catch(function(e){ try{sec.delete();}catch(x){} lgMsg(fbErr(e),"err"); }); }
+function logout(){ sessionClear(); if(auth){ if(_unsub){_unsub();_unsub=null;} auth.signOut(); } }
+function showLogin(){ var e=document.getElementById("loginScreen"); if(e)e.classList.add("on"); }
+function hideLogin(){ var e=document.getElementById("loginScreen"); if(e)e.classList.remove("on"); }
+function cloudSaveClaim(c){ if(!CLOUD||!CU)return; var j=JSON.stringify(slimClaim(c)); if(_cloudLast[c.uid]===j)return; _cloudLast[c.uid]=j; db.collection("claims").doc(c.uid).set(slimClaim(c)).catch(function(){}); }
+function cloudSaveProduct(p){ if(!CLOUD||!CU)return; db.collection("products").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(function(){}); }
+function cloudSyncAll(){ if(!CLOUD||!CU)return; var present={}; CLAIMS.forEach(function(c){ present[c.uid]=1; cloudSaveClaim(c); }); Object.keys(_cloudLast).forEach(function(uid){ if(!present[uid]){ db.collection("claims").doc(uid).delete().catch(function(){}); delete _cloudLast[uid]; } }); }
+function attachLive(){ if(_unsub)_unsub(); _unsub=db.collection("claims").onSnapshot(function(snap){ var ch=false; snap.docChanges().forEach(function(dc){ var d=dc.doc.data(); if(!d||!d.uid)return;
+   if(dc.type==="removed"){ if(PANEL_UID!==d.uid){ CLAIMS=CLAIMS.filter(function(c){return c.uid!==d.uid;}); delete _cloudLast[d.uid]; ch=true; } return; }
+   if(PANEL_UID===d.uid)return; var i=-1; for(var k=0;k<CLAIMS.length;k++)if(CLAIMS[k].uid===d.uid)i=k; var mc=migrate(JSON.parse(JSON.stringify(d))); _cloudLast[d.uid]=JSON.stringify(slimClaim(mc)); if(i>=0)CLAIMS[i]=mc; else CLAIMS.push(mc); ch=true; });
+   if(ch)render(); },function(e){}); }
+function cloudLoad(){ var step="rules";
+ db.collection("settings").doc("rules").get().then(function(rs){
+   if(rs&&rs.exists){ var r=rs.data()||{}; for(var k in RULES_DEFAULT)if(r[k]!==undefined)RULES[k]=r[k]; try{localStorage.setItem("cd_rules",JSON.stringify(RULES));}catch(e){} }
+   else { saveRules(); }
+ }).catch(function(){}).then(function(){ step="products";
+ return db.collection("products").get().then(function(ps){ if(!ps.empty){ PRODUCTS=ps.docs.map(function(d){return d.data();}); } else { loadProducts(); PRODUCTS.forEach(cloudSaveProduct); } try{localStorage.setItem("cd_products",JSON.stringify(PRODUCTS));}catch(e){}
+   step="claims"; return db.collection("claims").get();
+ }).then(function(cs){ CLAIMS=cs.docs.map(function(d){ return migrate(JSON.parse(JSON.stringify(d.data()))); }); _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); }); render(); attachLive();
+   toast(CLAIMS.length?("☁ Loaded "+CLAIMS.length+" claims from the cloud"):"☁ Connected — Settings → Import to load your tracker once");
+ }).catch(function(e){ toast("Cloud "+step+" issue — showing local copy"); try{ loadProducts(); if(!load())buildFromSeed(); }catch(x){ buildFromSeed(); } render(); });
+ }); }
+function showApp(u){ hideLogin(); CU=u; var nm=(u.displayName||(u.email||"user").split("@")[0]); CURRENT_USER=nm.charAt(0).toUpperCase()+nm.slice(1); if(STAFF.indexOf(CURRENT_USER)<0)STAFF.push(CURRENT_USER); cloudLoad(); }
+function localMode(){ hideLogin(); loadRules(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render(); setTimeout(function(){ toast("Offline mode — cloud not reachable; data stays on this device"); },300); }
+function fbStart(){ loadRules(); if(!fbInit()){ localMode(); return; }
+ auth.onAuthStateChanged(function(u){
+  if(u){
+    if(sessionExpired()){ sessionClear(); auth.signOut(); setTimeout(function(){ lgMsg("Your "+SESSION_HOURS+"-hour session has ended — please sign in again.","err"); },350); return; }
+    if(!localStorage.getItem("cd_session"))sessionStart();
+    showApp(u);
+  } else { CU=null; if(_unsub){_unsub();_unsub=null;} showLogin(); } }); }
+fbStart();
 window.__api={CLAIMS:CLAIMS,currentStep:currentStep,deadlines:deadlines,curStatus:curStatus,dispStatus:dispStatus,progress:progress,isWaitingMonish:isWaitingMonish,nextAction:nextAction,recompute:recompute,findItem:findItem,itemDone:itemDone,stageUnlocked:stageUnlocked,stagesFor:stagesFor,mainList:mainList,onboardMatch:onboardMatch,CHAINS:CHAINS};
 </script>
 </body>
