@@ -192,6 +192,29 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .lsc{font-weight:800;font-size:11px;padding:2px 7px;border-radius:7px;background:#e4e1f6;color:var(--mut)}
 .lsg.a.on .lsc{background:#ece9ff;color:var(--acc)}
 .lsg.b.on .lsc{background:#fef3c7;color:#b45309}
+/* Each leg is a card of its own, so the two parts of a claim are visibly two
+   parts and not one long run of steps. */
+.legcard{border:1.5px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;box-shadow:0 2px 12px rgba(30,25,70,.05)}
+.legcard.a{border-color:#d7d0ff}
+.legcard.b{border-color:#f2d191}
+.legcard .lh{display:flex;align-items:flex-start;gap:12px;padding:12px 15px;border-bottom:1px solid var(--line);background:#faf9ff}
+.legcard.b .lh{background:#fffaf1;border-bottom-color:#f6e6c7}
+.legcard .lt{font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legcard.b .lt{color:#b45309}
+.legcard .lv{font-size:18px;font-weight:800;margin-top:3px;line-height:1.1}
+.legcard .lvs{font-size:11.5px;font-weight:700;color:var(--mut)}
+.legcard .lr{margin-left:auto;text-align:right;flex:none}
+.legcard .ls{font-size:12px;font-weight:800}
+.legcard.a .ls{color:var(--ok)} .legcard.b .ls{color:#b45309}
+.legcard .lp{font-size:11px;color:var(--mut);font-weight:700;margin-top:2px}
+.legbody{padding:14px 15px 4px}
+.legbody .tlexp{box-shadow:none;background:#fbfbfe}
+.legfoot{padding:0 15px 12px;text-align:right}
+.legfoot button{border:0;background:none;color:var(--mut);font:700 11px Inter,system-ui,sans-serif;cursor:pointer;padding:4px 2px}
+.legfoot button:hover{color:var(--bad);text-decoration:underline}
+.sharedcard{border:1.5px solid var(--line);border-radius:16px;background:var(--card);margin-top:14px;overflow:hidden;box-shadow:0 2px 12px rgba(30,25,70,.05)}
+.sharedcard .sh{padding:11px 15px;border-bottom:1px solid var(--line);background:#f7f7fb;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--mut)}
+.sharedcard .tlexp{box-shadow:none;background:#fbfbfe}
 /* side-by-side view: the panel widens and runs both legs in two columns */
 .panel.split{width:min(1300px,97vw)}
 .splitwrap{display:flex;gap:14px;align-items:flex-start}
@@ -221,14 +244,15 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .legrow2 b{color:var(--acc)}
 .chip.flag{background:#fff4e2;border-color:#f6c98a;color:#9a3412;font-weight:800}
 .tlx{position:relative;display:flex;gap:10px;padding-bottom:4px}
-.tlx:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#e4e2ef}
+.tlx:not(:last-child):before{content:"";position:absolute;left:12px;top:30px;bottom:-2px;width:2px;background:#e4e2ef}
 .tlx.done:not(:last-child):before{background:#bfe8cd}
+.tlx.lock:not(:last-child):before{background:#eeecf5}
 .tlx .node{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;color:#b5b2c8;border:2px solid #e4e2ef;z-index:1}
 .tlx.done .node{background:var(--ok);border-color:var(--ok);color:#fff}
 .tlx.cur .node{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px #efecff}
 .tlx.lock .node{background:#f5f4f9;border-color:#eeecf5;color:#c7c4d6}
 .tlbody{flex:1;min-width:0;padding-bottom:12px}
-.tlhead{cursor:pointer;padding:4px 0;user-select:none}
+.tlhead{cursor:pointer;padding:5px 0 4px;user-select:none}
 .tlhead .tt{font-weight:800;font-size:13.5px} .tlhead .tt .tcv{font-size:10.5px;color:var(--mut);font-weight:700;margin-left:4px}
 .tlhead .ts{font-size:11.5px;color:var(--mut);margin-top:1px}
 .tlx.cur .tlhead .tt{color:var(--acc)} .tlx.done .tlhead .tt{color:var(--ink)}
@@ -1184,14 +1208,12 @@ var LEGVIEW="both";
 function legSegHtml(rc){
  rc=realClaim(rc);
  if(!hasBalanceLeg(rc))return "";
- var L=num(rc.d.lodged), Sa=num(rc.d.settled), Lb=num(rc.rb.lodged), Sb=num(rc.rb.settled);
+ var L=num(rc.d.lodged), Lb=num(rc.rb.lodged);
  function seg(id,ico,label,amt,cls){
    return '<button class="lsg '+cls+(LEGVIEW===id?' on':'')+'" onclick="setLegView(\''+id+'\')">'
      +ico+' '+label+(amt?'<span class="lsc">'+amt+'</span>':'')+'</button>';
  }
- var cap='Claimed <b>'+money(L)+'</b> — <b>'+money(Sa)+'</b> settled cashless · <b>'+money(Lb)+'</b> claimed as reimbursement'
-   +(Sb!=null?(' · <b>'+money(Sb)+'</b> recovered'):'');
- return '<div class="legcap">'+cap+'</div><div class="legseg">'
+ return '<div class="legseg">'
   +seg("A","🏥","Cashless",money(L),"a")
   +seg("both","⇆","Both","","m")
   +seg("B","₹","Remaining amount",money(Lb),"b")
@@ -1231,7 +1253,7 @@ function acceptShortfall(uid){
 
 /* panel */
 var PANEL_UID=null, OPEN_STAGE={};
-function openClaim(uid){ PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; REM_OPEN=false; OUTCOME_OPEN=""; OD={}; PANEL_STEP=""; PANEL_STEPS={A:"",B:""}; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
+function openClaim(uid){ PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; REM_OPEN=false; OUTCOME_OPEN=""; OD={}; PANEL_STEP=""; PANEL_STEPS={A:"",B:"",S:""}; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
 var REM_OPEN=false;
 function toggleRemarks(){ REM_OPEN=!REM_OPEN; drawPanel(); }
 function remarksBarHtml(c){ var cm=c.cm||[]; var list=cm.length?cm.slice().reverse().slice(0,8).map(function(m){return '<div class="cmt"><div class="who">'+esc(m.who||"Staff")+' · '+esc(m.when||"")+'</div><div class="tx">'+esc(m.tx)+'</div></div>';}).join(""):'<div style="color:var(--mut);font-size:12px">No remarks yet.</div>';
@@ -1247,6 +1269,18 @@ function keyDetailsHtml(c){ return '<div class="stephd">✎ Key details</div><di
    +'<div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div>'
    +'<div class="two">'+editDField(c,"lodged","Claim Amount (Lodged)","num")+editDField(c,"settled","Amount Settled","num")+'</div>'
    +'<div class="two">'+editDField(c,"d_admDate","Admission Date","date")+editDField(c,"d_dchDate","Discharge Date","date")+'</div>'+editStatusField(c); }
+/* On a two-part claim the patient, insurer and route are the claim's and are
+   edited once; the money and the status belong to the part you are looking at. */
+function keyClaimHtml(c){ return '<div class="stephd">\u270e Key details</div><div class="stepsub">The whole claim \u2014 editable</div>'
+   +editField(c,"nm",c.cat==="motor"?"Insured / Owner Name":"Patient Name","text")+editField(c,"id","Claim & Intimation ID","text")+editField(c,"polLink","Policy Copy link (optional)","text")
+   +'<div class="two">'+editField(c,"route","Route","route")+editField(c,"resp","Responsible","staff")+'</div>'
+   +'<div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div>'
+   +'<div class="two">'+editDField(c,"d_admDate","Admission Date","date")+editDField(c,"d_dchDate","Discharge Date","date")+'</div>'; }
+function keyLegHtml(c){ var isB=(c._leg==="B");
+ return '<div class="stephd">\u270e '+(isB?'This part \u2014 remaining amount':'This part \u2014 cashless')+'</div>'
+   +'<div class="stepsub">The money and the status for this part only</div>'
+   +'<div class="two">'+editDField(c,"lodged",isB?"Remaining amount claimed":"Claim Amount (Lodged)","num")+editDField(c,"settled","Amount Settled","num")+'</div>'
+   +editStatusField(c); }
 function stageOneHtml(c,st){ var unlocked=stageUnlocked(c,st);
  return '<div class="stephd">'+st.ico+' '+esc(st.name)+'</div><div class="stepsub">'+esc(unlocked?st.hint:"Unlocks after the previous stage is complete")+'</div>'+(unlocked?(stageItemsHtml(c,st)+convertHtml(c,st)):'<div class="gatebox">Complete the previous stage first.</div>'); }
 /* ===================== CLAIM COVERAGE ===================== */
@@ -1292,7 +1326,15 @@ function drawCoverage(){ var c=byId(PANEL_UID); if(!c)return; var cp=document.ge
 function shortHint(h){ h=h||""; return h.length>56?h.slice(0,54)+"…":h; }
 function panelSteps(c){
  var steps=[{id:'ov',label:'Key details',ico:'✎',sub:'Patient, insurer, route & amounts',html:keyDetailsHtml(c)}];
- stagesFor(c).forEach(function(st){ var done=stageDone(c,st),locked=!stageUnlocked(c,st); var dn=0,tot=0; st.items.forEach(function(it){if(it.req){tot++;if(itemDone(c,it))dn++;}});
+ stagesFor(c).forEach(function(st){
+   var locked=!stageUnlocked(c,st);
+   /* A locked stage is never "done". A stage whose items are all optional
+      (Follow-up) used to count as finished the moment it appeared, which is
+      why it showed a green tick while telling you to finish the stage before. */
+   var reqd=st.items.filter(function(it){return it.req;});
+   var done=!locked && (reqd.length ? stageDone(c,st)
+                                    : st.items.every(function(it){return itemDone(c,it);}));
+   var dn=0,tot=0; st.items.forEach(function(it){if(it.req){tot++;if(itemDone(c,it))dn++;}});
    steps.push({id:'st_'+st.id,label:st.name,ico:st.ico,done:done,locked:locked,cv:(tot?dn+'/'+tot:''),sub:done?'Completed':(locked?'Unlocks after the previous stage':shortHint(st.hint)),html:stageOneHtml(c,st)}); });
  if(c.lifecycle==="active") steps.push({id:'resp',label:'Insurer Response',ico:'📨',sub:responseReady(c)?'Record Settled / Partial / Rejected / Query':'Available once the file is submitted',html:responseSectionHtml(c)});
  if((c.lifecycle==="ombudsman")||(c.lifecycle==="active"&&hasDisputeOutcome(c))) steps.push({id:'esc',label:'Escalation',ico:'🚨',sub:'Letters + grievance → IGMS → Ombudsman',html:escDraftBar(c)+disputeSectionHtml(c)});
@@ -1304,10 +1346,30 @@ function panelSteps(c){
  return steps; }
 /* Each leg keeps its own open step and its own open sections, so the two
    columns never fight over which stage is showing. */
-var PANEL_STEPS={A:"",B:""};
+var PANEL_STEPS={A:"",B:"",S:""};
 function focusStep(id){ PANEL_STEPS.A=id; PANEL_STEPS.B=id; PANEL_STEP=id; }
-function journeyHtml(c,leg){
- var steps=panelSteps(c), ids=steps.map(function(s){return s.id;});
+/* Files, messages, pre/post, the tracker fields and the history belong to the
+   CLAIM, not to one leg of it. Drawn inside both columns they appeared twice
+   and nobody could tell which copy to use. */
+var SHARED_STEPS=["files","msg","pp","data","audit"];
+function isSharedStep(id){ return SHARED_STEPS.indexOf(id)>=0; }
+function legSteps(c){
+ var out=panelSteps(c).filter(function(s){ return !isSharedStep(s.id); });
+ if(c&&c._leg&&hasBalanceLeg(realClaim(c))){
+   out.forEach(function(s){ if(s.id==="ov"){
+     s.label=(c._leg==="B")?"This part \u2014 remaining amount":"This part \u2014 cashless";
+     s.sub="Amount, settlement and status for this part";
+     s.html=keyLegHtml(c);
+   }});
+ }
+ return out; }
+function sharedSteps(c){
+ var out=panelSteps(c).filter(function(s){ return isSharedStep(s.id); });
+ if(hasBalanceLeg(realClaim(c)))
+   out.unshift({id:"ovc",label:"Key details",ico:"\u270e",sub:"Patient, insurer, route \u2014 the whole claim",html:keyClaimHtml(c)});
+ return out; }
+function journeyHtml(c,leg,steps){
+ steps=steps||panelSteps(c); var ids=steps.map(function(s){return s.id;});
  var cur=PANEL_STEPS[leg]||"";
  if(!cur||ids.indexOf(cur)<0)cur=defaultPanelStep(c);
  if(ids.indexOf(cur)<0)cur=steps[0].id;
@@ -1320,17 +1382,27 @@ function journeyHtml(c,leg){
    var subline=(s.done&&s.id!==cur)?'':'<div class="ts">'+esc(s.sub||"")+'</div>';
    return '<div class="tlx '+state+(isOpen?' open':'')+'"><div class="node">'+mark+'</div><div class="tlbody"><div class="tlhead" onclick="togStep(this,\''+key+'\')"><div class="tt">'+esc(s.label)+(s.cv?' <span class="tcv">'+s.cv+'</span>':'')+'</div>'+subline+'</div><div class="tlexp">'+s.html+'</div></div></div>'; }).join("")+'</div>';
 }
-/* the one-line summary that sits on top of each column */
-function legColHead(rc,leg){
+/* Everything that belongs to the claim rather than to one leg, in one card
+   underneath — so it is written once and read once. */
+function sharedCard(rc){
+ var v=legView(rc,"A");
+ return '<div class="sharedcard" data-leg="S"><div class="sh">\ud83d\udcc1 THE WHOLE CLAIM \u2014 shared by both parts</div>'
+   +'<div class="legbody">'+journeyHtml(v,"S",sharedSteps(v))+'</div></div>';
+}
+/* One leg, wrapped in its own card: a header strip naming it, its own money,
+   its own status, and its own journey inside. */
+function legCard(rc,leg,inner){
  var v=legView(rc,leg), isA=(leg!=="B");
  var L=num(v.d.lodged), S=num(v.d.settled), pr=progress(v);
- return '<div class="colhead"><div class="ch-n">'+(isA?'\ud83c\udfe5 Cashless':'\u20b9 Remaining amount \u2014 Reimbursement')+'</div>'
-  +'<div class="ch-a">'+money(L)+(S!=null?' <span class="ch-s">\u00b7 '+money(S)+' received</span>':'')+'</div>'
-  /* once the remaining amount is being chased, the cashless part is history —
-     calling it "In Dispute" next to the closed note just reads as a contradiction */
-  +'<div class="ch-p"><span class="pz">'+(isA&&hasBalanceLeg(rc)?'Cashless part closed':STLAB[dispStatus(v)])+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span>'
-  +(isA?'':'<button class="pz" style="cursor:pointer;border:0" onclick="removeBalanceLeg(\''+rc.uid+'\')">\u00d7 Remove this leg</button>')
-  +'</div></div>';
+ var label=(isA&&hasBalanceLeg(rc))?"Cashless part closed":(STLAB[dispStatus(v)]||"In progress");
+ return '<div class="legcard '+(isA?'a':'b')+'" data-leg="'+leg+'">'
+  +'<div class="lh"><div style="min-width:0">'
+    +'<div class="lt">'+(isA?'\ud83c\udfe5 CASHLESS':'\u20b9 REMAINING AMOUNT \u2014 REIMBURSEMENT')+'</div>'
+    +'<div class="lv">'+money(L)+(S!=null?' <span class="lvs">\u00b7 '+money(S)+' received</span>':'')+'</div>'
+  +'</div><div class="lr"><div class="ls">'+label+'</div><div class="lp">'+pr.dn+'/'+pr.tot+' steps</div></div></div>'
+  +'<div class="legbody">'+inner+'</div>'
+  +(isA?'':'<div class="legfoot"><button onclick="removeBalanceLeg(\''+rc.uid+'\')">\u00d7 Remove this leg</button></div>')
+  +'</div>';
 }
 /* the next-action line, worked out for one leg */
 function legNextBox(rc,c){
@@ -1370,18 +1442,23 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
    +'<div class="a"><div class="v">'+money(TS)+'</div><div class="k">'+(pleg?'Received':'Settled')+'</div></div>'
    +'<div class="a ded"><div class="v">'+(TD!=null?money(TD):"—")+'</div><div class="k">Deduction'+(TP!=null&&TD>0?' · '+TP+'%':'')+'</div></div>'
    +(rec!=null?'<div class="a"><div class="v">'+rec+'%</div><div class="k">Recovery</div></div>':'')+'</div>'
-   +(pleg?'<div class="legrow2">Cashless <b>'+money(pleg.settled)+'</b> &nbsp;·&nbsp; Remaining amount recovered <b>'+money(num(realClaim(c).rb.settled))+'</b></div>':'')
-   +'<div class="pills"><span class="pz">'+STLAB[ds]+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span><span class="pz">👤 '+esc(c.resp||"—")+'</span>'+(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')+'</div></div>';
+   /* no per-leg money here: each leg's card carries its own figures, and
+      repeating them three times was what made the top of the card unreadable */
+   +'<div class="pills">'+(pleg?'':'<span class="pz">'+STLAB[ds]+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span>')+'<span class="pz">👤 '+esc(c.resp||"—")+'</span>'+(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')+'</div></div>';
  var body;
  if(split){
    var A=legView(rc,"A"), B=legView(rc,"B");
    body=legSegHtml(rc)+'<div class="splitwrap">'
-     +'<div class="splitcol" data-leg="A">'+legColHead(rc,"A")+legNextBox(rc,A)+journeyHtml(A,"A")+'</div>'
-     +'<div class="splitcol" data-leg="B">'+legColHead(rc,"B")+legNextBox(rc,B)+journeyHtml(B,"B")+'</div>'
-     +'</div>';
+     +'<div class="splitcol">'+legCard(rc,"A",legNextBox(rc,A)+journeyHtml(A,"A",legSteps(A)))+'</div>'
+     +'<div class="splitcol">'+legCard(rc,"B",legNextBox(rc,B)+journeyHtml(B,"B",legSteps(B)))+'</div>'
+     +'</div>'+sharedCard(rc);
  } else {
-   body=legSegHtml(rc)+pivotBannerHtml(c)+'<div class="splitcol solo" data-leg="'+mode+'">'
-     +(hasBalanceLeg(rc)?legColHead(rc,mode):'')+legNextBox(rc,c)+journeyHtml(c,mode)+'</div>';
+   if(hasBalanceLeg(rc)){
+     body=legSegHtml(rc)+legCard(rc,mode,legNextBox(rc,c)+journeyHtml(c,mode,legSteps(c)))+sharedCard(rc);
+   } else {
+     body=pivotBannerHtml(c)+'<div class="splitcol solo" data-leg="A">'
+       +legNextBox(rc,c)+journeyHtml(c,"A")+'</div>';
+   }
  }
  var pel=document.getElementById("panel");
  pel.innerHTML=h+ctx+'<div class="pbody">'+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
@@ -1681,7 +1758,7 @@ function togStep(el,id){
 function secKey(st){
  var t=st.querySelector(".t"); var base=t?t.textContent.trim().slice(0,60):"sec";
  var leg=legAt(st)||"-"; base=leg+"|"+base;    /* each column keeps its own open sections */
- var all=document.querySelectorAll('#panel .splitcol[data-leg="'+leg+'"] .stage'); var n=0;
+ var all=document.querySelectorAll('#panel [data-leg="'+leg+'"] .stage'); var n=0;
  for(var i=0;i<all.length;i++){ if(all[i]===st)break;
    var tt=all[i].querySelector(".t"); if(tt&&(leg+"|"+tt.textContent.trim().slice(0,60))===base)n++; }
  return base+"#"+n;
