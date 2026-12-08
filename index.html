@@ -78,6 +78,8 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .subtabs button.on .cnt{color:var(--acc)}
 .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:12px 0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
+.kpi.clik{cursor:pointer;transition:transform .12s,box-shadow .12s,border-color .12s}
+.kpi.clik:hover{transform:translateY(-1px);border-color:var(--acc);box-shadow:0 4px 14px rgba(109,92,255,.13)}
 .kpi .n{font-size:20px;font-weight:800;letter-spacing:-.5px}
 .kpi .l{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600}
 .kpi.a .n{color:var(--acc)} .kpi.w .n{color:var(--warn)} .kpi.b .n{color:var(--bad)} .kpi.g .n{color:var(--ok)}
@@ -160,15 +162,34 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .pb-go:hover{background:#9a3412}
 .pb-no{background:#fff;border:1px solid #e8d5b8;color:#8a5a1e;border-radius:9px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer}
 /* the two legs of a pivoted claim */
+/* side-by-side view: the panel widens and runs both legs in two columns */
+.panel.split{width:min(1300px,97vw)}
+.splitwrap{display:flex;gap:14px;align-items:flex-start}
+.splitcol{flex:1 1 0;min-width:0}
+.colhead{border:1.5px solid var(--acc);background:#fff;border-radius:12px;padding:9px 11px;margin:0 0 12px;box-shadow:0 2px 10px rgba(109,92,255,.10)}
+.colhead .ch-n{font-size:11px;font-weight:800;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.colhead .ch-a{font-size:17px;font-weight:800;margin-top:2px}
+.colhead .ch-s{font-size:11.5px;font-weight:700;color:var(--mut)}
+.colhead .ch-p{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+/* the two-leg switcher: one claim, two tabs */
+.legbar{display:flex;gap:8px;margin:0 0 14px}
+.legtab{flex:1;min-width:0;cursor:pointer;border:1.5px solid var(--bd);border-radius:12px;padding:9px 11px;background:#fbfaff;transition:.14s}
+.legtab:hover{border-color:#cfc7f5}
+.legtab.on{border-color:var(--acc);background:#fff;box-shadow:0 2px 10px rgba(109,92,255,.14)}
+.legtab .lt-n{font-size:11px;font-weight:800;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legtab.on .lt-n{color:var(--acc)}
+.legtab .lt-a{font-size:16px;font-weight:800;margin-top:2px}
+.legtab .lt-s{font-size:10.5px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legtab.done .lt-n:after{content:" ✓";color:var(--good)}
 .legrow{margin:6px 0 0 10px;font-size:10.5px;color:var(--mut);background:#f6f4ff;border:1px solid #e6e2fb;border-radius:8px;padding:4px 9px}
 .legrow b{color:var(--acc)}
 .legrow2{margin-top:8px;font-size:11.5px;color:var(--mut);background:#f6f4ff;border:1px solid #e6e2fb;border-radius:8px;padding:5px 10px}
 .legrow2 b{color:var(--acc)}
 .chip.flag{background:#fff4e2;border-color:#f6c98a;color:#9a3412;font-weight:800}
-.tlx{position:relative;display:flex;gap:12px;padding-bottom:4px}
+.tlx{position:relative;display:flex;gap:10px;padding-bottom:4px}
 .tlx:not(:last-child):before{content:"";position:absolute;left:14px;top:30px;bottom:-2px;width:2px;background:#e4e2ef}
 .tlx.done:not(:last-child):before{background:#bfe8cd}
-.tlx .node{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#fff;color:#b5b2c8;border:2px solid #e4e2ef;z-index:1}
+.tlx .node{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;color:#b5b2c8;border:2px solid #e4e2ef;z-index:1}
 .tlx.done .node{background:var(--ok);border-color:var(--ok);color:#fff}
 .tlx.cur .node{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px #efecff}
 .tlx.lock .node{background:#f5f4f9;border-color:#eeecf5;color:#c7c4d6}
@@ -177,8 +198,8 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .tlhead .tt{font-weight:800;font-size:13.5px} .tlhead .tt .tcv{font-size:10.5px;color:var(--mut);font-weight:700;margin-left:4px}
 .tlhead .ts{font-size:11.5px;color:var(--mut);margin-top:1px}
 .tlx.cur .tlhead .tt{color:var(--acc)} .tlx.done .tlhead .tt{color:var(--ink)}
-.tlexp{display:none;margin-top:8px;margin-left:-42px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;box-shadow:0 2px 8px rgba(30,25,70,.05)}
-@media(max-width:700px){.tlexp{margin-left:-36px;padding:12px 13px}}
+.tlexp{display:none;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;box-shadow:0 2px 8px rgba(30,25,70,.05)}
+@media(max-width:700px){.tlexp{padding:12px 13px}}
 .tlx.open .tlexp{display:block}
 .tlx.open .node{border-color:var(--acc)}
 .tlexp>.stage{border:0;margin:0;background:transparent} .tlexp>.stage>.shead{padding:0 0 8px;cursor:default} .tlexp>.stage>.shead .caret{display:none} .tlexp>.stage>.sbody{padding:0;display:block}
@@ -581,7 +602,7 @@ var MARINE_CHAIN=[
 ];
 var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST,fire:FIRE_CHAIN,marine:MARINE_CHAIN};
 /* effective route — a cashless claim that has pivoted to a reimbursement balance leg runs the reimbursement chain */
-function effRoute(c){ return (c.d&&c.d.reimbLeg)?"reimb":c.route; }
+function effRoute(c){ return c.route; }   /* legs are explicit now, not a flag on the data */
 function stagesFor(c){ if(c.kind==="prepost")return PREPOST;
  if(c.cat==="fire")return FIRE_CHAIN;
  if(c.cat==="marine")return MARINE_CHAIN;
@@ -825,7 +846,7 @@ function phaseStatus(c){
  if(!submittedToInsurer(c))return "submission";
  return "inprocess";
 }
-function curStatus(c){ if(c.statusManual)return c.statusManual; if(openQueries(c).length)return "query"; if(!(c.d&&c.d.reimbLeg)){ var a=deriveStatus(num(c.d.lodged),num(c.d.settled),c.d.dedPct); if(a!=="inprocess")return a; } return phaseStatus(c); }
+function curStatus(c){ c=liveView(c); if(c.statusManual)return c.statusManual; if(openQueries(c).length)return "query"; { var a=deriveStatus(num(c.d.lodged),num(c.d.settled),c.d.dedPct); if(a!=="inprocess")return a; } return phaseStatus(c); }
 function dispStatus(c){ if(c.lifecycle==="ombudsman")return "ombudsman"; return curStatus(c); }
 /* merged: Partially Settled + Inappropriate + Disputed → one status "In Dispute" (fighting the insurer for the legit amount). "Query" and "In Process" (old "Waiting") are distinct. */
 var STLAB={settled:"Settled",inprocess:"In Process",query:"Query",reject:"Rejected",dispute:"In Dispute",collection:"Collection Pending",intimation:"Intimation",submission:"Submission Pending",ombudsman:"Ombudsman",partial:"In Dispute",inappropriate:"In Dispute",disputed:"In Dispute"};
@@ -841,13 +862,13 @@ function stageUnlocked(c,st){ var stages=stagesFor(c); for(var i=0;i<stages.leng
 function hasOutcome(c){ var s=curStatus(c); return s==="reject"||s==="dispute"||s==="settled"||openQueries(c).length>0; }
 /* escalation (grievance → IGMS → ombudsman) only after an EXPLICITLY recorded Rejected / Partially-settled outcome — never from amount-derived status */
 function hasDisputeOutcome(c){ return c.statusManual==="reject"||c.statusManual==="dispute"||c.d.outcome==="reject"||c.d.outcome==="partial"; }
-function currentStep(c){ if(hasOutcome(c))return null; var stages=stagesFor(c); for(var i=0;i<stages.length;i++){ var st=stages[i]; if(!stageUnlocked(c,st))continue; var its=st.items; for(var j=0;j<its.length;j++){ if(its[j].req&&!itemDone(c,its[j]))return {stage:st,item:its[j]}; } } return null; }
-function progress(c){ var tot=0,dn=0; stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.req)return; tot++; if(itemDone(c,it))dn++; }); }); if(hasOutcome(c))dn=tot; return {dn:dn,tot:tot,pct:tot?Math.round(dn/tot*100):0}; }
+function currentStep(c){ c=liveView(c); if(hasOutcome(c))return null; var stages=stagesFor(c); for(var i=0;i<stages.length;i++){ var st=stages[i]; if(!stageUnlocked(c,st))continue; var its=st.items; for(var j=0;j<its.length;j++){ if(its[j].req&&!itemDone(c,its[j]))return {stage:st,item:its[j]}; } } return null; }
+function progress(c){ c=liveView(c); var tot=0,dn=0; stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.req)return; tot++; if(itemDone(c,it))dn++; }); }); if(hasOutcome(c))dn=tot; return {dn:dn,tot:tot,pct:tot?Math.round(dn/tot*100):0}; }
 function isWaitingMonish(c){ if(c.lifecycle!=="active"||hasOutcome(c))return false; var stages=stagesFor(c),prior=true; for(var i=0;i<stages.length;i++){ var its=stages[i].items; for(var j=0;j<its.length;j++){ var it=its[j]; if(it.admin)return prior&&!itemDone(c,it); if(it.req&&!itemDone(c,it))prior=false; } } return false; }
 function openQueries(c){ return (c.queries||[]).filter(function(q){return q.status==="Open";}); }
 
 function anchorDate(c,from){ if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
-function deadlines(c){ var out=[]; if(c.lifecycle==="settled")return out;
+function deadlines(c){ c=liveView(c); var out=[]; if(c.lifecycle==="settled")return out;
  if(c.lifecycle==="active"&&!hasOutcome(c)){
    var mInt=findItem(intimKey(c));
    if(mInt&&!itemDone(c,mInt)){ var a=anchorDate(c,"adm")||parseDate(c.d.mot_accDate); if(a){ var due=new Date(a);due.setDate(due.getDate()+1); out.push({label:"Intimate the claim",due:due}); } }
@@ -857,7 +878,7 @@ function deadlines(c){ var out=[]; if(c.lifecycle==="settled")return out;
  (c.queries||[]).forEach(function(q){ if(q.status==="Open"&&q.dueBy){ var d=parseDate(q.dueBy); if(d)out.push({label:"Reply to insurer "+(q.type||"query").toLowerCase(),due:d,query:true}); } });
  (c.subs||[]).forEach(function(s){ if(s.collect)return; var an=parseDate(c.d.d_dchDate||c.d.dchEst); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+75); out.push({label:"Collect "+s.type.toLowerCase()+" papers",due:due}); });
  out.forEach(function(o){ o.left=daysBetween(o.due,TODAY); }); out.sort(function(a,b){return a.due-b.due;}); return out; }
-function nextDeadline(c){ var d=deadlines(c); return d.length?d[0]:null; }
+function nextDeadline(c){ c=liveView(c); var d=deadlines(c); return d.length?d[0]:null; }
 
 /* plain-language instruction from an item */
 function friendly(it){ var L=it.label; var m=L.match(/^([A-Za-z &\/]+): (.+)$/);
@@ -865,7 +886,7 @@ function friendly(it){ var L=it.label; var m=L.match(/^([A-Za-z &\/]+): (.+)$/);
  if(it.type==="date"||it.type==="num")return "Enter the "+L;
  return L; }
 /* the single next action for a claim, in plain words + timing */
-function nextAction(c){
+function nextAction(c){ c=liveView(c);
  if(c.lifecycle==="settled")return {cls:"ok",ar:"✓",html:"Claim settled & closed"};
  if(c.lifecycle==="ombudsman"){ if(!c.d.d_firstComm)return {cls:"ov",ar:"⚑",html:"<b>Set the 1st communication date with the insurer</b> to start the escalation ladder"};
    var fc=parseDate(c.d.d_firstComm); function _due(n){var d=new Date(fc);d.setDate(d.getDate()+n);return d;}
@@ -906,7 +927,16 @@ function parentOf(c){ if(c.kind!=="prepost"||!c.parentId)return null; for(var i=
 function slimClaim(c){ return {uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,cm:c.cm,subs:c.subs,queries:c.queries,d:c.d,F:c.F,audit:(c.audit||[]).slice(-200),_new:c._new}; }
 var _cst=null;
 function save(){ try{ var slim=CLAIMS.map(slimClaim); localStorage.setItem("claimsdesk",JSON.stringify({v:DATA_VERSION,seedVersion:SEED_VERSION,claims:slim})); }catch(e){} if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ clearTimeout(_cst); _cst=setTimeout(cloudSyncAll,500); } }
-function migrate(c){ c.d=c.d||{}; c.cm=c.cm||[]; c.subs=c.subs||[]; c.queries=c.queries||[]; c.F=c.F||{}; c.audit=c.audit||[]; if(!c.lifecycle)c.lifecycle="active"; if(c.statusManual===undefined)c.statusManual=""; if(["partial","inappropriate","disputed"].indexOf(c.statusManual)>=0)c.statusManual="dispute"; if(["inprocess","collection","intimation","submission","query"].indexOf(c.statusManual)>=0)c.statusManual=""; if(!c.kind)c.kind="main"; if(!LINES[c.cat])c.cat="health"; if(c.parentId===undefined)c.parentId=""; recompute(c); return c; }
+function migrate(c){ c.d=c.d||{}; c.cm=c.cm||[]; c.subs=c.subs||[]; c.queries=c.queries||[]; c.F=c.F||{}; c.audit=c.audit||[]; if(!c.lifecycle)c.lifecycle="active"; if(c.statusManual===undefined)c.statusManual=""; if(["partial","inappropriate","disputed"].indexOf(c.statusManual)>=0)c.statusManual="dispute"; if(["inprocess","collection","intimation","submission","query"].indexOf(c.statusManual)>=0)c.statusManual=""; if(!c.kind)c.kind="main"; if(!LINES[c.cat])c.cat="health"; if(c.parentId===undefined)c.parentId="";
+ /* records made by the old cashless-to-reimbursement pivot carried the balance
+    inside d.reimbLeg and overwrote d.lodged. Put them back as a second leg. */
+ if(c.d.reimbLeg&&!c.rb){ var _o=c.d.reimbLeg;
+   c.rb={lodged:num(c.d.lodged),settled:num(c.d.settled),statusManual:c.statusManual||"",queries:(c.queries||[]).slice(),started:_o.on||""};
+   c.d.lodged=num(_o.lodged); c.d.settled=num(_o.settled); c.d.legitDed=num(_o.legitDed);
+   c.queries=[]; c.statusManual=""; }
+ delete c.d.reimbLeg;
+ if(c.rb){ c.rb.queries=c.rb.queries||[]; if(c.rb.statusManual===undefined)c.rb.statusManual=""; }
+ recompute(c); return c; }
 function load(){ try{ var s=JSON.parse(localStorage.getItem("claimsdesk"));
  if(s&&s.claims&&s.claims.length){
    if(s.seedVersion===SEED_VERSION){ CLAIMS=s.claims.map(migrate); return true; }
@@ -922,8 +952,17 @@ function setSubtab(s){ SUB=s; render(); }
 function kpiHtml(){ var n=CLAIMS.length; var active=mainList("onboard").length; var waiting=CLAIMS.filter(isWaitingMonish).length;
  var overdue=CLAIMS.filter(function(c){var d=nextDeadline(c);return d&&d.left<0;}).length;
  var lodged=CLAIMS.reduce(function(a,c){return a+(num(c.d.lodged)||0);},0); var ded=CLAIMS.reduce(function(a,c){return a+(num(c.d.ded)>0?num(c.d.ded):0);},0);
- var k=[["",n,"Total claims"],["a",active,"On board"],["w",waiting,"Waiting for me"],["b",overdue,"Overdue"],["g",money(lodged),"Lodged"],["b",money(ded),"Deductions"]];
- return k.map(function(x){return '<div class="kpi '+x[0]+'"><div class="n">'+x[1]+'</div><div class="l">'+x[2]+'</div></div>';}).join(""); }
+ var k=[["",n,"Total claims","all"],["a",active,"On board","board"],["w",waiting,"Waiting for me","monish"],
+        ["b",overdue,"Overdue","overdue"],["g",money(lodged),"Lodged","money"],["b",money(ded),"Deductions","money"]];
+ return k.map(function(x){return '<div class="kpi '+x[0]+' clik" onclick="kpiGo(\''+x[3]+'\')" title="Show these">'
+   +'<div class="n">'+x[1]+'</div><div class="l">'+x[2]+'</div></div>';}).join(""); }
+/* each tile now takes you to what it counts, rather than just reporting it */
+function kpiGo(what){
+ if(what==="all"){ clearFilters(); MAIN="onboard"; SUB="all"; setScreen("board"); toast("Showing every claim on the board"); return; }
+ if(what==="board"){ clearFilters(); MAIN="onboard"; SUB="all"; setScreen("board"); return; }
+ if(what==="money"){ DASHTAB="financial"; setScreen("dash"); return; }
+ setScreen("actions",what);   /* waiting-for-me and overdue are Action Center lists */
+}
 function gv(id){ var e=document.getElementById(id); return e?e.value:""; }
 function clearFilters(){ ["q","fRoute","fStatus","fIns","fResp"].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=""; }); render(); }
 function filtered(){ var q=(gv("q")||"").toLowerCase(); var fr=gv("fRoute"), fst=gv("fStatus"), fi=gv("fIns"), fp=gv("fResp"), so=gv("fSort");
@@ -963,7 +1002,7 @@ function cardCTA(c){ var uid=c.uid;
 function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  var idv=idOf(c); var polName=c.polLink?(' <span title="Policy copy attached">📎</span>'):"";
  var nameClick=c.polLink?("window.open('"+esc(c.polLink)+"','_blank')"):("openClaim('"+c.uid+"')");
- var bal=isReimbBalance(c); var catPfx=isHealth(c)?"":(lineOf(c).label.toUpperCase()+" · "); var rbadge=bal?"CASHLESS → REIMB BALANCE":((c.cat==="fire"||c.cat==="marine")?(lineOf(c).label.toUpperCase()+" CLAIM"):(catPfx+(c.route==="cashless"?"CASHLESS":"REIMBURSEMENT")));
+ var bal=isReimbBalance(c); var catPfx=isHealth(c)?"":(lineOf(c).label.toUpperCase()+" · "); var rbadge=hasBalanceLeg(c)?"CASHLESS + REMAINING":bal?"CASHLESS → REIMB BALANCE":((c.cat==="fire"||c.cat==="marine")?(lineOf(c).label.toUpperCase()+" CLAIM"):(catPfx+(c.route==="cashless"?"CASHLESS":"REIMBURSEMENT")));
  var insrow='<div class="idrow insrow"><span>'+(isHealth(c)?"🏢":lineOf(c).ico)+' '+esc(c.ins||"—")+(c.tpa&&c.tpa!=="Others"?" · "+esc(c.tpa):"")+'</span><span class="routebadge '+(c.route==="cashless"?"cash":"reimb")+'"'+(bal?' style="background:#ede9fe;color:#5b21b6"':'')+'>'+rbadge+'</span></div>';
  var idrow='<div class="idrow" title="'+esc(idv||"pending")+'"><span>Claim &amp; Intimation ID</span><b>'+(idv?esc(idv):"pending")+'</b></div>';
  var dates='<div class="datarow">'
@@ -974,7 +1013,7 @@ function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
    +'<div class="amt lodged"><div class="v">'+money(TL)+'</div><div class="k">'+(leg?'Claimed':'Claim amount')+'</div></div>'
    +'<div class="amt"><div class="v">'+money(TS)+'</div><div class="k">'+(leg?'Received':'Settled')+'</div></div>'
    +'<div class="amt ded"><div class="v">'+(TD!=null?money(TD):"—")+'</div><div class="k">Deduction'+(TP!=null&&TD>0?' · '+TP+'%':'')+'</div></div></div>'
-   +(leg?'<div class="legrow">Cashless <b>'+money(leg.settled)+'</b> + Reimbursement <b>'+money(num(c.d.settled))+'</b></div>':'');
+   +(leg?'<div class="legrow">Cashless settled <b>'+money(leg.settled)+'</b> &nbsp;·&nbsp; Remaining '+money(num(c.rb.lodged))+' — <b>'+(STLAB[dispStatus(c)]||'In progress')+'</b></div>':'');
  var kids=childrenOf(c);
  var short=cashlessShortfall(c);
  var chips='<div class="metarow">'
@@ -1066,6 +1105,29 @@ function render(){ renderSidebar();
    small button underneath the Ombudsman ladder, which is the wrong place:
    chasing the balance comes FIRST, and escalation only if the insurer
    refuses. So it now sits at the top of the claim, before anything else. */
+/* The two legs, shown as a switcher above the journey. Only appears once a
+   remaining-amount claim actually exists — an ordinary claim looks unchanged. */
+function legBarHtml(c){
+ c=realClaim(c);
+ if(!hasBalanceLeg(c))return "";
+ function tab(id,ico,name,amt,sub,on,done){
+  return '<div class="legtab'+(on?' on':'')+(done?' done':'')+'" onclick="setLeg(\''+id+'\')">'
+   +'<div class="lt-n">'+ico+' '+name+'</div>'
+   +'<div class="lt-a">'+amt+'</div>'
+   +'<div class="lt-s">'+sub+'</div></div>';
+ }
+ var B=legView(c,"B");
+ var aDone=(num(c.d.settled)!=null);
+ var aSub=aDone?('Settled '+money(num(c.d.settled))+(acceptedDed(c)?' · '+money(acceptedDed(c))+' accepted':'')):'In progress';
+ var bSub=STLAB[dispStatus(B)]||'In progress';
+ var bPaid=num(c.rb.settled);
+ return '<div class="legbar">'
+  +tab("A","\ud83c\udfe5","Cashless",money(num(c.d.lodged)),aSub,PANEL_LEG==="A",aDone)
+  +tab("B","\u20b9","Remaining amount — Reimbursement",money(num(c.rb.lodged)),(bPaid!=null?('Recovered '+money(bPaid)):bSub),PANEL_LEG==="B",bPaid!=null)
+  +'</div>';
+}
+function setLeg(l){ if(PANEL_LEG===l)return; PANEL_LEG=l; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; drawPanel(); }
+
 function pivotBannerHtml(c){
  if(!needsPivot(c))return "";
  var L=num(c.d.lodged),S=num(c.d.settled),chase=cashlessShortfall(c),acc=acceptedDed(c);
@@ -1075,7 +1137,7 @@ function pivotBannerHtml(c){
   +'<div class="pb-sum"><span>Claimed <b>'+money(L)+'</b></span><span>Paid cashless <b>'+money(S)+'</b></span>'
   +((acc!=null&&acc>0)?'<span>Accepted as correct <b>'+money(acc)+'</b></span>':'')
   +'<span class="pb-hi">To recover <b>'+money(chase)+'</b></span></div>'
-  +'<div class="pb-act"><button class="pb-go" onclick="pivotToReimb(\''+c.uid+'\')">↪ Claim '+money(chase)+' as reimbursement</button>'
+  +'<div class="pb-act"><button class="pb-go" onclick="startBalanceLeg(\''+c.uid+'\')">↪ Claim '+money(chase)+' as reimbursement</button>'
   +'<button class="pb-no" onclick="acceptShortfall(\''+c.uid+'\')">This deduction is correct</button></div></div>';
 }
 /* Record the shortfall as a fair deduction. It stops the flag without
@@ -1091,7 +1153,7 @@ function acceptShortfall(uid){
 
 /* panel */
 var PANEL_UID=null, OPEN_STAGE={};
-function openClaim(uid){ PANEL_UID=uid; OPEN_STAGE={}; OUTCOME_OPEN=""; OD={}; PANEL_STEP=""; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
+function openClaim(uid){ PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; REM_OPEN=false; OUTCOME_OPEN=""; OD={}; PANEL_STEP=""; PANEL_STEPS={A:"",B:""}; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
 var REM_OPEN=false;
 function toggleRemarks(){ REM_OPEN=!REM_OPEN; drawPanel(); }
 function remarksBarHtml(c){ var cm=c.cm||[]; var list=cm.length?cm.slice().reverse().slice(0,8).map(function(m){return '<div class="cmt"><div class="who">'+esc(m.who||"Staff")+' · '+esc(m.when||"")+'</div><div class="tx">'+esc(m.tx)+'</div></div>';}).join(""):'<div style="color:var(--mut);font-size:12px">No remarks yet.</div>';
@@ -1162,13 +1224,77 @@ function panelSteps(c){
  steps.push({id:'data',label:'All tracker fields',ico:'📊',cv:String(fieldCount(schemaFor(c))),sub:(isHealth(c)?'All 82 tracker fields':lineOf(c).label+' fields')+' — grouped & editable',html:allFieldsHtml(c)});
  steps.push({id:'audit',label:'History',ico:'🕑',cv:String((c.audit||[]).length||''),sub:'Who changed what, and when',html:auditHtml(c)});
  return steps; }
+/* Each leg keeps its own open step and its own open sections, so the two
+   columns never fight over which stage is showing. */
+var PANEL_STEPS={A:"",B:""};
+function focusStep(id){ PANEL_STEPS.A=id; PANEL_STEPS.B=id; PANEL_STEP=id; }
+function journeyHtml(c,leg){
+ var steps=panelSteps(c), ids=steps.map(function(s){return s.id;});
+ var cur=PANEL_STEPS[leg]||"";
+ if(!cur||ids.indexOf(cur)<0)cur=defaultPanelStep(c);
+ if(ids.indexOf(cur)<0)cur=steps[0].id;
+ PANEL_STEPS[leg]=cur; if(leg==="A")PANEL_STEP=cur;
+ return '<div class="tline">'+steps.map(function(s){
+   var key=leg+":"+s.id;
+   var state=s.done?'done':(s.locked?'lock':(s.id===cur?'cur':''));
+   var isOpen=(OPEN_STEP[key]!==undefined)?OPEN_STEP[key]:(s.id===cur);
+   var mark=s.done?'\u2713':(s.locked?'\ud83d\udd12':(s.id===cur?'\u25cf':''));
+   var subline=(s.done&&s.id!==cur)?'':'<div class="ts">'+esc(s.sub||"")+'</div>';
+   return '<div class="tlx '+state+(isOpen?' open':'')+'"><div class="node">'+mark+'</div><div class="tlbody"><div class="tlhead" onclick="togStep(this,\''+key+'\')"><div class="tt">'+esc(s.label)+(s.cv?' <span class="tcv">'+s.cv+'</span>':'')+'</div>'+subline+'</div><div class="tlexp">'+s.html+'</div></div></div>'; }).join("")+'</div>';
+}
+/* the one-line summary that sits on top of each column */
+function legColHead(rc,leg){
+ var v=legView(rc,leg), isA=(leg!=="B");
+ var L=num(v.d.lodged), S=num(v.d.settled), pr=progress(v);
+ return '<div class="colhead"><div class="ch-n">'+(isA?'\ud83c\udfe5 Cashless':'\u20b9 Remaining amount \u2014 Reimbursement')+'</div>'
+  +'<div class="ch-a">'+money(L)+(S!=null?' <span class="ch-s">\u00b7 '+money(S)+' received</span>':'')+'</div>'
+  /* once the remaining amount is being chased, the cashless part is history —
+     calling it "In Dispute" next to the closed note just reads as a contradiction */
+  +'<div class="ch-p"><span class="pz">'+(isA&&hasBalanceLeg(rc)?'Cashless part closed':STLAB[dispStatus(v)])+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span>'
+  +(isA?'':'<button class="pz" style="cursor:pointer;border:0" onclick="removeBalanceLeg(\''+rc.uid+'\')">\u00d7 Remove this leg</button>')
+  +'</div></div>';
+}
+/* the next-action line, worked out for one leg */
+function legNextBox(rc,c){
+ if(c._leg==="A"&&hasBalanceLeg(rc)){
+   var acc=acceptedDed(rc);
+   return '<div class="nextbox ok" style="margin:0 0 14px"><span class="ar">\u2713</span><span>Cashless leg closed \u2014 <b>'+money(num(rc.d.settled))+'</b> received'
+     +((acc!=null&&acc>0)?(' and <b>'+money(acc)+'</b> accepted as a correct deduction'):'')
+     +'. The remaining <b>'+money(num(rc.rb.lodged))+'</b> is claimed alongside.</span></div>';
+ }
+ if(c.lifecycle==="active"){ var na=nextAction(c); return '<div class="nextbox '+na.cls+'" style="margin:0 0 14px"><span class="ar">'+na.ar+'</span><span>'+na.html+'</span></div>'; }
+ return "";
+}
+/* Side by side needs room. Below that width the two tabs take over, so the
+   panel never squeezes two journeys into a space that cannot hold them. */
+var SPLIT_MIN=1180, SPLIT_PREF=null;
+function splitOn(rc){
+ if(!hasBalanceLeg(rc))return false;
+ if(SPLIT_PREF===false)return false;
+ var w=(typeof window!=="undefined"&&window.innerWidth)||0;
+ if(SPLIT_PREF===true)return w>=900;
+ return w>=SPLIT_MIN;
+}
+function toggleSplit(){ var rc=byId(PANEL_UID); if(!rc)return;
+ SPLIT_PREF=splitOn(rc)?false:true;
+ if(SPLIT_PREF===true&&((typeof window!=="undefined"&&window.innerWidth)||0)<900){ SPLIT_PREF=null; toast("The window is too narrow for side by side"); return; }
+ drawPanel(); }
+/* whichever column the hand is in becomes the leg that edits are written to */
+function legAt(n){ while(n&&n.getAttribute){ var l=n.getAttribute("data-leg"); if(l)return l; n=n.parentNode; } return null; }
+if(typeof document!=="undefined"&&document.addEventListener){
+ ["mousedown","focusin","change","input","click","keydown"].forEach(function(ev){
+   document.addEventListener(ev,function(e){ var l=legAt(e.target); if(l&&l!==PANEL_LEG)PANEL_LEG=l; },true); });
+}
 function defaultPanelStep(c){ if(c.lifecycle==="active"){ var cs=currentStep(c); if(cs)return 'st_'+cs.stage.id; if(responseReady(c))return 'resp'; } if(c.lifecycle==="ombudsman")return 'esc'; return 'ov'; }
-function drawPanel(){ var c=byId(PANEL_UID); if(!c)return; var prev=0; var op=document.querySelector("#panel .pbody"); if(op)prev=op.scrollTop;
- var steps=panelSteps(c); var ids=steps.map(function(s){return s.id;});
- if(!PANEL_STEP||ids.indexOf(PANEL_STEP)<0)PANEL_STEP=defaultPanelStep(c);
- if(ids.indexOf(PANEL_STEP)<0)PANEL_STEP=steps[0].id;
- var ds=dispStatus(c), pr=progress(c), idv=idOf(c);
- var h='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--mut);font-weight:700">'+(idv?('CLAIM &amp; INTIMATION #'+esc(idv)):'ID PENDING — set at intimation')+(isHealth(c)?'':' · '+lineOf(c).ico+' '+lineOf(c).label.toUpperCase())+'</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(c.nm)+(c.polLink?' <a href="'+esc(c.polLink)+'" target="_blank" style="font-size:13px">📎</a>':'')+'</div></div><button class="shield'+(COV_OPEN?" on":"")+'" onclick="toggleCoverage()" title="Claim coverage">🛡</button><div class="x" onclick="closeAll()">×</div></div>';
+function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
+ if(PANEL_LEG==="B"&&!hasBalanceLeg(rc))PANEL_LEG="A";
+ var split=splitOn(rc);
+ var c=legView(rc,split?"A":PANEL_LEG);
+ var prev=0; var op=document.querySelector("#panel .pbody"); if(op)prev=op.scrollTop;
+ var hv=split?liveView(rc):c;                 /* the pills follow the leg still being worked */
+ var ds=dispStatus(hv), pr=progress(hv), idv=idOf(c);
+ var swap=hasBalanceLeg(rc)?'<button class="shield" onclick="toggleSplit()" title="'+(split?'Show one leg at a time':'Show both legs side by side')+'">'+(split?'▭':'⇆')+'</button>':'';
+ var h='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--mut);font-weight:700">'+(idv?('CLAIM &amp; INTIMATION #'+esc(idv)):'ID PENDING — set at intimation')+(isHealth(c)?'':' · '+lineOf(c).ico+' '+lineOf(c).label.toUpperCase())+'</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(c.nm)+(c.polLink?' <a href="'+esc(c.polLink)+'" target="_blank" style="font-size:13px">📎</a>':'')+'</div></div>'+swap+'<button class="shield'+(COV_OPEN?" on":"")+'" onclick="toggleCoverage()" title="Claim coverage">🛡</button><div class="x" onclick="closeAll()">×</div></div>';
  var TL=totalLodged(c),TS=totalSettled(c),TD=totalDed(c),TP=totalDedPct(c),pleg=legCashless(c);
  var rec=(TL&&TS!=null)?Math.round(TS/TL*1000)/10:null;
  var ctx='<div class="pctx2"><div class="amts">'
@@ -1176,21 +1302,75 @@ function drawPanel(){ var c=byId(PANEL_UID); if(!c)return; var prev=0; var op=do
    +'<div class="a"><div class="v">'+money(TS)+'</div><div class="k">'+(pleg?'Received':'Settled')+'</div></div>'
    +'<div class="a ded"><div class="v">'+(TD!=null?money(TD):"—")+'</div><div class="k">Deduction'+(TP!=null&&TD>0?' · '+TP+'%':'')+'</div></div>'
    +(rec!=null?'<div class="a"><div class="v">'+rec+'%</div><div class="k">Recovery</div></div>':'')+'</div>'
-   +(pleg?'<div class="legrow2">Paid at cashless stage <b>'+money(pleg.settled)+'</b> &nbsp;·&nbsp; Recovered on reimbursement <b>'+money(num(c.d.settled))+'</b></div>':'')
+   +(pleg?'<div class="legrow2">Cashless <b>'+money(pleg.settled)+'</b> &nbsp;·&nbsp; Remaining amount recovered <b>'+money(num(realClaim(c).rb.settled))+'</b></div>':'')
    +'<div class="pills"><span class="pz">'+STLAB[ds]+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span><span class="pz">👤 '+esc(c.resp||"—")+'</span>'+(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')+'</div></div>';
- var nb=""; if(c.lifecycle==="active"){ var na2=nextAction(c); nb='<div class="nextbox '+na2.cls+'" style="margin:0 0 14px"><span class="ar">'+na2.ar+'</span><span>'+na2.html+'</span></div>'; }
- var tl='<div class="tline">'+steps.map(function(s){
-   var state=s.done?'done':(s.locked?'lock':(s.id===PANEL_STEP?'cur':'')); var open=(s.id===PANEL_STEP)?' open':'';
-   var mark=s.done?'✓':(s.locked?'🔒':(s.id===PANEL_STEP?'●':''));
-   var subline=(s.done&&s.id!==PANEL_STEP)?'':'<div class="ts">'+esc(s.sub||"")+'</div>';
-   return '<div class="tlx '+state+open+'"><div class="node">'+mark+'</div><div class="tlbody"><div class="tlhead" onclick="this.parentNode.parentNode.classList.toggle(\'open\')"><div class="tt">'+esc(s.label)+(s.cv?' <span class="tcv">'+s.cv+'</span>':'')+'</div>'+subline+'</div><div class="tlexp">'+s.html+'</div></div></div>'; }).join("")+'</div>';
- document.getElementById("panel").innerHTML=h+ctx+'<div class="pbody">'+pivotBannerHtml(c)+nb+tl+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
+ var body;
+ if(split){
+   var A=legView(rc,"A"), B=legView(rc,"B");
+   body='<div class="splitwrap">'
+     +'<div class="splitcol" data-leg="A">'+legColHead(rc,"A")+legNextBox(rc,A)+journeyHtml(A,"A")+'</div>'
+     +'<div class="splitcol" data-leg="B">'+legColHead(rc,"B")+legNextBox(rc,B)+journeyHtml(B,"B")+'</div>'
+     +'</div>';
+ } else {
+   body=legBarHtml(c)+pivotBannerHtml(c)+legNextBox(rc,c)+journeyHtml(c,PANEL_LEG);
+ }
+ var pel=document.getElementById("panel");
+ pel.innerHTML=h+ctx+'<div class="pbody">'+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
+ if(pel.classList){ if(split)pel.classList.add("split"); else pel.classList.remove("split"); }
  restoreSections();   /* put back whatever sections were open before this redraw */
  var np=document.querySelector("#panel .pbody"); if(np)np.scrollTop=prev; }
+/* the panel re-lays itself out when the window changes size */
+var _rsz=null;
+if(typeof window!=="undefined"&&window.addEventListener){
+ window.addEventListener("resize",function(){ clearTimeout(_rsz); _rsz=setTimeout(function(){ if(PANEL_UID)drawPanel(); },180); });
+}
 /* ===================== INSURER RESPONSE — outcome engine ===================== */
 var OUTCOME_OPEN="", OD={};
 function responseReady(c){ if(c.statusManual||["reject","dispute","settled"].indexOf(curStatus(c))>=0)return true; return submittedToInsurer(c); }
-function isReimbBalance(c){ return c.route==="cashless"&&!!c.d.reimbLeg; }
+function isReimbBalance(c){ return !!(c&&c._leg==="B"); }
+
+/* =====================================================================
+   TWO LEGS OF ONE CLAIM
+   ---------------------------------------------------------------------
+   A cashless claim that is short-paid is still a cashless claim. The
+   earlier version overwrote it — the ₹50,000 settlement and the whole
+   pre-auth history vanished. Instead the claim now carries a second leg
+   alongside the first:
+
+       c.d   the cashless leg   — never touched, keeps its own steps
+       c.rb  the remaining leg  — its own amount, steps, deadlines,
+                                  queries and insurer response
+
+   Each leg runs its proper chain. legView() hands the existing stage
+   machinery whichever leg is being looked at, so none of that code had
+   to learn about legs.
+   ===================================================================== */
+var PANEL_LEG="A";
+function hasBalanceLeg(c){ return !!(c&&c.rb); }
+function legView(c,leg){
+ if(!c||!c.rb)return c;                       /* an ordinary claim has one leg */
+ if(leg!=="B"){                               /* the cashless leg, marked so liveView leaves it alone */
+   return { uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,
+     route:c.route,cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,
+     statusManual:c.statusManual||"", lifecycle:c.lifecycle,
+     cm:c.cm, subs:c.subs, queries:c.queries, d:c.d, F:c.F, audit:c.audit, rb:c.rb,
+     _leg:"A", _parent:c };
+ }
+ c.rb.queries=c.rb.queries||[];
+ return { uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,
+   route:"reimb",            /* the remaining amount is always claimed as reimbursement */
+   cat:c.cat,kind:c.kind,parentId:c.parentId,resp:c.resp,priority:c.priority,
+   statusManual:c.rb.statusManual||"", lifecycle:c.lifecycle,
+   cm:c.cm, subs:c.subs, queries:c.rb.queries,
+   d:c.rb,                   /* same object, so every write lands in the right leg */
+   F:c.F, audit:c.audit, _leg:"B", _parent:c };
+}
+function realClaim(v){ return (v&&v._parent)?v._parent:v; }
+/* the leg that still needs work — what the board, worklists and alerts should follow */
+function liveView(c){ if(!c||c._leg)return c; return hasBalanceLeg(c)?legView(c,"B"):c; }
+function setLegStatus(v,s){ var r=realClaim(v); if(v&&v._leg==="B"){ r.rb.statusManual=s; v.statusManual=s; } else { r.statusManual=s; } }
+function setLegLifecycle(v,l){ realClaim(v).lifecycle=l; }
+function curLeg(){ return legView(byId(PANEL_UID),PANEL_LEG); }
 
 /* =====================================================================
    TWO-LEG MONEY
@@ -1200,39 +1380,61 @@ function isReimbBalance(c){ return c.route==="cashless"&&!!c.d.reimbLeg; }
    on appeal reported itself as "₹40,000 claimed, ₹40,000 paid".
    Everything that shows money now goes through these.
    ===================================================================== */
-function legCashless(c){           /* what the cashless leg did, if it pivoted */
- if(!c.d||!c.d.reimbLeg)return null;
- return { lodged:num(c.d.caLodged), settled:num(c.d.caSettled) };
+function legCashless(c){           /* the cashless leg, when a second leg exists */
+ c=realClaim(c);
+ if(!hasBalanceLeg(c))return null;
+ return { lodged:num(c.d.lodged), settled:num(c.d.settled) };
 }
-function totalLodged(c){           /* the claim as originally made */
- var leg=legCashless(c);
- if(leg&&leg.lodged!=null)return leg.lodged;
- return num(c.d.lodged);
+function totalLodged(c){           /* the claim as originally made — always the first leg */
+ c=realClaim(c); return num(c.d.lodged);
 }
-function totalSettled(c){          /* everything actually received, both legs */
- var leg=legCashless(c);
- var here=num(c.d.settled);
- if(!leg)return here;
- var a=(leg.settled==null?0:leg.settled), b=(here==null?0:here);
- return (leg.settled==null&&here==null)?null:(a+b);
+function totalSettled(c){          /* everything actually received, across both legs */
+ c=realClaim(c);
+ var a=num(c.d.settled), b=hasBalanceLeg(c)?num(c.rb.settled):null;
+ if(a==null&&b==null)return null;
+ return (a==null?0:a)+(b==null?0:b);
 }
 function totalDed(c){ var L=totalLodged(c),S=totalSettled(c); return (L!=null&&S!=null)?Math.max(0,L-S):null; }
 function totalDedPct(c){ var L=totalLodged(c),d=totalDed(c); return (L&&d!=null)?Math.round(d/L*1000)/10:null; }
 /* the part of the shortfall already agreed as correct under the policy */
-function acceptedDed(c){ var v=num(c.d.legitDed); return v==null?null:v; }
-/* what is still worth chasing */
-function openBalance(c){ var d=totalDed(c); if(d==null)return null; var a=acceptedDed(c); return Math.max(0,d-(a==null?0:a)); }
-/* a cashless claim short-paid and not yet pursued — the thing Monish wants flagged */
+function acceptedDed(c){ var v=num(realClaim(c).d.legitDed); return v==null?null:v; }
+/* money still worth chasing on a cashless claim that has not been pursued yet */
 function cashlessShortfall(c){
- if(c.route!=="cashless"||c.d.reimbLeg)return null;
+ c=realClaim(c);
+ if(c.route!=="cashless"||hasBalanceLeg(c))return null;
  var L=num(c.d.lodged),S=num(c.d.settled);
  if(L==null||S==null||!(L>S))return null;
  var a=num(c.d.legitDed); var chase=(L-S)-(a==null?0:a);
  return chase>0?chase:null;
 }
-function needsPivot(c){ return c.lifecycle==="active"&&cashlessShortfall(c)!=null; }
-function canPivot(c){ return c.route==="cashless"&&!c.d.reimbLeg&&["reject","dispute"].indexOf(curStatus(c))>=0; }
-function cashlessPreAuthPhase(c){ return isHealth(c)&&!c.d.reimbLeg&&c.route==="cashless"&&c.d.c_preauthok!=="Yes"; }
+function needsPivot(c){ c=realClaim(c); return c.lifecycle==="active"&&cashlessShortfall(c)!=null; }
+
+/* ---- starting and undoing the remaining-amount leg ---- */
+function startBalanceLeg(uid){
+ var c=byId(uid); if(!c||hasBalanceLeg(c))return;
+ var bal=cashlessShortfall(c); if(bal==null)return;
+ c.rb={ lodged:bal, settled:null, statusManual:"", queries:[], started:fmtDate(new Date()) };
+ /* The hospitalisation already happened on the cashless leg, and the insurer
+    already knows the claim. Carry those facts over so the reimbursement tab
+    opens at "Collect File" instead of asking the team to intimate again. */
+ ["d_admDate","d_dchDate","d_kyc","c_inform","c_pedbrief","c_indoor","c_photocopy"].forEach(function(k){
+   if(c.d[k]!=null&&c.d[k]!=="")c.rb[k]=c.d[k]; });
+ c.rb.m_intimate="Yes";
+ c.rb.carried="Yes";
+ audit(c,"outcome","Remaining amount claimed as reimbursement","",money(bal));
+ PANEL_LEG="B"; OPEN_STEP={}; OPEN_SEC={};
+ save(); drawPanel(); render();
+ toast("\u21aa Remaining "+money(bal)+" is now a reimbursement claim \u2014 see the second tab");
+}
+function removeBalanceLeg(uid){
+ var c=byId(uid); if(!c||!hasBalanceLeg(c))return;
+ if(!confirm("Remove the remaining-amount claim?\n\nEverything recorded on that tab is deleted. The cashless leg is untouched."))return;
+ audit(c,"outcome","Remaining-amount claim removed",money(num(c.rb.lodged)),"");
+ delete c.rb; PANEL_LEG="A"; OPEN_STEP={}; OPEN_SEC={};
+ save(); drawPanel(); render(); toast("Remaining-amount claim removed");
+}
+function canPivot(c){ return needsPivot(c); }
+function cashlessPreAuthPhase(c){ return isHealth(c)&&c.route==="cashless"&&c._leg!=="B"&&c.d.c_preauthok!=="Yes"; }
 var REJ_REASONS=["Non-disclosure of PED","Blacklisted / non-network hospital","Policy exclusion / waiting period","Insufficient / deficient documents","Non-medical / cosmetic","Other"];
 var PARTIAL_NEXT=["Re-submit to insurer","Re-follow-up with insurer","Escalate to Grievance cell"];
 function outcomeBtns(c){ var pre=cashlessPreAuthPhase(c);
@@ -1269,7 +1471,7 @@ function queryBlock(c){ if(!(c.queries&&c.queries.length))return ""; var body=(c
      +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
      +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
  return '<div class="sl" style="margin-top:10px">Open / past queries — reply by the insurer’s deadline (stacks Query → Repeated → Objection)</div>'+body; }
-function openOutcome(kind){ var c=byId(PANEL_UID); if(!c)return; OUTCOME_OPEN=kind; OD={}; PANEL_STEP="resp";
+function openOutcome(kind){ var c=byId(PANEL_UID); if(!c)return; OUTCOME_OPEN=kind; OD={}; focusStep("resp");
  if(kind==="settled"||kind==="partial"){ if(c.d.lodged!=null)OD.lodged=c.d.lodged; if(c.d.settled!=null)OD.settled=c.d.settled; }
  if(kind==="initappr"&&c.d.lodged!=null)OD.claimAmt=c.d.lodged;
  drawPanel(); }
@@ -1277,18 +1479,18 @@ function cancelOutcome(){ OUTCOME_OPEN=""; OD={}; drawPanel(); }
 function odSet(k,v){ OD[k]=v; }
 function _d(iso){ return iso?fmtDate(new Date(iso+"T00:00:00")):""; }
 var OD_LAST_Q="";
-function confirmOutcome(kind){ var c=byId(PANEL_UID); if(!c)return; OD_LAST_Q="";
+function confirmOutcome(kind){ var c=curLeg(); if(!c)return; OD_LAST_Q="";
  function miss(ks){ for(var i=0;i<ks.length;i++){ var v=OD[ks[i]]; if(v==null||(""+v).trim()==="")return true; } return false; }
  if(kind==="settled"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
-   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="settled"; c.statusManual="settled"; recompute(c); c.lifecycle="settled"; }
+   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="settled"; setLegStatus(c,"settled"); recompute(c); setLegLifecycle(c,"settled"); }
  else if(kind==="partial"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
-   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); c.d.legitDed=num(OD.legitDed); c.d.recoverable=num(OD.recoverable); c.d.partialNext=OD.partialNext||""; if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="partial"; c.statusManual="dispute"; if(!c.d.d_firstComm&&OD.setlDate)c.d.d_firstComm=_d(OD.setlDate); recompute(c); }
+   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); c.d.legitDed=num(OD.legitDed); c.d.recoverable=num(OD.recoverable); c.d.partialNext=OD.partialNext||""; if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="partial"; setLegStatus(c,"dispute"); if(!c.d.d_firstComm&&OD.setlDate)c.d.d_firstComm=_d(OD.setlDate); recompute(c); }
  else if(kind==="reject"){ if(miss(["rejReason"])){ toast("Pick the rejection reason"); return; }
-   c.d.rejReason=OD.rejReason; c.d.rejNote=OD.rejNote||""; if(OD.rejDate)c.d.rejDate=_d(OD.rejDate); c.d.outcome="reject"; c.statusManual="reject"; if(!c.d.d_firstComm)c.d.d_firstComm=_d(OD.rejDate)||fmtDate(TODAY); }
+   c.d.rejReason=OD.rejReason; c.d.rejNote=OD.rejNote||""; if(OD.rejDate)c.d.rejDate=_d(OD.rejDate); c.d.outcome="reject"; setLegStatus(c,"reject"); if(!c.d.d_firstComm)c.d.d_firstComm=_d(OD.rejDate)||fmtDate(TODAY); }
  else if(kind==="query"){ if(miss(["qstatement","qdue"])){ toast("Enter the query statement and the reply-by date"); return; }
-   c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:OD.qstatement,dueBy:_d(OD.qdue),status:"Open"}); OD_LAST_Q=String(OD.qstatement).slice(0,110); c.d.outcome=""; c.statusManual=""; }
+   c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:OD.qstatement,dueBy:_d(OD.qdue),status:"Open"}); OD_LAST_Q=String(OD.qstatement).slice(0,110); c.d.outcome=""; setLegStatus(c,""); }
  else if(kind==="initappr"){ if(miss(["claimAmt","initAmt"])){ toast("Enter the claim amount and the initial approved amount"); return; }
-   c.d.lodged=num(OD.claimAmt); c.d.initAmt=num(OD.initAmt); c.d.c_preauthok="Yes"; c.d.ppInitNote=OD.note||""; c.statusManual=""; recompute(c); }
+   c.d.lodged=num(OD.claimAmt); c.d.initAmt=num(OD.initAmt); c.d.c_preauthok="Yes"; c.d.ppInitNote=OD.note||""; setLegStatus(c,""); recompute(c); }
  /* record the insurer's decision in the claim's history */
  var AL={settled:"Insurer response: Settled",partial:"Insurer response: Partially settled",reject:"Insurer response: Rejected",query:"Insurer raised a query",initappr:"Cashless initial approval"};
  var detail=kind==="settled"?("settled "+money(c.d.settled)+" of "+money(c.d.lodged))
@@ -1299,21 +1501,15 @@ function confirmOutcome(kind){ var c=byId(PANEL_UID); if(!c)return; OD_LAST_Q=""
  audit(c,"outcome",AL[kind]||kind,"",detail);
  OUTCOME_OPEN=""; OD={}; save(); drawPanel(); scheduleRender();
  toast(kind==="settled"?("✓ "+esc(c.nm)+" marked Settled"):kind==="partial"?("◐ "+esc(c.nm)+" — In Dispute (recover "+money(c.d.recoverable)+")"):kind==="reject"?("⛔ "+esc(c.nm)+" marked Rejected"):kind==="query"?("✉ Query added for "+esc(c.nm)+" — claim In Process"):("✅ "+esc(c.nm)+" — initial approval recorded")); }
-function openResponse(uid){ openClaim(uid); OUTCOME_OPEN=""; PANEL_STEP="resp"; drawPanel(); }
-function openEscalate(uid){ openClaim(uid); PANEL_STEP="esc"; drawPanel(); }
-function recordSettle(uid){ openClaim(uid); PANEL_STEP="resp"; openOutcome("settled"); }
+function openResponse(uid){ openClaim(uid); OUTCOME_OPEN=""; focusStep("resp"); drawPanel(); }
+function openEscalate(uid){ openClaim(uid); focusStep("esc"); drawPanel(); }
+function recordSettle(uid){ openClaim(uid); focusStep("resp"); openOutcome("settled"); }
 /* cashless → reimbursement pivot: the insurer deducted an amount the patient paid upfront;
    recover only that balance as a reimbursement claim, restarting the operational steps at Collection Pending. */
-function pivotToReimb(uid){ var c=byId(uid); if(c.route!=="cashless"||c.d.reimbLeg)return;
- var L=num(c.d.lodged),S=num(c.d.settled); var bal=num(c.d.recoverable); if(bal==null)bal=(L!=null&&S!=null)?(L-S):(L!=null?L:null);
- c.d.caLodged=(c.d.lodged==null?"":c.d.lodged); c.d.caSettled=(c.d.settled==null?"":c.d.settled);
- c.d.reimbLeg=true; c.d.balanceAmount=bal; c.d.lodged=bal; c.d.settled=null; c.statusManual=""; c.d.outcome="";
- if(isHealth(c)&&!c.d.d_admDate)c.d.d_admDate=c.d.d_dchDate||c.d.admEst||"";
- var colKey=c.cat==="motor"?"c_motrepair":(c.cat==="fire"?"c_firepapers":(c.cat==="marine"?"c_marpapers":"c_collect")); var stages=stagesFor(c);
- for(var i=0;i<stages.length;i++){ var st=stages[i]; if(st.items.some(function(it){return it.k===colKey;}))break; st.items.forEach(function(it){ if(it.req&&(it.type==="check"||it.type==="milestone"))c.d[it.k]="Yes"; }); }
- recompute(c); save(); drawPanel(); render();
- toast("↪ "+esc(c.nm)+" — claiming "+money(bal)+" balance via Reimbursement (now Collection Pending)"); }
-function undoPivot(uid){ var c=byId(uid); if(!c.d.reimbLeg)return; c.d.reimbLeg=false; c.d.lodged=(c.d.caLodged===""?null:num(c.d.caLodged)); c.d.settled=(c.d.caSettled===""?null:num(c.d.caSettled)); c.statusManual="dispute"; recompute(c); save(); drawPanel(); render(); toast("↩ Pivot undone — back to the cashless dispute"); }
+/* The old mutate-in-place pivot is gone. Kept as thin aliases so any
+   older button or saved link still does the right thing. */
+function pivotToReimb(uid){ startBalanceLeg(uid); }
+function undoPivot(uid){ removeBalanceLeg(uid); }
 
 function disputeSectionHtml(c){ var onBoardDispute=(c.lifecycle==="active"&&hasDisputeOutcome(c)); var show=(c.lifecycle==="ombudsman")||onBoardDispute; if(!show)return ""; var st=DISPUTE_STAGE;
  var foot="";
@@ -1410,6 +1606,16 @@ function auditHtml(c){
    only in the DOM — so the rebuild forgot it. It now lives here instead.
    ===================================================================== */
 var OPEN_SEC={};
+/* The journey steps had the same problem as the inner sections, one level up:
+   whether a step was open was recomputed as (s.id===PANEL_STEP) on every
+   redraw, so opening any other step and then clicking anything inside it
+   snapped it shut. Their state lives here now too. */
+var OPEN_STEP={};
+function togStep(el,id){
+ var x=el.parentNode.parentNode;          /* .tlhead -> .tlbody -> .tlx */
+ x.classList.toggle("open");
+ OPEN_STEP[id]=x.classList.contains("open");
+}
 function secKey(st){
  var t=st.querySelector(".t"); var base=t?t.textContent.trim().slice(0,60):"sec";
  var all=document.querySelectorAll('#panel .stage'); var n=0;
@@ -1454,16 +1660,16 @@ function ckGroup(c,it){
  else h+='<button class="mz" title="Pending / Not applicable" onclick="ckMore(\''+it.k+'\')">\u22ef</button>';
  return h;
 }
-function setCheck(k,v){ var c=byId(PANEL_UID); var old=c.d[k]||""; c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
+function setCheck(k,v){ var c=curLeg(); var old=c.d[k]||""; c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
 function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k]; if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit" value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
 function subFieldHtml(c,sf){ if(sf.type==="check")return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label><div class="ck">'+ckGroup(c,sf)+'</div></div>';
  var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
 function toISO(v){ if(!v)return ""; var d=parseDate(v); if(!d)return ""; var m=(d.getMonth()+1),day=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
-function setData(k,v,type){ var c=byId(PANEL_UID); var old=c.d[k]==null?"":c.d[k];
+function setData(k,v,type){ var c=curLeg(); var old=c.d[k]==null?"":c.d[k];
  if(type==="num")c.d[k]=v===""?null:num(v); else if(type==="date")c.d[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else c.d[k]=v;
  var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]==null?"":c.d[k]);
  if(k==="claimId")c.id=v; if(k==="lodged"||k==="settled")recompute(c); save(); drawPanel(); scheduleRender(); }
-function setMile(k,on){ var c=byId(PANEL_UID); var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
+function setMile(k,on){ var c=curLeg(); var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
 function markDeficient(){ var c=byId(PANEL_UID); c.d.c_collect=""; c.d.c_review=""; c.cm=c.cm||[]; c.cm.push({who:"System",when:fmtDate(new Date()),tx:"Papers found deficient — sent back to Collection."}); save(); drawPanel(); scheduleRender(); toast("⟲ "+esc(c.nm)+" — papers deficient, back to Collection Pending"); }
 function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
  if(type==="route")return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)"><option value="reimb"'+(c.route==="reimb"?" selected":"")+'>Reimbursement</option><option value="cashless"'+(c.route==="cashless"?" selected":"")+'>Cashless</option></select></div>';
@@ -1471,9 +1677,12 @@ function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
  return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
 function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
 function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
-function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var c=byId(PANEL_UID); if(!c)return; var LBL={nm:"Name",id:"Claim & Intimation ID",ins:"Insurer",tpa:"TPA",route:"Route",resp:"Responsible staff",priority:"Priority",statusManual:"Status (manual override)",polLink:"Policy copy link"};
- audit(c,"edit",LBL[k]||k,c[k]==null?"":c[k],v); c[k]=v; if(k==="route")OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); }
-function addComment(){ var c=byId(PANEL_UID); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
+function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg(); if(!cv)return; var c=realClaim(cv); var LBL={nm:"Name",id:"Claim & Intimation ID",ins:"Insurer",tpa:"TPA",route:"Route",resp:"Responsible staff",priority:"Priority",statusManual:"Status (manual override)",polLink:"Policy copy link"};
+ audit(c,"edit",LBL[k]||k,cv[k]==null?"":cv[k],v);
+ /* the status is per leg — the name, insurer and route belong to the whole claim */
+ if(k==="statusManual")setLegStatus(cv,v); else c[k]=v;
+ if(k==="route")OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); }
+function addComment(){ var c=realClaim(curLeg()); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
 var _rt=null; function scheduleRender(){ clearTimeout(_rt); _rt=setTimeout(render,250); }
 
 /* queries */
@@ -1483,9 +1692,9 @@ function queryHtml(c){ var body=(c.queries||[]).map(function(q,i){ var due=parse
      +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
      +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
  return '<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">✉</div><div><div class="t">Queries & Objections</div><div class="sm">Insurer query → reply by their deadline; stacks Query → Repeated → Objection</div></div><div class="caret">▸</div></div><div class="sbody">'+(body||'<div style="color:var(--mut);font-size:12.5px;padding:2px 0">No query raised yet.</div>')+'<div class="subadd"><button onclick="addQuery()">＋ Raise a query</button></div></div></div>'; }
-function addQuery(){ var c=byId(PANEL_UID); c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:"",status:"Open"}); save(); drawPanel(); scheduleRender(); toast("Query added — set the insurer's reply-by date"); }
-function removeQuery(i){ var c=byId(PANEL_UID); c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
-function setQuery(i,k,v){ var c=byId(PANEL_UID); if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):""; c.queries[i][k]=v; save(); drawPanel(); scheduleRender(); if(k==="status"&&(v==="Replied"||v==="Resolved"))toast("✉ Query submitted — "+esc(c.nm)+" is back In Process, awaiting the insurer"); }
+function addQuery(){ var c=curLeg(); c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:"",status:"Open"}); save(); drawPanel(); scheduleRender(); toast("Query added — set the insurer's reply-by date"); }
+function removeQuery(i){ var c=curLeg(); c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
+function setQuery(i,k,v){ var c=curLeg(); if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):""; c.queries[i][k]=v; save(); drawPanel(); scheduleRender(); if(k==="status"&&(v==="Replied"||v==="Resolved"))toast("✉ Query submitted — "+esc(c.nm)+" is back In Process, awaiting the insurer"); }
 
 /* pre/post — linked child cards (related to the main claim by Claim & Intimation ID) */
 function prePostHtml(c){
@@ -1516,7 +1725,7 @@ function newPrePost(uid){ var m=byId(uid); var pid=idOf(m); if(!pid){ toast("Set
  CLAIMS.unshift(c); save(); render(); openClaim(c.uid); toast("Pre/Post claim created — linked to "+esc(m.nm)); }
 function addSub(type){ var c=byId(PANEL_UID); c.subs=c.subs||[]; c.subs.push({id:Date.now(),type:type,lodged:null,settled:null,ded:null,dedPct:null,collect:"",note:""}); save(); drawPanel(); scheduleRender(); toast("Added a "+type+" sub-claim"); }
 function removeSub(i){ var c=byId(PANEL_UID); c.subs.splice(i,1); save(); drawPanel(); scheduleRender(); }
-function setSub(i,k,v,type){ var c=byId(PANEL_UID); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
+function setSub(i,k,v,type){ var c=realClaim(curLeg()); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
 
 /* wizard */
 var WIZ=null;
