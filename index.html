@@ -162,6 +162,18 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .pb-go:hover{background:#9a3412}
 .pb-no{background:#fff;border:1px solid #e8d5b8;color:#8a5a1e;border-radius:9px;padding:8px 13px;font-weight:700;font-size:12.5px;cursor:pointer}
 /* the two legs of a pivoted claim */
+/* the three-way switch: Cashless | Both | Remaining */
+.legcap{text-align:center;font-size:11.5px;color:var(--mut);margin:0 0 7px}
+.legcap b{color:var(--ink)}
+.legseg{display:flex;justify-content:center;gap:4px;background:#efeefb;border:1px solid #e3e0f6;border-radius:12px;padding:4px;margin:0 auto 15px;width:-moz-max-content;width:max-content;max-width:100%;flex-wrap:wrap}
+.lsg{border:0;background:transparent;font:800 12px/1 Inter,system-ui,sans-serif;color:var(--mut);padding:9px 13px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.14s}
+.lsg:hover{color:var(--ink)}
+.lsg.on{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.10)}
+.lsg.a.on{color:var(--acc)}
+.lsg.b.on{color:#b45309}
+.lsc{font-weight:800;font-size:11px;padding:2px 7px;border-radius:7px;background:#e4e1f6;color:var(--mut)}
+.lsg.a.on .lsc{background:#ece9ff;color:var(--acc)}
+.lsg.b.on .lsc{background:#fef3c7;color:#b45309}
 /* side-by-side view: the panel widens and runs both legs in two columns */
 .panel.split{width:min(1300px,97vw)}
 .splitwrap{display:flex;gap:14px;align-items:flex-start}
@@ -171,6 +183,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .colhead .ch-a{font-size:17px;font-weight:800;margin-top:2px}
 .colhead .ch-s{font-size:11.5px;font-weight:700;color:var(--mut)}
 .colhead .ch-p{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.splitcol[data-leg="B"] .colhead{border-color:#f0b429;box-shadow:0 2px 10px rgba(240,180,41,.16)}
+.splitcol[data-leg="B"] .colhead .ch-n{color:#b45309}
+.splitcol.solo .colhead{margin-bottom:14px}
+@media(max-width:1179px){ .splitwrap{flex-direction:column} }
 /* the two-leg switcher: one claim, two tabs */
 .legbar{display:flex;gap:8px;margin:0 0 14px}
 .legtab{flex:1;min-width:0;cursor:pointer;border:1.5px solid var(--bd);border-radius:12px;padding:9px 11px;background:#fbfaff;transition:.14s}
@@ -600,15 +616,46 @@ var MARINE_CHAIN=[
    CK("c_marfollow","Follow-up: Insurer","",false),
    CK("c_marsubro","Letter of subrogation signed","Letter of Subrogation",false)]}
 ];
-var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST,fire:FIRE_CHAIN,marine:MARINE_CHAIN};
+/* REMAINING AMOUNT — the work left once a cashless claim was short-paid.
+   The patient is home, the hospital is paid and the insurer already knows the
+   claim, so none of the hospitalisation stages belong here. This chain starts
+   at the settlement papers and ends at the insurer's answer. */
+var BALANCE=[
+ {id:"bpapers",name:"Settlement papers",ico:"🧾",hint:"Settlement / deduction letter, final bill, payment receipt — the proof of what was left unpaid",items:[
+   {k:"b_setlLetter",label:"Collect: Settlement / Deduction letter from TPA",type:"date",col:"",req:true,tat:{from:"setl",days:7}},
+   CK("b_finalbill","Collect: Final hospital bill + payment receipt","",true),
+   CK("b_origcert","Collect: 'Originals retained by TPA' certificate","",true),
+   CK("b_dedcheck","Check: which deductions are recoverable and which are correct","",true)
+ ]},
+ {id:"bfile",name:"Prepare & Submit",ico:"📁",hint:"Reimbursement form + file, QC, Monish approval, submit",items:[
+   CK("b_formab","Send: Claim Form Part A & B (reimbursement)","",true),
+   {k:"m_bprepare",label:"Prepare: Balance claim file",type:"milestone",col:"",req:true,gate:"monish",sub:[
+     CK("bqc_letter","QC1 - Settlement letter + deduction working on top","",true),
+     CK("bqc_bills","QC2 - Final bill, receipts and pharmacy bills attached","",true),
+     CK("bqc_forms","QC3 - Form A & B signed + hospital stamp","",true),
+     CK("bqc_kyc","QC4 - KYC and cancelled cheque match whoever paid","",true)
+   ]},
+   CK("g_bfinal","Final Submission Check (Monish approval)","",true),
+   {k:"m_bsubmit",label:"Submit: Balance claim file",type:"milestone",col:"",req:true,tat:{from:"setl",days:30},sub:[
+     {k:"b_submDate",label:"Submission Date",type:"date",col:"",req:true},
+     CK("b_ack","Acknowledgement Uploaded","",true)
+   ]}
+ ]},
+ {id:"bfollow",name:"Follow-up",ico:"📞",hint:"Chase the insurer, then record the answer below in Insurer Response",items:[
+   CK("b_followup","Follow-up: Insurer / TPA","",false)
+ ]}
+];
+BALANCE[1].items[2].admin=true;
+var CHAINS={reimb:REIMB,cashless:CASHLESS,prepost:PREPOST,fire:FIRE_CHAIN,marine:MARINE_CHAIN,balance:BALANCE};
 /* effective route — a cashless claim that has pivoted to a reimbursement balance leg runs the reimbursement chain */
 function effRoute(c){ return c.route; }   /* legs are explicit now, not a flag on the data */
-function stagesFor(c){ if(c.kind==="prepost")return PREPOST;
+function stagesFor(c){ if(c&&c._leg==="B")return BALANCE;   /* the remaining-amount leg has its own short chain */
+ if(c.kind==="prepost")return PREPOST;
  if(c.cat==="fire")return FIRE_CHAIN;
  if(c.cat==="marine")return MARINE_CHAIN;
  if(c.cat==="motor")return effRoute(c)==="cashless"?MOTOR_CASHLESS:MOTOR_REIMB;
  return effRoute(c)==="cashless"?CASHLESS:REIMB; }
-var ALLSTAGES=REIMB.concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat(FIRE_CHAIN).concat(MARINE_CHAIN).concat([DISPUTE_STAGE]);
+var ALLSTAGES=REIMB.concat(BALANCE).concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat(FIRE_CHAIN).concat(MARINE_CHAIN).concat([DISPUTE_STAGE]);
 /* the four lines of business */
 var LINES={health:{k:"health",label:"Health",ico:"🏥"},motor:{k:"motor",label:"Motor",ico:"🚗"},fire:{k:"fire",label:"Fire",ico:"🔥"},marine:{k:"marine",label:"Marine",ico:"🚢"}};
 function lineOf(c){ return LINES[c.cat]||LINES.health; }
@@ -836,10 +883,14 @@ function recompute(c){ var L=num(c.d.lodged),S=num(c.d.settled);
  (c.subs||[]).forEach(function(s){ var l=num(s.lodged),v=num(s.settled); if(l!=null&&v!=null){s.ded=l-v;s.dedPct=l>0?Math.round((l-v)/l*1000)/10:0;}else{s.ded=null;s.dedPct=null;} }); }
 function deriveStatus(L,S,pct){ if(S!=null&&L!=null){ if(S>=L&&L>0)return "settled"; if(S===0)return "reject"; if(S>0&&S<L)return "dispute"; } return "inprocess"; }
 /* which operational phase an active, pre-outcome claim is in (drives the card's next-step button + sub-tabs) */
-function submitKey(c){ if(c.kind==="prepost")return "c_ppsubmit"; if(c.cat==="fire")return "m_firesubmit"; if(c.cat==="marine")return "m_marsubmit"; if(c.cat==="motor")return effRoute(c)==="cashless"?"m_motgarage":"m_motsubmit"; return effRoute(c)==="cashless"?"m_preauth":"m_submit"; }
-function intimKey(c){ if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="fire")return "m_fireintim"; if(c.cat==="marine")return "m_marintim"; if(c.cat==="motor")return "m_motintim"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
+function submitKey(c){ if(c&&c._leg==="B")return "m_bsubmit"; if(c.kind==="prepost")return "c_ppsubmit"; if(c.cat==="fire")return "m_firesubmit"; if(c.cat==="marine")return "m_marsubmit"; if(c.cat==="motor")return effRoute(c)==="cashless"?"m_motgarage":"m_motsubmit"; return effRoute(c)==="cashless"?"m_preauth":"m_submit"; }
+function intimKey(c){ if(c&&c._leg==="B")return "b_setlLetter"; if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="fire")return "m_fireintim"; if(c.cat==="marine")return "m_marintim"; if(c.cat==="motor")return "m_motintim"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
 function submittedToInsurer(c){ return itemDone(c,findItem(submitKey(c))); }
 function phaseStatus(c){
+ if(c&&c._leg==="B"){                      /* the remaining-amount leg is never "intimation" */
+   if(!itemDone(c,findItem("b_setlLetter")))return "collection";
+   if(!submittedToInsurer(c))return "submission";
+   return "inprocess"; }
  if(!itemDone(c,findItem(intimKey(c))))return "intimation";
  var er=effRoute(c);
  if(c.kind!=="prepost"&&(er==="reimb"||c.cat==="fire"||c.cat==="marine")){ var ck=c.cat==="motor"?"c_motrepair":(c.cat==="fire"?"c_firepapers":(c.cat==="marine"?"c_marpapers":"c_collect")); if(!itemDone(c,findItem(ck)))return "collection"; }
@@ -867,7 +918,8 @@ function progress(c){ c=liveView(c); var tot=0,dn=0; stagesFor(c).forEach(functi
 function isWaitingMonish(c){ if(c.lifecycle!=="active"||hasOutcome(c))return false; var stages=stagesFor(c),prior=true; for(var i=0;i<stages.length;i++){ var its=stages[i].items; for(var j=0;j<its.length;j++){ var it=its[j]; if(it.admin)return prior&&!itemDone(c,it); if(it.req&&!itemDone(c,it))prior=false; } } return false; }
 function openQueries(c){ return (c.queries||[]).filter(function(q){return q.status==="Open";}); }
 
-function anchorDate(c,from){ if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
+function anchorDate(c,from){ if(from==="setl")return parseDate(realClaim(c).d.setlDate);
+ if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
 function deadlines(c){ c=liveView(c); var out=[]; if(c.lifecycle==="settled")return out;
  if(c.lifecycle==="active"&&!hasOutcome(c)){
    var mInt=findItem(intimKey(c));
@@ -1105,28 +1157,34 @@ function render(){ renderSidebar();
    small button underneath the Ombudsman ladder, which is the wrong place:
    chasing the balance comes FIRST, and escalation only if the insurer
    refuses. So it now sits at the top of the claim, before anything else. */
-/* The two legs, shown as a switcher above the journey. Only appears once a
-   remaining-amount claim actually exists — an ordinary claim looks unchanged. */
-function legBarHtml(c){
- c=realClaim(c);
- if(!hasBalanceLeg(c))return "";
- function tab(id,ico,name,amt,sub,on,done){
-  return '<div class="legtab'+(on?' on':'')+(done?' done':'')+'" onclick="setLeg(\''+id+'\')">'
-   +'<div class="lt-n">'+ico+' '+name+'</div>'
-   +'<div class="lt-a">'+amt+'</div>'
-   +'<div class="lt-s">'+sub+'</div></div>';
+/* The two legs, shown as a three-way switch above the journey: Cashless on its
+   own, both side by side, or the remaining amount on its own. Only appears once
+   a remaining-amount claim exists — an ordinary claim looks unchanged. */
+var LEGVIEW="both";
+function legSegHtml(rc){
+ rc=realClaim(rc);
+ if(!hasBalanceLeg(rc))return "";
+ var L=num(rc.d.lodged), Sa=num(rc.d.settled), Lb=num(rc.rb.lodged), Sb=num(rc.rb.settled);
+ function seg(id,ico,label,amt,cls){
+   return '<button class="lsg '+cls+(LEGVIEW===id?' on':'')+'" onclick="setLegView(\''+id+'\')">'
+     +ico+' '+label+(amt?'<span class="lsc">'+amt+'</span>':'')+'</button>';
  }
- var B=legView(c,"B");
- var aDone=(num(c.d.settled)!=null);
- var aSub=aDone?('Settled '+money(num(c.d.settled))+(acceptedDed(c)?' · '+money(acceptedDed(c))+' accepted':'')):'In progress';
- var bSub=STLAB[dispStatus(B)]||'In progress';
- var bPaid=num(c.rb.settled);
- return '<div class="legbar">'
-  +tab("A","\ud83c\udfe5","Cashless",money(num(c.d.lodged)),aSub,PANEL_LEG==="A",aDone)
-  +tab("B","\u20b9","Remaining amount — Reimbursement",money(num(c.rb.lodged)),(bPaid!=null?('Recovered '+money(bPaid)):bSub),PANEL_LEG==="B",bPaid!=null)
+ var cap='Claimed <b>'+money(L)+'</b> — <b>'+money(Sa)+'</b> settled cashless · <b>'+money(Lb)+'</b> claimed as reimbursement'
+   +(Sb!=null?(' · <b>'+money(Sb)+'</b> recovered'):'');
+ return '<div class="legcap">'+cap+'</div><div class="legseg">'
+  +seg("A","🏥","Cashless",money(L),"a")
+  +seg("both","⇆","Both","","m")
+  +seg("B","₹","Remaining amount",money(Lb),"b")
   +'</div>';
 }
-function setLeg(l){ if(PANEL_LEG===l)return; PANEL_LEG=l; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; drawPanel(); }
+function legBarHtml(c){ return legSegHtml(c); }   /* old name, same switch */
+function setLegView(v){
+ if(LEGVIEW===v)return;
+ LEGVIEW=v;
+ PANEL_LEG=(v==="both")?"B":v;   /* in Both, edits start on the leg still running */
+ drawPanel();
+}
+function setLeg(l){ setLegView(l); }
 
 function pivotBannerHtml(c){
  if(!needsPivot(c))return "";
@@ -1265,20 +1323,9 @@ function legNextBox(rc,c){
  if(c.lifecycle==="active"){ var na=nextAction(c); return '<div class="nextbox '+na.cls+'" style="margin:0 0 14px"><span class="ar">'+na.ar+'</span><span>'+na.html+'</span></div>'; }
  return "";
 }
-/* Side by side needs room. Below that width the two tabs take over, so the
-   panel never squeezes two journeys into a space that cannot hold them. */
-var SPLIT_MIN=1180, SPLIT_PREF=null;
-function splitOn(rc){
- if(!hasBalanceLeg(rc))return false;
- if(SPLIT_PREF===false)return false;
- var w=(typeof window!=="undefined"&&window.innerWidth)||0;
- if(SPLIT_PREF===true)return w>=900;
- return w>=SPLIT_MIN;
-}
-function toggleSplit(){ var rc=byId(PANEL_UID); if(!rc)return;
- SPLIT_PREF=splitOn(rc)?false:true;
- if(SPLIT_PREF===true&&((typeof window!=="undefined"&&window.innerWidth)||0)<900){ SPLIT_PREF=null; toast("The window is too narrow for side by side"); return; }
- drawPanel(); }
+/* Both-at-once needs room: the panel widens for it, and under 1180px the two
+   columns stack one above the other rather than being squeezed. */
+function splitOn(rc){ return hasBalanceLeg(rc)&&LEGVIEW==="both"; }
 /* whichever column the hand is in becomes the leg that edits are written to */
 function legAt(n){ while(n&&n.getAttribute){ var l=n.getAttribute("data-leg"); if(l)return l; n=n.parentNode; } return null; }
 if(typeof document!=="undefined"&&document.addEventListener){
@@ -1289,12 +1336,13 @@ function defaultPanelStep(c){ if(c.lifecycle==="active"){ var cs=currentStep(c);
 function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  if(PANEL_LEG==="B"&&!hasBalanceLeg(rc))PANEL_LEG="A";
  var split=splitOn(rc);
- var c=legView(rc,split?"A":PANEL_LEG);
+ var mode=hasBalanceLeg(rc)?LEGVIEW:"A"; if(mode==="both")mode="A";
+ if(!split)PANEL_LEG=mode;
+ var c=legView(rc,mode);
  var prev=0; var op=document.querySelector("#panel .pbody"); if(op)prev=op.scrollTop;
  var hv=split?liveView(rc):c;                 /* the pills follow the leg still being worked */
  var ds=dispStatus(hv), pr=progress(hv), idv=idOf(c);
- var swap=hasBalanceLeg(rc)?'<button class="shield" onclick="toggleSplit()" title="'+(split?'Show one leg at a time':'Show both legs side by side')+'">'+(split?'▭':'⇆')+'</button>':'';
- var h='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--mut);font-weight:700">'+(idv?('CLAIM &amp; INTIMATION #'+esc(idv)):'ID PENDING — set at intimation')+(isHealth(c)?'':' · '+lineOf(c).ico+' '+lineOf(c).label.toUpperCase())+'</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(c.nm)+(c.polLink?' <a href="'+esc(c.polLink)+'" target="_blank" style="font-size:13px">📎</a>':'')+'</div></div>'+swap+'<button class="shield'+(COV_OPEN?" on":"")+'" onclick="toggleCoverage()" title="Claim coverage">🛡</button><div class="x" onclick="closeAll()">×</div></div>';
+ var h='<div class="phead"><div style="flex:1"><div style="font-size:11px;color:var(--mut);font-weight:700">'+(idv?('CLAIM &amp; INTIMATION #'+esc(idv)):'ID PENDING — set at intimation')+(isHealth(c)?'':' · '+lineOf(c).ico+' '+lineOf(c).label.toUpperCase())+'</div><div style="font-weight:800;font-size:16px;margin-top:2px">'+esc(c.nm)+(c.polLink?' <a href="'+esc(c.polLink)+'" target="_blank" style="font-size:13px">📎</a>':'')+'</div></div><button class="shield'+(COV_OPEN?" on":"")+'" onclick="toggleCoverage()" title="Claim coverage">🛡</button><div class="x" onclick="closeAll()">×</div></div>';
  var TL=totalLodged(c),TS=totalSettled(c),TD=totalDed(c),TP=totalDedPct(c),pleg=legCashless(c);
  var rec=(TL&&TS!=null)?Math.round(TS/TL*1000)/10:null;
  var ctx='<div class="pctx2"><div class="amts">'
@@ -1307,12 +1355,13 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  var body;
  if(split){
    var A=legView(rc,"A"), B=legView(rc,"B");
-   body='<div class="splitwrap">'
+   body=legSegHtml(rc)+'<div class="splitwrap">'
      +'<div class="splitcol" data-leg="A">'+legColHead(rc,"A")+legNextBox(rc,A)+journeyHtml(A,"A")+'</div>'
      +'<div class="splitcol" data-leg="B">'+legColHead(rc,"B")+legNextBox(rc,B)+journeyHtml(B,"B")+'</div>'
      +'</div>';
  } else {
-   body=legBarHtml(c)+pivotBannerHtml(c)+legNextBox(rc,c)+journeyHtml(c,PANEL_LEG);
+   body=legSegHtml(rc)+pivotBannerHtml(c)+'<div class="splitcol solo" data-leg="'+mode+'">'
+     +(hasBalanceLeg(rc)?legColHead(rc,mode):'')+legNextBox(rc,c)+journeyHtml(c,mode)+'</div>';
  }
  var pel=document.getElementById("panel");
  pel.innerHTML=h+ctx+'<div class="pbody">'+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
@@ -1414,13 +1463,6 @@ function startBalanceLeg(uid){
  var c=byId(uid); if(!c||hasBalanceLeg(c))return;
  var bal=cashlessShortfall(c); if(bal==null)return;
  c.rb={ lodged:bal, settled:null, statusManual:"", queries:[], started:fmtDate(new Date()) };
- /* The hospitalisation already happened on the cashless leg, and the insurer
-    already knows the claim. Carry those facts over so the reimbursement tab
-    opens at "Collect File" instead of asking the team to intimate again. */
- ["d_admDate","d_dchDate","d_kyc","c_inform","c_pedbrief","c_indoor","c_photocopy"].forEach(function(k){
-   if(c.d[k]!=null&&c.d[k]!=="")c.rb[k]=c.d[k]; });
- c.rb.m_intimate="Yes";
- c.rb.carried="Yes";
  audit(c,"outcome","Remaining amount claimed as reimbursement","",money(bal));
  PANEL_LEG="B"; OPEN_STEP={}; OPEN_SEC={};
  save(); drawPanel(); render();
@@ -1618,9 +1660,10 @@ function togStep(el,id){
 }
 function secKey(st){
  var t=st.querySelector(".t"); var base=t?t.textContent.trim().slice(0,60):"sec";
- var all=document.querySelectorAll('#panel .stage'); var n=0;
+ var leg=legAt(st)||"-"; base=leg+"|"+base;    /* each column keeps its own open sections */
+ var all=document.querySelectorAll('#panel .splitcol[data-leg="'+leg+'"] .stage'); var n=0;
  for(var i=0;i<all.length;i++){ if(all[i]===st)break;
-   var tt=all[i].querySelector(".t"); if(tt&&tt.textContent.trim().slice(0,60)===base)n++; }
+   var tt=all[i].querySelector(".t"); if(tt&&(leg+"|"+tt.textContent.trim().slice(0,60))===base)n++; }
  return base+"#"+n;
 }
 function togDom(el){
@@ -1646,7 +1689,7 @@ function itemHtml(c,it){ var done=itemDone(c,it);
      if(v)subh+='<button class="milebtn undo" onclick="setMile(\''+it.k+'\',false)">✓ Done · tap to undo</button>'; else subh+='<button class="milebtn" '+(can?'':'disabled')+' onclick="setMile(\''+it.k+'\',true)">✓ Mark as done</button>'+(can?'':'<div style="font-size:11px;color:var(--mut);margin-top:5px;text-align:center">Fill the mandatory fields first</div>'); subh+='</div>'; }
    else subh='<div class="sub"><button class="milebtn'+(v?' undo':'')+'" onclick="setMile(\''+it.k+'\','+(v?'false':'true')+')">'+(v?'✓ Done · tap to undo':'✓ Mark as done')+'</button></div>';
    return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+subh; }
- return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":"admission")+'</small>':'')+'</div>'+dataInput(c,it)+'</div>'; }
+ return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":"admission")+'</small>':'')+'</div>'+dataInput(c,it)+'</div>'; }
 function ckBtn(c,it,val,cls,lab){ var on=c.d[it.k]===val?' on':''; return '<button class="'+cls+on+'" onclick="setCheck(\''+it.k+'\',\''+val+'\')">'+lab+'</button>'; }
 /* Yes and No cover almost every answer. Pending and N/A sit behind the dots,
    and appear in place the moment a row actually uses one — so nothing is lost
