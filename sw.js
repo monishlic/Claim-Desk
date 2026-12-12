@@ -2,10 +2,10 @@
    It makes the tool installable and lets it open when the connection is poor.
    It NEVER caches claim data: Firestore traffic goes straight to the network,
    so nothing about a client is ever written to the browser's cache store. */
-var CACHE = "claims-desk-v1";
-var SHELL = ["./", "./index.html", "./manifest.json",
-             "./icon-192.png", "./icon-512.png",
-             "./icon-maskable-512.png", "./apple-touch-icon.png"];
+var CACHE = "claims-desk-v3";   /* bump this whenever the icons change */
+var SHELL = ["./", "./index.html", "./manifest.json?v=2",
+             "./icon-192.png?v=2", "./icon-512.png?v=2",
+             "./icon-maskable-512.png?v=2", "./apple-touch-icon.png?v=2"];
 
 self.addEventListener("install", function (e) {
   self.skipWaiting();
