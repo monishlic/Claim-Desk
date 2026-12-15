@@ -28,27 +28,36 @@ const messaging = firebase.messaging();
 
 /* A reminder arrived while no tab was open. Show it, and keep it on screen
    until the person actually deals with it — that is the whole point. */
+/* Everything below is resolved against this worker's own scope — the folder it is served from.
+   It used to hardcode "/Claim-Desk/", which breaks the moment the site lives anywhere else, and
+   pointed the icon at favicon.ico, a file that has never existed in this folder: every reminder
+   showed with the browser's blank default instead of your logo. Both now use what is actually
+   shipped here, found relative to the worker, so the path cannot drift again. */
+const HOME = self.registration.scope;                 /* e.g. https://you.github.io/Claim-Desk/ */
+const ICON = new URL("icon-192.png", HOME).href;      /* shipped */
+const BADGE = new URL("favicon-32.png", HOME).href;   /* shipped */
+
 messaging.onBackgroundMessage(function (payload) {
   const n = payload.notification || {};
   self.registration.showNotification(n.title || "Claims Desk", {
     body: n.body || "",
-    icon: "/Claim-Desk/favicon.ico",
-    badge: "/Claim-Desk/favicon.ico",
+    icon: ICON,
+    badge: BADGE,
     tag: "claims-digest",
     renotify: true,
     requireInteraction: true,
-    data: { link: (payload.fcmOptions && payload.fcmOptions.link) || "/Claim-Desk/" }
+    data: { link: (payload.fcmOptions && payload.fcmOptions.link) || HOME }
   });
 });
 
 /* Tapping it opens the tool — reusing a tab if one is already open. */
 self.addEventListener("notificationclick", function (event) {
   event.notification.close();
-  const link = (event.notification.data && event.notification.data.link) || "/Claim-Desk/";
+  const link = (event.notification.data && event.notification.data.link) || HOME;
   event.waitUntil(
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
       for (const c of list) {
-        if (c.url.indexOf("/Claim-Desk") >= 0 && "focus" in c) return c.focus();
+        if (c.url.indexOf(HOME) === 0 && "focus" in c) return c.focus();
       }
       if (clients.openWindow) return clients.openWindow(link);
     })

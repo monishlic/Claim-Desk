@@ -12,10 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
-<link rel="manifest" href="manifest.json?v=3"/>
-<link rel="icon" href="favicon-32.png?v=3" sizes="32x32"/>
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
-<link rel="mask-icon" href="icon-192.png?v=3" color="#6d5cff"/>
+<link rel="manifest" href="manifest.json?v=4"/>
+<link rel="icon" href="favicon-32.png?v=4" sizes="32x32"/>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=4"/>
+<link rel="mask-icon" href="icon-192.png?v=4" color="#6d5cff"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
@@ -36,7 +36,10 @@
  --shadow:0 1px 3px rgba(26,33,64,.06),0 6px 24px rgba(26,33,64,.06); --r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,.mtitle{letter-spacing:-.021em}
+.card,.kpi,.ff,.fbcard{box-shadow:0 1px 2px rgba(26,33,64,.05),0 8px 24px rgba(26,33,64,.055)}
+.btn{letter-spacing:-.01em}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
 input,select,textarea{font-family:inherit;font-size:13.5px}
 a{color:var(--acc);text-decoration:none}
@@ -55,8 +58,34 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .btn.sm{padding:6px 11px;font-size:12px}
 .btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
 .app{display:flex;min-height:100vh}
-.sidebar{width:236px;flex:none;background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px}
-.sbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding:4px 8px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+/* ---------- the rail (Monish, 15 Dec) ----------
+   The sidebar is now a 64px icon rail that opens to 244px on hover. It is position:FIXED and
+   .main carries a 64px margin, so the expansion floats OVER the content and the board behind
+   it never moves by a pixel - the thing that broke three earlier attempts.
+   Each destination carries its own hue in --c, so the sections stay distinguishable while
+   collapsed, which is the whole point of an icon-only rail. */
+.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:64px;flex:none;
+ background:var(--card);border-right:1px solid var(--line);height:100vh;
+ display:flex;flex-direction:column;padding:14px 8px;overflow:hidden;
+ transition:width .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
+.sidebar:hover,.sidebar:focus-within{width:244px;box-shadow:14px 0 38px rgba(26,33,64,.13)}
+.main{margin-left:64px}
+/* everything that only makes sense once it is open */
+.sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
+ opacity:0;transition:opacity .14s;white-space:nowrap}
+.sidebar:hover .lb,.sidebar:hover .bg,.sidebar:hover .sg,.sidebar:hover .sbrand div,
+.sidebar:hover .sfoot .btn span.lbf,
+.sidebar:focus-within .lb,.sidebar:focus-within .bg,.sidebar:focus-within .sg,
+.sidebar:focus-within .sbrand div,.sidebar:focus-within .sfoot .btn span.lbf{opacity:1}
+.sidebar .sg{height:14px;margin:12px 10px 4px;overflow:hidden}
+.snav button{position:relative;overflow:hidden}
+.snav button .ic{color:var(--c,var(--mut));font-size:15px}
+.snav button.on{background:var(--cbg,#f0eeff);color:var(--c,var(--acc))}
+.snav button.on .ic{color:var(--c,var(--acc))}
+.snav button.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
+ border-radius:0 3px 3px 0;background:var(--c,var(--acc))}
+.snav button.on .bg{background:var(--c,var(--acc))}
+.sbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding:4px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .sbrand small{display:block;font-weight:500;font-size:10px;color:var(--mut)}
 .sbrand .logo{width:36px;height:36px;flex:0 0 36px;border-radius:0;background:none;border:0;display:grid;place-items:center;padding:0}
 .snav{flex:1;overflow-y:auto}
@@ -70,6 +99,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .snav button.on .bg{background:var(--acc);color:#fff}
 .snav button .bg.warn{background:#fff4e2;color:var(--warn)} .snav button .bg.bad{background:#fdeaea;color:var(--bad)}
 .sfoot{padding-top:10px;border-top:1px solid var(--line)}
+.sfoot .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 0}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .mtop{display:flex;align-items:center;gap:12px;height:58px;padding:0 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
 .mtitle{font-weight:800;font-size:18px}
@@ -87,14 +117,24 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .ahead h2{font-size:17px;font-weight:800} .ahead p{font-size:12px;color:var(--mut)}
 .ahead .ct{margin-left:auto;font-size:13px;font-weight:800;color:var(--acc);background:#f0eeff;border-radius:20px;padding:3px 12px}
 @media(max-width:820px){.sidebar{display:none}.mwrap{padding:0 14px}}
-.maintabs{display:flex;gap:8px;padding:14px 0 0}
-.maintabs button{padding:10px 18px;border-radius:11px;font-weight:800;font-size:14px;color:var(--mut);background:var(--card);border:1px solid var(--line)}
-.maintabs button.on{background:var(--grad);color:#fff;border-color:transparent}
-.maintabs button .cnt{display:inline-block;margin-left:7px;font-size:11px;background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 7px}
-.maintabs button.on .cnt{background:rgba(255,255,255,.25);color:#fff}
+/* ---- iOS segmented control: ONE connected track, not five separate buttons ----
+   Monish: "the tabs are not looking good, we can make them more professional". A segmented
+   control reads as one choice among several; five floating buttons read as five things to do. */
+.maintabs{display:inline-flex;gap:2px;padding:3px;margin:14px 0 0;background:#eceaf4;
+ border-radius:11px;max-width:100%;overflow-x:auto}
+.maintabs button{padding:8px 15px;border-radius:9px;font-weight:650;font-size:13.5px;
+ color:var(--mut);background:transparent;border:0;white-space:nowrap;letter-spacing:-.01em;
+ transition:background .16s,color .16s,box-shadow .16s}
+.maintabs button:hover{color:var(--ink)}
+.maintabs button.on{background:var(--card);color:var(--ink);font-weight:750;
+ box-shadow:0 1px 3px rgba(26,33,64,.14),0 0 0 .5px rgba(26,33,64,.04)}
+.maintabs button .cnt{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;
+ color:var(--mut)}
+.maintabs button.on .cnt{color:var(--sec,var(--acc))}
 .subtabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px}
-.subtabs button{padding:7px 12px;border-radius:9px;font-weight:600;font-size:12.5px;color:var(--mut);background:transparent;border:1px solid var(--line);white-space:nowrap}
-.subtabs button.on{background:#f0eeff;color:var(--acc);border-color:#d9d2ff}
+.subtabs button{padding:6px 13px;border-radius:20px;font-weight:600;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);white-space:nowrap;transition:.14s}
+.subtabs button:hover{border-color:#cfd3e4}
+.subtabs button.on{background:var(--secbg,#f0eeff);color:var(--sec,var(--acc));border-color:transparent;font-weight:750}
 .subtabs button .cnt{margin-left:5px;font-size:11px;color:var(--mut)}
 .subtabs button.on .cnt{color:var(--acc)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
@@ -138,6 +178,127 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
  padding:5px 9px;border-radius:7px;cursor:pointer}
 .ftile .topen:hover{background:var(--acc);color:#fff}
 @media(prefers-reduced-motion:reduce){ .ftin{transition:none} }
+/* ---- section identity (Monish, 15 Dec) ----
+   "The colours give each section its own spectrum, so you know this section is different from
+   that one." Each screen opens with a gradient band in its own hue and the workspace behind it
+   takes a 4% wash of the same hue. Colour never becomes a filled block - the band is the only
+   saturated surface on any screen. */
+.main{--sec:#6d5cff;--secbg:#f0eeff;--sec2:#8b5cf6;background:
+ linear-gradient(180deg,color-mix(in srgb,var(--sec) 5%,transparent) 0 320px,transparent 320px)}
+.band{position:relative;overflow:hidden;border-radius:16px;margin:14px 0 4px;padding:17px 20px;
+ color:#fff;background:linear-gradient(118deg,var(--sec),var(--sec2));
+ box-shadow:0 8px 26px color-mix(in srgb,var(--sec) 28%,transparent)}
+.band::after{content:"";position:absolute;right:-50px;top:-80px;width:230px;height:230px;
+ border-radius:50%;background:rgba(255,255,255,.09)}
+.band h1{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 3px}
+.band p{font-size:12.5px;line-height:1.5;opacity:.9;margin:0;max-width:62ch}
+.band .fig{position:absolute;right:22px;top:50%;transform:translateY(-50%);text-align:right}
+.band .fig b{display:block;font-size:30px;font-weight:780;letter-spacing:-.02em;line-height:1}
+.band .fig span{font-size:10.5px;font-weight:700;opacity:.82;letter-spacing:.3px;text-transform:uppercase}
+@media(max-width:760px){ .band .fig{position:static;transform:none;text-align:left;margin-top:9px} }
+/* ---- Workbench: list beside the work ---- */
+.wb{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
+.wblist{flex:0 0 330px;width:330px;max-height:calc(100vh - 230px);overflow-y:auto;
+ background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+ padding:6px;box-shadow:var(--shadow)}
+.wbrow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;
+ background:transparent;padding:9px 10px;border-radius:10px;cursor:pointer;margin-bottom:2px;
+ transition:background .12s}
+.wbrow:hover{background:#f6f6fc}
+.wbrow.on{background:var(--secbg,#f0eeff)}
+.wbrow .sp{flex:0 0 3px;align-self:stretch;border-radius:3px;background:var(--acc)}
+.wbrow .wbmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.wbrow .wbnm{font-weight:750;font-size:13.5px;letter-spacing:-.01em;overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap}
+.wbrow .wbsub{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbrow .pill{flex:0 0 auto;font-size:10px;padding:2px 7px}
+.wbwork{flex:1;min-width:0}
+/* the same #panel element, placed inline instead of sliding in from the right */
+.panel.inline{position:static;width:auto;height:auto;max-height:calc(100vh - 230px);
+ transform:none;box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r);
+ overflow:hidden;z-index:auto}
+/* the hover face card - fixed, so the list can never move because of it */
+#wbpeek{position:fixed;z-index:115;width:360px;max-width:42vw;display:none;pointer-events:none;
+ filter:drop-shadow(0 18px 40px rgba(26,33,64,.22))}
+#wbpeek.on{display:block}
+@media(max-width:980px){ .wb{flex-direction:column} .wblist{flex:1 1 auto;width:100%;max-height:300px} #wbpeek{display:none!important} }
+.produce{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.produce .pl{width:100%;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+/* ---- the Desk ---- */
+.dkstrip{display:flex;gap:7px;margin:14px 0 14px;overflow-x:auto;padding-bottom:2px}
+.dkday{flex:1 1 0;min-width:62px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+ padding:9px 6px;text-align:center;box-shadow:var(--shadow)}
+.dkday .dw{display:block;font-size:9.5px;font-weight:800;color:var(--mut);letter-spacing:.5px;text-transform:uppercase}
+.dkday b{display:block;font-size:19px;font-weight:780;letter-spacing:-.02em;line-height:1.25}
+.dkday .dn{display:block;font-size:12.5px;font-weight:800;color:var(--mut)}
+.dkday .dl{display:block;font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.dkday.past{opacity:.75}
+.dkday.past .dn{color:var(--ok)}
+.dkday.soon .dn{color:var(--warn)}
+.dkday.now{background:linear-gradient(140deg,var(--sec),var(--sec2));color:#fff;border-color:transparent;
+ box-shadow:0 8px 22px color-mix(in srgb,var(--sec) 30%,transparent)}
+.dkday.now .dw,.dkday.now .dn,.dkday.now .dl{color:#fff;opacity:.95}
+.dkcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 0 2px;margin-bottom:12px}
+.dkhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
+.dkhead b{font-size:15px;letter-spacing:-.01em}
+.dkhead .dksub{font-size:11.5px;color:var(--mut)}
+.dkhead .dkfig{margin-left:auto;font-size:12px;font-weight:800;color:var(--bad)}
+.dkrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.dkrow:first-of-type{border-top:0}
+.dkno{flex:0 0 22px;height:22px;border-radius:50%;background:var(--secbg);color:var(--sec);
+ display:grid;place-items:center;font-size:11px;font-weight:800}
+.dkmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.dknm{font-weight:750;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.dkact{font-size:12px;color:var(--mut);line-height:1.45}
+.dkright{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
+.dkright b{font-size:13.5px;font-weight:800}
+.dkright .od{font-size:11px;font-weight:800;color:var(--bad)}
+.dkright .du{font-size:11px;font-weight:800;color:var(--warn)}
+.dkbtn{flex:0 0 auto;display:flex;gap:6px}
+.dkempty{padding:16px;color:var(--mut);font-size:12.5px}
+.dkfold{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);
+ background:var(--card);border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer;
+ font-weight:750;font-size:13px;box-shadow:var(--shadow)}
+.dkfold .ch{color:var(--mut);font-size:13px;width:10px}
+.dkfold .n{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--mut);background:#eef1f6;border-radius:20px;padding:1px 9px}
+.dkfold.on{border-color:var(--sec);color:var(--sec)}
+.dkfoldbody{margin:-4px 0 10px;padding:4px 2px 2px}
+.dkline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;padding:7px 12px;border-bottom:1px dashed var(--line)}
+.dkline .dkwhen{color:var(--mut);font-size:11px;min-width:88px}
+.dkline .dkwho{color:var(--mut);font-size:11px;margin-left:auto}
+.dkline .od{color:var(--bad);font-weight:800;font-size:11px}
+.dkline .du{color:var(--warn);font-weight:800;font-size:11px}
+/* ---- policy verdict + insights ---- */
+.wtf{border-radius:12px;padding:12px 14px;margin:10px 0 4px;border:1px solid var(--line);background:var(--card)}
+.wtf .wh{font-weight:800;font-size:13px;margin-bottom:3px}
+.wtf p{font-size:12.5px;color:var(--mut);line-height:1.5;margin:0 0 6px}
+.wtf .cl{font-size:12px;background:#f6f6fc;border-radius:8px;padding:7px 10px;margin:5px 0}
+.wtf.ok{border-color:#bfe6cd;background:var(--okbg)} .wtf.ok .wh{color:var(--ok)}
+.wtf.warn{border-color:#f3dcb3;background:var(--warnbg)} .wtf.warn .wh{color:var(--warn)}
+.wtf.bad{border-color:#f3c9c9;background:var(--badbg)} .wtf.bad .wh{color:var(--bad)}
+.wtf.pend{border-color:var(--line)} .wtf.pend .wh{color:var(--mut)}
+.itab{width:100%;border-collapse:collapse;font-size:12.5px}
+.itab th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:9px 14px;border-bottom:1px solid var(--line)}
+.itab td{padding:9px 14px;border-bottom:1px solid var(--line)}
+.itab td.bad{color:var(--bad);font-weight:800} .itab td.warn{color:var(--warn);font-weight:800}
+.itab .mut{color:var(--mut);font-weight:600}
+.note{font-size:11.5px;color:var(--mut);line-height:1.55;padding:11px 14px;background:#f6f6fc;margin:0}
+.prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 14px}
+.prow select{padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:12.5px}
+.slbox{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.slhead b{font-size:13px} .slhead span{display:block;font-size:11.5px;color:var(--mut);margin:2px 0 8px;line-height:1.5}
+.slempty{font-size:12px;color:var(--mut);background:#f6f6fc;border-radius:9px;padding:10px 12px;margin-bottom:9px;line-height:1.5}
+.sltab{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:9px}
+.sltab td{padding:7px 0;border-bottom:1px solid var(--line)}
+.sltab td:last-child{text-align:right}
+.sltab td.was{color:var(--mut);text-decoration:line-through}
+.sltab td.now{color:var(--ok)}
+.sltab .mut{color:var(--mut);font-weight:600}
+.polblk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fbfbfe}
+.polblk .pl{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.plhint{font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:7px}
+.dxnote{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:5px;background:#f6f6fc;border-radius:8px;padding:7px 10px}
+.dxnote.rec{background:var(--warnbg);color:var(--warn);font-weight:650}
 .statwrap{margin:10px 0 12px}
 .statline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
@@ -168,6 +329,29 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    cards below move down to make room - his choice over floating it above them. The progress ring
    and the status pill stay visible: both are fixed-size, so nothing shifts sideways, and a board
    that cannot tell you a claim's status is not simpler, just emptier. */
+/* ---- the per-step document control ---- */
+.docclip{border:0;background:transparent;cursor:pointer;font-size:12.5px;opacity:.38;padding:0 4px;line-height:1}
+.docclip:hover{opacity:.9}
+.docclip.on{opacity:1}
+.docrow{display:flex;gap:7px;align-items:center;margin-top:5px}
+.docrow .iedit{flex:1;min-width:0}
+.docrow .chip{white-space:nowrap;text-decoration:none;cursor:pointer}
+.docrow .chip.off{opacity:.45;cursor:not-allowed}
+.dochint{font-size:10.5px;color:var(--mut);margin:3px 0 2px;padding-left:2px}
+/* ---- the assistant ball and the feedback sheet ---- */
+.fbball{position:fixed;right:22px;bottom:22px;z-index:120;width:48px;height:48px;border-radius:50%;
+ border:0;cursor:pointer;background:var(--grad);color:#fff;font-size:17px;line-height:1;
+ box-shadow:0 6px 22px rgba(109,92,255,.42);transition:transform .16s,box-shadow .16s}
+.fbball:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 30px rgba(109,92,255,.52)}
+.fbctx{background:#f6f6fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+ font-size:11.5px;color:var(--mut);line-height:1.7}
+.fbctx b{color:var(--ink);font-weight:800}
+.fbrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.fbcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;margin-bottom:10px;box-shadow:var(--shadow)}
+.fbcard.done{opacity:.55}
+.fbcard .fbwho{font-size:11px;color:var(--mut);font-weight:700}
+.fbcard .fbnote{font-size:13.5px;margin:5px 0 7px;white-space:pre-wrap}
+.fbshot{max-width:100%;border-radius:9px;border:1px solid var(--line);margin-top:7px;display:block}
 .chead{position:relative}
 /* Monish, 12 Dec (third pass): the card opens IN PLACE and the cards under it move down.
    Floating the panel stopped the layout moving but covered the card beneath, which is worse.
@@ -290,10 +474,16 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .chip.cur .cv{background:rgba(255,255,255,.25)}
 .stepopen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:0 2px 8px rgba(30,25,70,.05)}
 .stepopen .sohd{font-weight:800;font-size:13.5px;margin-bottom:10px}
-.drawers{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
-.dr{border:1px solid var(--line);background:#fff;color:var(--mut);font:700 12px Inter,system-ui,sans-serif;padding:7px 12px;border-radius:9px;cursor:pointer}
-.dr:hover{border-color:var(--acc);color:var(--acc)}
-.dr.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* the same segmented control as the Board - one visual language, not two */
+.drawers{display:inline-flex;gap:2px;padding:3px;margin:10px 0 2px;background:#eceaf4;
+ border-radius:11px;max-width:100%;overflow-x:auto}
+.dr{border:0;background:transparent;color:var(--mut);
+ font:650 12.5px -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;
+ padding:7px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;letter-spacing:-.01em;
+ transition:background .16s,color .16s,box-shadow .16s}
+.dr:hover{color:var(--ink)}
+.dr.on{background:var(--card);color:var(--ink);font-weight:750;
+ box-shadow:0 1px 3px rgba(26,33,64,.14),0 0 0 .5px rgba(26,33,64,.04)}
 .drawerbody{margin-top:10px;background:#fbfbfe;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .phasebody{margin:0}
 /* the three-way switch: Cashless | Both | Remaining */
@@ -558,12 +748,13 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
  <aside class="sidebar">
   <div class="sbrand"><span class="logo"><img src="data:image/png;base64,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" alt=""/></span><div>Claims Desk<small>MSFPS &middot; General &amp; Health</small></div></div>
   <nav class="snav" id="snav"></nav>
-  <div class="sfoot"><button class="btn" style="width:100%" onclick="openWizard()">&#65291; New Claim</button></div>
+  <div class="sfoot"><button class="btn" style="width:100%" onclick="openWizard()" title="New Claim">&#65291;<span class="lbf">New Claim</span></button></div>
  </aside>
  <main class="main">
   <header class="mtop"><div class="mtitle" id="screenTitle">Board</div><div class="sp"></div><button class="instbtn" id="instBtn" onclick="installApp()" title="Install Claims Desk as an app">&#11015; Install app</button><div class="bell" id="bell" onclick="toggleNotif()">&#128276;<span class="dot"></span></div></header>
   <div class="mwrap">
    <div id="boardScreen">
+    <div id="boardBand"></div>
     <div class="maintabs" id="maintabs"></div>
     <div class="subtabs" id="subtabs"></div>
     <div class="statwrap" id="kpis"></div>
@@ -594,6 +785,8 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 <div class="covpanel" id="covpanel"></div>
 <div class="modalbox" id="modal"></div>
 <div class="toast" id="toast"></div>
+<div id="wbpeek"></div>
+<button class="fbball" id="fbball" onclick="openFeedback()" title="Report a problem or suggest something">●</button>
 <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none" onchange="onImportFile(this)"/>
 <input type="file" id="trackerFile" accept=".xlsx" style="display:none" onchange="onTrackerFile(this)"/>
 <input type="file" id="prodFile" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" style="display:none" onchange="onProdFile(this)"/>
@@ -614,7 +807,7 @@ var INTIM_SUB=[
  {k:"hospAddr",label:"Hospital Full Address",type:"text",col:"",req:true},
  {k:"dchEst",label:"Estimated Discharge Date",type:"date",col:"Discharge Date",req:false},
  {k:"estAmt",label:"Estimated Claim Amount",type:"num",col:"Amount Lodged",req:true},
- {k:"diag",label:"Diagnosis",type:"text",col:"Diagnosis",req:true},
+ {k:"diag",label:"Diagnosis",type:"text",col:"Diagnosis",req:true,dx:true},
  {k:"intimDate",label:"Intimation Date",type:"date",col:"Intimation Date",req:true}
 ];
 var SETTLE={id:"setl",name:"Settlement",ico:"₹",hint:"Final bill & deductions — drives status",items:[
@@ -634,9 +827,14 @@ var REIMB=[
  {id:"adm",name:"Admission",ico:"🏥",hint:"Record admission date",items:[
    {k:"d_admDate",label:"Admission Date",type:"date",col:"Admission Date",req:true}
  ]},
- {id:"dis",name:"Discharge",ico:"🛏",hint:"Discharge, Indoor Case Paper, 2 sets photocopy, KYC",items:[
+ {id:"dis",name:"Discharge",ico:"🛏",hint:"Discharge, IPD papers, 2 sets photocopy, KYC",items:[
    {k:"d_dchDate",label:"Discharge Date",type:"date",col:"Discharge Date",req:true},
-   CK("c_indoor","Remind: Indoor Case Paper (apply at discharge)","Remind: Indoor Papers",true),
+   /* IPD papers = the hospital's indoor case papers. Researched 15 Dec: every major TPA
+      checklist (Health India, MD India) treats them as required for a REIMBURSEMENT claim;
+      for cashless the hospital sends the file straight to the TPA, so they are only asked
+      for on a need basis. Hospitals are slow, so the clock starts 2 days after discharge. */
+   {k:"c_indoor",label:"Collect: IPD papers (indoor case papers) from the hospital",
+    type:"check",col:"Remind: Indoor Papers",req:true,tat:{from:"dch",days:2}},
    CK("c_photocopy","Remind: 2 Sets Photocopy","Remind: 2 Sets Photocopy",false),
    CK("d_kyc","Collect: KYC (Aadhaar, PAN, cheque)","Kyc Status",true)
  ]},
@@ -1019,6 +1217,7 @@ var MARINE_CHAIN=[
 var BALANCE=[
  {id:"bpapers",name:"Settlement papers",ico:"🧾",hint:"Settlement / deduction letter, final bill, payment receipt — the proof of what was left unpaid",items:[
    {k:"b_setlLetter",label:"Collect: Settlement / Deduction letter from TPA",type:"date",col:"",req:true,tat:{from:"setl",days:7}},
+   CK("b_indoor","Collect: IPD papers \u2014 if the hospital has not already sent them with the cashless file","",false),
    CK("b_finalbill","Collect: Final hospital bill + payment receipt","",true),
    CK("b_origcert","Collect: 'Originals retained by TPA' certificate","",true),
    CK("b_dedcheck","Check: which deductions are recoverable and which are correct","",true)
@@ -1602,7 +1801,15 @@ function hydrate(s,uid){
     setlDate empty on every imported claim even where the tracker recorded it. */
  SETTLE.items.forEach(function(it){ seedItem(c,it); });
   DISPUTE_ITEMS.forEach(function(it){ seedItem(c,it); if(it.sub)it.sub.forEach(function(sf){ seedItem(c,sf); }); });
-  c.d.lodged=num(c.F["Amount Lodged"]); c.d.settled=num(c.F["Amount Settled"]);
+ /* Take the figure the seed carries if it has one, and only fall back to the Amount Lodged /
+    Amount Settled columns otherwise. A pre & post leg has NEITHER of those columns - its money
+    lives in "Pre-Post Amount Total" / "Pre Amount Lodged" / "Post Amount Lodged", which mkChild
+    already reads and hands over as s.lodged / s.settled. Reading F unconditionally threw that
+    away, so every one of the 54 pre/post legs in Monish's tracker imported at zero and the
+    pre/post money simply vanished from the book. For a main claim mk() fills s.lodged from the
+    same two columns, so nothing changes there. */
+  c.d.lodged=(s.lodged!=null?num(s.lodged):num(c.F["Amount Lodged"]));
+  c.d.settled=(s.settled!=null?num(s.settled):num(c.F["Amount Settled"]));
  /* the import answers the legit-deduction gate for claims closed years before this tool existed:
     Master Settled and the old archive both mean "settled AND the deduction accepted" */
  if(s.money){ if(s.money.legitDed!=null)c.d.legitDed=num(s.money.legitDed);
@@ -2705,7 +2912,7 @@ function switchToReimb(uid){
 function reopen(uid){ var c=byId(uid); audit(c,"lifecycle","Reopened onto the board",c.lifecycle,"active"); c.lifecycle="active"; save(); if(PANEL_UID===uid)drawPanel(); render(); toast("↩ "+esc(c.nm)+" back on the board"); }
 
 /* ---- sidebar screens + Action Center worklists ---- */
-var SCREEN="board", ACTIVEWL="admitted";
+var SCREEN="desk", ACTIVEWL="admitted";   /* the tool opens on the Desk */
 /* =====================================================================
    PHASE 9 - THE FOCUS HUB: "who do I work on right now?"
    The brief names twelve views. Five were missing and are added here: submission due soon and
@@ -2770,19 +2977,546 @@ var WORKLISTS=[
 function setScreen(s,wl){ SCREEN=s; if(wl)ACTIVEWL=wl;
  if(needsFullData(s,MAIN)&&!FULL_LOADED){ ensureFullData(render); toast("Loading the full history…"); }
  render(); }
+/* one hue per destination. An icon-only rail is unusable if every icon is the same colour -
+   these are what tells Board from Dashboard from Processes at a glance. */
+var NAVHUE={desk:["#4f46e5","#eef0ff"], insights:["#be123c","#ffe4e6"], board:["#6d5cff","#f0eeff"], workbench:["#0d9488","#e6f2f0"], actions:["#d97706","#fff4e2"], cards:["#2563eb","#e8f0fe"],
+ auths:["#0d9488","#e6f2f0"], dash:["#7c3aed","#f3eeff"], products:["#0369a1","#e0f2fe"],
+ admin:["#475569","#eef1f6"], rules:["#b45309","#fef3c7"], procs:["#15803d","#e8f7ee"],
+ settings:["#64748b","#eef1f6"], feedback:["#be123c","#ffe4e6"]};
+function navStyle(k){ var h=NAVHUE[k]; return h?(' style="--c:'+h[0]+';--cbg:'+h[1]+'"'):''; }
+/* the hue follows the screen you are on, so the whole workspace shifts with it */
+var SEC2={desk:"#7c6cff",insights:"#f43f5e",board:"#8b5cf6",workbench:"#14b8a6",actions:"#f59e0b",cards:"#3b82f6",auths:"#14b8a6",dash:"#a855f7",
+ products:"#0ea5e9",admin:"#64748b",rules:"#d97706",procs:"#22c55e",settings:"#94a3b8",
+ feedback:"#e11d48",tilescreen:"#8b5cf6"};
+function paintSection(){
+ var m=document.querySelector(".main"); if(!m)return;
+ var h=NAVHUE[SCREEN]||NAVHUE.board;
+ m.style.setProperty("--sec",h[0]); m.style.setProperty("--secbg",h[1]);
+ m.style.setProperty("--sec2",SEC2[SCREEN]||h[0]); }
+/* one band per screen: what this is, what to do, and the single figure that matters */
+function bandHtml(title,guide,fig,figLabel){
+ return '<div class="band"><h1>'+esc(title)+'</h1><p>'+guide+'</p>'
+  +(fig!=null?('<div class="fig"><b>'+fig+'</b><span>'+esc(figLabel||"")+'</span></div>'):'')
+  +'</div>'; }
+/* =====================================================================
+   WORKBENCH (Monish, 15 Dec 2026)
+   He wanted BOTH layouts, "but in a smooth way, both should be worthy to be there".
+     BOARD     - every claim as a card, filter anything. For finding and scanning.
+     WORKBENCH - a narrow claim list with a hover face card, and the claim filling the pane
+                 beside it. For working through claims one after another without losing
+                 your place in the list.
+   They are joined, not duplicated: the Workbench reads the SAME filters as the Board, and the
+   claim pane is literally the same #panel element moved into place - so there is one claim
+   view in the tool, not two that can drift apart. */
+var WB_UID="";
+function wbList(){ return filtered(); }
+function wbRow(c){
+ var ds=dispStatus(c), idv=idOf(c);
+ return '<button class="wbrow'+(c.uid===WB_UID?" on":"")+'" data-uid="'+esc(c.uid)+'"'
+  +' onclick="wbPick(\''+esc(c.uid)+'\')"'
+  +' onmouseenter="wbPeek(\''+esc(c.uid)+'\',event)" onmouseleave="wbPeekOff()">'
+  +'<span class="sp s-'+ds+'"></span>'
+  +'<span class="wbmain"><span class="wbnm">'+esc(c.nm)+'</span>'
+  +'<span class="wbsub">'+esc(c.ins||"—")+(idv?(' · '+esc(idv)):'')+'</span></span>'
+  +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></button>'; }
+function wbPick(uid){
+ WB_UID=uid; PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_SEC={}; PANEL_STEP="";
+ var rows=document.querySelectorAll(".wbrow");
+ for(var i=0;i<rows.length;i++)rows[i].className="wbrow"+(rows[i].getAttribute("data-uid")===uid?" on":"");
+ drawPanel(); }
+/* the face card on hover - the thing he singled out as the best part of the cockpit design.
+   It is position:fixed, so nothing in the list can move because of it. */
+var _peekT=null;
+function wbPeek(uid,ev){
+ clearTimeout(_peekT);
+ _peekT=setTimeout(function(){
+  var c=byId(uid); if(!c)return;
+  var p=document.getElementById("wbpeek"); if(!p)return;
+  p.innerHTML=cardHtml(c);
+  p.classList.add("on");
+  var r=ev&&ev.target?ev.target.getBoundingClientRect():{top:120,right:380};
+  var top=Math.max(12,Math.min(r.top-10,window.innerHeight-p.offsetHeight-16));
+  p.style.top=top+"px"; p.style.left=(r.right+14)+"px";
+ },140); }
+function wbPeekOff(){ clearTimeout(_peekT); var p=document.getElementById("wbpeek"); if(p)p.classList.remove("on"); }
+function renderWorkbench(){
+ var list=wbList();
+ if(WB_UID&&!byId(WB_UID))WB_UID="";
+ if(!WB_UID&&list.length)WB_UID=list[0].uid;
+ var h='<div class="alist">'
+  +bandHtml("Workbench",
+    "Work a claim without losing your place. The list on the left keeps the filters you set on "
+   +"the Board — hover a name to glance at it, click to open it beside the list.",
+    list.length,"claims in this list")
+  +'<div class="wb"><div class="wblist" id="wblist">'
+  +(list.length?list.map(wbRow).join(""):'<div class="empty"><div class="big">🗂️</div><div>No claims match these filters.<br/><span style="font-size:12px;color:var(--mut)">Change them on the Board and come back — the Workbench follows the same filters.</span></div></div>')
+  +'</div><div class="wbwork" id="wbwork"></div></div></div>';
+ document.getElementById("actionScreen").innerHTML=h;
+ /* move the one and only claim panel into the work area */
+ var pel=document.getElementById("panel"), host=document.getElementById("wbwork");
+ if(pel&&host){ host.appendChild(pel); pel.classList.add("inline"); pel.classList.add("on"); }
+ if(WB_UID){ PANEL_UID=WB_UID; drawPanel(); }
+ else if(pel)pel.innerHTML='<div class="empty"><div class="big">←</div><div>Pick a claim from the list.</div></div>'; }
+/* leaving the Workbench must put the panel back where the rest of the tool expects it */
+function wbRelease(){
+ var pel=document.getElementById("panel");
+ if(pel&&pel.classList.contains("inline")){
+   pel.classList.remove("inline"); pel.classList.remove("on");
+   document.body.appendChild(pel); } }
+/* =====================================================================
+   THE DESK (Monish, 15 Dec 2026)
+   "The main screen shows what we have to touch today... past five days, today, the next five."
+   Eleven days on one line. The past half is what this desk DID; the future half is what is
+   COMING. Today is the only thing that needs a decision, so it is the only thing expanded.
+   ===================================================================== */
+function ymdKey(d){ try{ d=new Date(d);
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }catch(e){ return ""; } }
+function deskWindow(){
+ var days=[],byKey={},i;
+ for(i=-5;i<=5;i++){ var d=addCalendarDays(TODAY,i);
+   var o={off:i,date:d,done:0,due:0}; days.push(o); byKey[ymdKey(d)]=o; }
+ liveClaims().forEach(function(c){
+   (c.audit||[]).forEach(function(e){ var k=ymdKey(e.t); if(byKey[k])byKey[k].done++; });
+   deadlines(liveView(c)).forEach(function(dl){ var k=ymdKey(dl.due); if(byKey[k])byKey[k].due++; });
+ });
+ return days; }
+/* what gets worse if today passes, ranked by money x how late it is */
+function deskFocus(limit){
+ var out=[];
+ liveClaims().forEach(function(c){
+   var v=liveView(c), d=nextDeadline(v);
+   if(!d||d.noAlert||d.left>1)return;
+   var m=totalLodged(c)||0;
+   var urg=(d.left<0)?(2+Math.min(14,-d.left)/14):(d.left===0?1.6:1.2);
+   out.push({c:c,dl:d,score:m*urg}); });
+ out.sort(function(a,b){ return b.score-a.score; });
+ return limit?out.slice(0,limit):out; }
+function deskIpd(){
+ var out=[];
+ liveClaims().forEach(function(c){
+   deadlines(liveView(c)).forEach(function(d){
+     if(/IPD papers/i.test(d.label))out.push({c:c,dl:d}); }); });
+ return out.sort(function(a,b){ return a.dl.left-b.dl.left; }); }
+/* what this desk actually did, newest first */
+function deskPast(){
+ var out=[], from=addCalendarDays(TODAY,-5);
+ liveClaims().forEach(function(c){
+   (c.audit||[]).forEach(function(e){
+     var d=new Date(e.t); if(d>=from&&d<=addCalendarDays(TODAY,1))out.push({c:c,e:e,at:d}); }); });
+ out.sort(function(a,b){ return b.at-a.at; });
+ return out; }
+function deskSoon(){
+ var out=[];
+ liveClaims().forEach(function(c){
+   deadlines(liveView(c)).forEach(function(d){
+     if(d.left>1&&d.left<=5)out.push({c:c,dl:d}); }); });
+ out.sort(function(a,b){ return a.dl.left-b.dl.left; });
+ return out; }
+/* a plain-language line the staff can paste into WhatsApp. The tool never sends it. */
+function waLine(c){
+ c=realClaim(c); var v=liveView(c), ds=dispStatus(v), na=nextAction(v);
+ var next=na&&na.html?String(na.html).replace(/<[^>]+>/g,"").trim():"";
+ var L="Update on "+c.nm+"'s claim";
+ if(c.ins)L+=" with "+c.ins;
+ var idv=idOf(c); if(idv)L+=" ("+idv+")";
+ L+=".\nStatus: "+(STLAB[ds]||ds)+".";
+ if(num(c.d.lodged)!=null)L+="\nClaimed: "+money(num(c.d.lodged))+".";
+ if(num(c.d.settled)!=null&&num(c.d.settled)>0)L+=" Settled: "+money(num(c.d.settled))+".";
+ if(next)L+="\nNext: "+next+".";
+ L+="\n\nWe will keep you posted.\nMSFPS";
+ return L; }
+function copyWa(uid){
+ var c=byId(uid); if(!c)return;
+ var txt=waLine(c);
+ try{
+   if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(txt).then(function(){ toast("✓ Update copied — paste it into WhatsApp"); },function(){ waFallback(txt); });
+   } else waFallback(txt);
+ }catch(e){ waFallback(txt); } }
+function waFallback(txt){
+ var m=document.getElementById("modal");
+ m.innerHTML='<div class="phead"><div><h3>Update for the client</h3>'
+  +'<p class="psub">Select it, copy it, and send it yourself. The tool never sends anything on its own.</p></div>'
+  +'<button class="x" onclick="closeAll()">✕</button></div>'
+  +'<div class="pbody"><textarea class="iedit" style="width:100%;min-height:190px">'+esc(txt)+'</textarea></div>';
+ document.getElementById("scrim").classList.add("on"); m.classList.add("on"); document.body.style.overflow="hidden"; }
+
+var DESK_OPEN={past:false,soon:false,ipd:false};
+function deskToggle(k){ DESK_OPEN[k]=!DESK_OPEN[k]; renderDesk(); }
+function renderDesk(){
+ var days=deskWindow(), focus=deskFocus(6), ipd=deskIpd(), past=deskPast(), soon=deskSoon();
+ var atRisk=focus.reduce(function(a,x){ return a+(totalLodged(x.c)||0); },0);
+ var h='<div class="alist">'
+  +bandHtml("Desk",
+    "Eleven days on one line — what this desk did in the past five, what needs a move today, "
+   +"what is coming in the next five. Nothing else on this screen.",
+    focus.length,"need a move today");
+ /* the eleven-day strip */
+ h+='<div class="dkstrip">'+days.map(function(d){
+   var lbl=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.date.getDay()];
+   var cls=d.off===0?" now":(d.off<0?" past":" soon");
+   var n=d.off<0?d.done:(d.off===0?focus.length:d.due);
+   var w=d.off<0?"done":(d.off===0?"to move":"due");
+   return '<div class="dkday'+cls+'"><span class="dw">'+lbl+'</span><b>'+d.date.getDate()+'</b>'
+     +'<span class="dn">'+(n||"—")+'</span><span class="dl">'+(n?w:"")+'</span></div>'; }).join("")+'</div>';
+ /* today */
+ h+='<div class="dkcard"><div class="dkhead"><b>Today’s focus</b>'
+  +'<span class="dksub">ranked by money × deadline — these get worse if today passes</span>'
+  +(atRisk?'<span class="dkfig">'+money(atRisk)+' at risk</span>':'')+'</div>';
+ if(!focus.length)h+='<div class="dkempty">Nothing is due today and nothing is overdue. A good place to be.</div>';
+ focus.forEach(function(x,i){
+   var ds=dispStatus(liveView(x.c)), na=nextAction(liveView(x.c));
+   h+='<div class="dkrow"><span class="dkno">'+(i+1)+'</span>'
+    +'<span class="dkmain"><span class="dknm">'+esc(x.c.nm)+' <span class="pill '+ds+'">'+STLAB[ds]+'</span></span>'
+    +'<span class="dkact">'+(na&&na.html?na.html:"")+'</span></span>'
+    +'<span class="dkright"><b>'+money(totalLodged(x.c)||0)+'</b>'
+    +'<span class="'+(x.dl.left<0?"od":"du")+'">'+(x.dl.left<0?("overdue "+(-x.dl.left)+"d"):(x.dl.left===0?"due today":"due tomorrow"))+'</span></span>'
+    +'<span class="dkbtn"><button class="btn line sm" onclick="copyWa(\''+esc(x.c.uid)+'\')">WhatsApp</button>'
+    +'<button class="btn sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></span></div>'; });
+ h+='</div>';
+ /* the three folds */
+ function fold(k,title,count,inner){
+   return '<button class="dkfold'+(DESK_OPEN[k]?" on":"")+'" onclick="deskToggle(\''+k+'\')">'
+     +'<span class="ch">'+(DESK_OPEN[k]?"⌄":"›")+'</span>'+esc(title)
+     +'<span class="n">'+count+'</span></button>'
+     +(DESK_OPEN[k]?('<div class="dkfoldbody">'+inner+'</div>'):''); }
+ h+=fold("ipd","IPD papers to collect",ipd.length, ipd.length
+   ? ipd.map(function(x){ return '<div class="dkline"><b>'+esc(x.c.nm)+'</b> · '+esc(x.c.ins||"")
+       +' <span class="'+(x.dl.left<0?"od":"du")+'">'+(x.dl.left<0?("overdue "+(-x.dl.left)+"d"):(x.dl.left+"d left"))+'</span>'
+       +' <button class="btn line sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></div>'; }).join("")
+   : '<div class="dkempty">Nothing waiting. The reminder fires two days after a discharge on a reimbursement claim.</div>');
+ h+=fold("past","What this desk did in the past five days",past.length, past.length
+   ? past.slice(0,40).map(function(x){ var d=new Date(x.e.t);
+       return '<div class="dkline"><span class="dkwhen">'+esc(fmtDate(d))+'</span> <b>'+esc(x.c.nm)+'</b> · '
+        +esc(x.e.f||x.e.a)+(x.e.n?(' → '+esc(x.e.n)):'')
+        +' <span class="dkwho">'+esc(x.e.u||"")+'</span></div>'; }).join("")
+   : '<div class="dkempty">Nothing recorded in the past five days.</div>');
+ h+=fold("soon","Coming in the next five days",soon.length, soon.length
+   ? soon.map(function(x){ return '<div class="dkline"><b>'+esc(x.c.nm)+'</b> · '+esc(x.dl.label)
+       +' <span class="du">in '+x.dl.left+'d</span>'
+       +' <button class="btn line sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></div>'; }).join("")
+   : '<div class="dkempty">Nothing falls due in the next five days.</div>');
+ h+='</div>';
+ document.getElementById("actionScreen").innerHTML=h; }
+/* =====================================================================
+   POLICY-LED INTELLIGENCE (Monish, 15 Dec 2026)
+   "If cataract has a 60,000 limit and we already got 60,000, it does not make sense to fight
+    for the other 1,40,000... the policy wording game is a huge level-up."
+
+   HONEST LIMITS, stated in the UI rather than papered over:
+     - sub-limits and co-pay do not exist in the product records yet. Until they are entered
+       and a claim is linked to its product, this engine says "I cannot tell" - it never guesses.
+     - deduction grounds have never been recorded (the only value in 457 claims is the import
+       tag). Hit rates therefore start empty and fill as the gate is used.
+     - a true "concession rate" needs settled-before and settled-after-challenge, which the old
+       tracker never captured. So insurer behaviour is reported from what IS known, and the
+       missing measure is named rather than faked.
+   ===================================================================== */
+function prodOf(c){ c=realClaim(c); var id=c&&c.d&&c.d.productId; return id?prodById(id):null; }
+function pctOf(v){ v=num(v); return (v==null||v<0||v>100)?null:v; }
+/* does any sub-limit on this product cover what this claim was for? */
+function subLimitFor(p,diag){
+ if(!p||!p.cov||!p.cov.subLimits)return null;
+ var d=String(diag||"").toLowerCase(); if(!d)return null;
+ var hit=null;
+ (p.cov.subLimits||[]).forEach(function(s){
+   var n=String(s.name||"").toLowerCase(); if(!n)return;
+   if(d.indexOf(n)>=0||n.indexOf(d)>=0){ if(!hit||num(s.cap)<num(hit.cap))hit=s; } });
+ return hit; }
+/* the verdict. Never a number the policy did not give us. */
+function worthTheFight(c){
+ c=realClaim(c);
+ var TL=totalLodged(c), TS=totalSettled(c);
+ if(TL==null||TS==null)return {verdict:"unknown",why:"The claimed or settled amount is not recorded yet."};
+ var gap=TL-TS; if(gap<=0)return {verdict:"nogap",why:"Nothing was deducted."};
+ var p=prodOf(c);
+ if(!p)return {verdict:"unknown",gap:gap,
+   why:"No policy is linked to this claim, so the wording cannot be checked. Link the product on the claim to turn this on."};
+ var diag=(c.d.diag||c.diag||"");
+ /* the claim's own schedule wins over anything stored on the product */
+ /* the wording in force when the treatment happened, not whatever is newest */
+ var cov=covForClaim(c)||{};
+ var sl=subLimitFor({cov:cov},diag), cop=pctOf(c.d.coPay!=null?c.d.coPay:cov.coPay);
+ var explained=0, parts=[];
+ if(sl&&num(sl.cap)!=null&&TS>=num(sl.cap)-1){
+   explained+=gap;
+   parts.push({kind:"sub-limit",clause:(sl.name+" is capped at "+money(num(sl.cap))+" under this policy"),
+     amount:gap}); }
+ else if(cop!=null&&cop>0){
+   var expect=Math.round(TL*cop/100);
+   if(Math.abs(expect-gap)<=Math.max(500,TL*0.01)){
+     explained+=gap;
+     parts.push({kind:"co-pay",clause:("this policy carries a "+cop+"% co-pay, which on "+money(TL)+" is "+money(expect)),
+       amount:gap}); } }
+ if(explained>=gap&&gap>0)
+   return {verdict:"legitimate",gap:gap,parts:parts,
+     why:"The whole shortfall is explained by the policy. This claim is SETTLED, not partially settled — there is nothing to contest."};
+ if(parts.length)
+   return {verdict:"partly",gap:gap,parts:parts,explained:explained,
+     why:"Part of the shortfall is explained by the policy. The rest is worth asking about."};
+ return {verdict:"contest",gap:gap,
+   why:"Nothing in this policy's sub-limits or co-pay explains the shortfall. Ask the insurer to justify it in writing."};
+}
+function worthHtml(c){
+ var w=worthTheFight(c);
+ if(w.verdict==="nogap")return "";
+ var tone={legitimate:"ok",partly:"warn",contest:"bad",unknown:"pend"}[w.verdict]||"pend";
+ var head={legitimate:"The policy explains this shortfall",partly:"The policy explains part of it",
+   contest:"The policy does not explain this",unknown:"Cannot tell yet"}[w.verdict];
+ var h='<div class="wtf '+tone+'"><div class="wh">'+esc(head)
+   +(w.gap?(' · '+money(w.gap)+' gap'):'')+'</div><p>'+esc(w.why)+'</p>';
+ (w.parts||[]).forEach(function(p){
+   h+='<div class="cl"><b>'+esc(p.kind)+'</b> — '+esc(p.clause)+'</div>'; });
+ if(w.verdict==="legitimate")
+   h+='<button class="btn sm" onclick="closeAsSettled(\''+esc(realClaim(c).uid)+'\')">Close as Settled</button>';
+ return h+'</div>'; }
+function closeAsSettled(uid){
+ var c=byId(uid); if(!c)return;
+ if(!confirm("Record this as SETTLED?\n\nThe shortfall is explained by the policy, so it is a legitimate deduction — not a partial settlement and nothing to contest."))return;
+ undoPush(c,"close as settled");
+ var w=worthTheFight(c);
+ c.d.legitDed=w.gap; c.d.legitWhy=(w.parts&&w.parts[0]?(w.parts[0].kind==="co-pay"?"Co-pay":"Sub-limit applied"):"Not covered by policy");
+ c.statusManual="settled"; c.lifecycle="settled";
+ audit(c,"outcome","Closed as settled","", (w.parts&&w.parts[0]?w.parts[0].clause:"policy explains the shortfall"));
+ recompute(c); save(); drawPanel(); render();
+ toast("✓ Recorded as settled — the deduction is logged as legitimate"); }
+
+/* ---- what the firm's own history can honestly say ---- */
+function insurerBehaviour(){
+ var by={};
+ liveClaims().concat(CLAIMS.filter(function(c){return c.lifecycle==="settled";}))
+  .filter(function(c){ return c.kind!=="prepost"; })
+  .forEach(function(c){
+   var k=c.ins||"(not recorded)"; var b=by[k]||(by[k]={ins:k,n:0,lodged:0,settled:0,legit:0,contested:0,disputed:0,won:0,lost:0});
+   b.n++; b.lodged+=totalLodged(c)||0; b.settled+=totalSettled(c)||0;
+   b.legit+=legitDedOf(c)||0; b.contested+=contestedOf(c)||0;
+   var st=curStatus(c);
+   if(["dispute","reject","ombudsman"].indexOf(st)>=0||c.lifecycle==="ombudsman")b.disputed++;
+   if(hasDisputeOutcome(c)){ if(st==="settled")b.won++; else b.lost++; } });
+ var out=Object.keys(by).map(function(k){ var b=by[k];
+   b.dedPct=b.lodged?Math.round(((b.lodged-b.settled)/b.lodged)*1000)/10:null;
+   b.dispPct=b.n?Math.round((b.disputed/b.n)*1000)/10:null;
+   return b; });
+ out.sort(function(a,b){ return b.n-a.n; });
+ return out; }
+function deductionGrounds(){
+ var by={};
+ CLAIMS.filter(function(c){ return c.kind!=="prepost"; }).forEach(function(c){
+   var w=c.d.legitWhy||""; if(!w||/before Claims Desk/i.test(w))return;
+   var b=by[w]||(by[w]={ground:w,n:0,amount:0}); b.n++; b.amount+=legitDedOf(c)||0; });
+ return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.n-a.n; }); }
+var PREC_INS="", PREC_GROUND="";
+function precedentSearch(){
+ return CLAIMS.filter(function(c){
+   if(c.kind==="prepost")return false;
+   if(!hasDisputeOutcome(c)&&curStatus(c)!=="settled")return false;
+   if(PREC_INS&&c.ins!==PREC_INS)return false;
+   var g=c.d.legitWhy||"";
+   if(PREC_GROUND&&g!==PREC_GROUND)return false;
+   return (contestedOf(c)||0)>0||(legitDedOf(c)||0)>0;
+ }).sort(function(a,b){ return (contestedOf(b)||0)-(contestedOf(a)||0); }).slice(0,40); }
+function renderInsights(){
+ var ins=insurerBehaviour(), gr=deductionGrounds(), prec=precedentSearch();
+ var h='<div class="alist">'
+  +bandHtml("Insights",
+    "What your own book can tell you. Everything here is counted from your claims — nothing is "
+   +"estimated, and where the record cannot answer a question it says so.",
+    ins.length,"insurers on the book");
+ /* how each insurer behaves */
+ h+='<div class="dkcard"><div class="dkhead"><b>How each insurer behaves</b>'
+  +'<span class="dksub">deduction as a share of what was claimed, and how often it ends in dispute</span></div>'
+  +'<table class="itab"><tr><th>Insurer</th><th>Claims</th><th>Claimed</th><th>Deducted</th><th>Deduction</th><th>Disputed</th></tr>'
+  +ins.slice(0,12).map(function(b){
+    return '<tr><td><b>'+esc(b.ins)+'</b></td><td>'+b.n+'</td><td>'+money(b.lodged)+'</td>'
+      +'<td>'+money(b.lodged-b.settled)+'</td>'
+      +'<td class="'+(b.dedPct>25?"bad":(b.dedPct>12?"warn":""))+'">'+(b.dedPct==null?"—":b.dedPct+"%")+'</td>'
+      +'<td>'+b.disputed+(b.dispPct!=null?(' <span class="mut">'+b.dispPct+'%</span>'):'')+'</td></tr>'; }).join("")
+  +'</table>'
+  +'<div class="note">A concession rate — how often an insurer reverses a deduction once challenged — '
+  +'needs the settled figure before and after the challenge. The old tracker never recorded that, so it is not '
+  +'shown rather than guessed. From now on the escalation log captures it, and this table will gain the column.</div></div>';
+ /* grounds */
+ h+='<div class="dkcard"><div class="dkhead"><b>Why deductions happen</b>'
+  +'<span class="dksub">every ground your team has accepted as legitimate, and what it cost</span></div>';
+ if(!gr.length)h+='<div class="dkempty">Nothing yet. The 259 historic claims carry only the import tag, not a reason. '
+   +'Every time the gate is answered from now on, the ground is recorded and this builds itself.</div>';
+ else h+='<table class="itab"><tr><th>Ground</th><th>Times</th><th>Amount accepted</th></tr>'
+   +gr.map(function(g){ return '<tr><td><b>'+esc(g.ground)+'</b></td><td>'+g.n+'</td><td>'+money(g.amount)+'</td></tr>'; }).join("")+'</table>';
+ h+='</div>';
+ /* why claims get rejected */
+ var rc2=rejectCauses();
+ h+='<div class="dkcard"><div class="dkhead"><b>Why claims get rejected</b>'
+  +'<span class="dksub">tagged on each rejection — this is what the intake checklist should be stopping</span></div>';
+ if(!rc2.length)h+='<div class="dkempty">Nothing tagged yet. Open a rejected claim and set the root cause; '
+   +'after a few the pattern shows, and the pre-admission check can be tightened against it.</div>';
+ else h+='<table class="itab"><tr><th>Root cause</th><th>Claims</th><th>Amount involved</th></tr>'
+   +rc2.map(function(r){ return '<tr><td><b>'+esc(r.cause)+'</b></td><td>'+r.n+'</td><td>'+money(r.amount)+'</td></tr>'; }).join("")+'</table>';
+ h+='</div>';
+ /* precedent */
+ var insList={}; CLAIMS.forEach(function(c){ if(c.ins)insList[c.ins]=1; });
+ h+='<div class="dkcard"><div class="dkhead"><b>Precedent</b>'
+  +'<span class="dksub">what happened last time you argued this with this insurer</span></div>'
+  +'<div class="prow"><select onchange="PREC_INS=this.value;renderInsights()">'
+  +'<option value="">Any insurer</option>'
+  +Object.keys(insList).sort().map(function(i){ return '<option'+(PREC_INS===i?" selected":"")+'>'+esc(i)+'</option>'; }).join("")
+  +'</select><select onchange="PREC_GROUND=this.value;renderInsights()">'
+  +'<option value="">Any ground</option>'
+  +gr.map(function(g){ return '<option'+(PREC_GROUND===g.ground?" selected":"")+'>'+esc(g.ground)+'</option>'; }).join("")
+  +'</select><span class="mut">'+prec.length+' matching</span></div>';
+ if(!prec.length)h+='<div class="dkempty">Nothing matches yet.</div>';
+ else prec.slice(0,12).forEach(function(c){
+   h+='<div class="dkline"><b>'+esc(c.nm)+'</b> · '+esc(c.ins||"")
+     +' · claimed '+money(totalLodged(c)||0)+', settled '+money(totalSettled(c)||0)
+     +(contestedOf(c)?(' · <span class="od">contested '+money(contestedOf(c))+'</span>'):'')
+     +(c.d.legitWhy&&!/before Claims Desk/i.test(c.d.legitWhy)?(' · '+esc(c.d.legitWhy)):'')
+     +' <button class="btn line sm" onclick="openClaim(\''+esc(c.uid)+'\')">Open</button></div>'; });
+ h+='</div></div>';
+ document.getElementById("actionScreen").innerHTML=h; }
+/* =====================================================================
+   DEADLINE SIMULATION
+   "If I file the grievance today, when does the Ombudsman window close?"
+   Runs the real ladder forward from a date, using the same working-day maths the live clocks
+   use - so the projection and the clock can never disagree.
+   ===================================================================== */
+function simulateLadder(c,fromWhen){
+ c=realClaim(c);
+ var e=escOf(c), startId=(e&&e.stage)||"recon";
+ var i=Math.max(0,ladderIndex(startId));
+ var cur=parseDate(fromWhen)||TODAY, out=[];
+ for(;i<LADDER.length;i++){
+   var st=LADDER[i];
+   var begin=st.wd?nextWorkingDay(cur):cur;
+   var due=escDueDate(st.id,begin);
+   out.push({id:st.id,name:st.name,act:st.act||"",from:begin,due:due,
+     clock:st.wd?(st.wd+" working days"):(st.cal?(st.cal+" calendar days"):"no clock")});
+   if(due)cur=due; }
+ return out; }
+/* the Ombudsman must be reached within about a year of the insurer's final word */
+function ombudsmanDeadline(c){
+ c=realClaim(c);
+ var d=parseDate(c.d.setlDate)||parseDate(c.F["Settlement/Rejection Date"])||parseDate(c.d.d_firstComm);
+ if(!d)return null;
+ return {from:d,closes:addCalendarDays(d,365)}; }
+function showSimulation(uid){
+ var c=byId(uid)||byId(PANEL_UID); if(!c)return;
+ var today=(function(){ var d=new Date(); return d.toISOString().slice(0,10); })();
+ document.getElementById("modal").innerHTML=
+  '<div class="mh"><h3>If I file today, what happens when?</h3>'
+  +'<p>The real ladder run forward from a date you choose — same working-day maths as the live clocks, '
+  +'so this and the claim can never disagree.</p></div>'
+  +'<div class="mbody"><div class="fld"><label>File from</label>'
+  +'<input type="date" id="simFrom" value="'+today+'" onchange="drawSimulation(\''+esc(c.uid)+'\')"/></div>'
+  +'<div id="simOut"></div></div>'
+  +'<div class="mfoot"><button class="btn line" onclick="closeAll()">Close</button></div>';
+ document.getElementById("scrim").classList.add("on");
+ document.getElementById("modal").classList.add("on"); document.body.style.overflow="hidden";
+ drawSimulation(c.uid); }
+function drawSimulation(uid){
+ var c=byId(uid); if(!c)return;
+ var el=document.getElementById("simFrom");
+ var steps=simulateLadder(c,el&&el.value?fmtDate(new Date(el.value+"T00:00:00")):fmtDate(TODAY));
+ var omb=ombudsmanDeadline(c);
+ var h='<table class="sltab">'+steps.map(function(s){
+   return '<tr><td><b>'+esc(s.name)+'</b><div class="mut" style="font-size:11px">'+esc(s.act)+'</div></td>'
+     +'<td>'+esc(s.clock)+'</td>'
+     +'<td><b>'+(s.due?esc(fmtDate(s.due)):"—")+'</b></td></tr>'; }).join("")+'</table>';
+ var last=steps.filter(function(s){ return s.due; }).pop();
+ if(omb){
+   var over=last&&last.due&&last.due>omb.closes;
+   h+='<div class="wtf '+(over?"bad":"ok")+'" style="margin-top:12px"><div class="wh">'
+     +(over?"This runs past the Ombudsman window":"This finishes inside the Ombudsman window")+'</div>'
+     +'<p>The insurer’s decision is dated '+esc(fmtDate(omb.from))+', so the Ombudsman must be reached by <b>'
+     +esc(fmtDate(omb.closes))+'</b>.'+(last&&last.due?(' On this plan the ladder finishes '+esc(fmtDate(last.due))+'.'):'')+'</p></div>';
+ } else h+='<div class="plhint" style="margin-top:10px">No insurer decision date is recorded, so the one-year Ombudsman limit cannot be checked.</div>';
+ document.getElementById("simOut").innerHTML=h; }
+
+/* =====================================================================
+   REJECTION POST-MORTEM - every rejection tagged with a root cause, so the
+   intake checklist improves itself instead of the same mistake recurring.
+   ===================================================================== */
+var REJECT_CAUSES=["PED not disclosed","Within waiting period","Treatment not covered",
+ "Room rent category breached","Documents incomplete or late","Policy lapsed / premium unpaid",
+ "Hospital not eligible","Day-care / OPD, not admissible","Insurer error — wrongly rejected","Other"];
+function setRejectCause(uid,v){
+ var c=byId(uid); if(!c)return;
+ undoPush(c,"rejection cause");
+ var old=c.d.rejectCause||""; c.d.rejectCause=v;
+ audit(c,"edit","Rejection root cause",old,v);
+ save(); drawPanel(); scheduleRender(); }
+function rejectCauseHtml(c){
+ c=realClaim(c);
+ var st=curStatus(c);
+ if(["reject","dispute","inadmissible","ombudsman"].indexOf(st)<0&&c.lifecycle!=="ombudsman")return "";
+ var v=c.d.rejectCause||"";
+ return '<div class="polblk"><div class="pl">Why was this rejected?</div>'
+  +'<select onchange="setRejectCause(\''+esc(c.uid)+'\',this.value)">'
+  +'<option value="">— not yet established —</option>'
+  +REJECT_CAUSES.map(function(r){ return '<option'+(v===r?" selected":"")+'>'+esc(r)+'</option>'; }).join("")
+  +'</select><div class="plhint">Tagging the cause is how the intake checklist gets better. '
+  +'Insights counts them, so the reasons you keep losing on become visible.</div></div>'; }
+function rejectCauses(){
+ var by={};
+ CLAIMS.filter(function(c){ return c.kind!=="prepost"&&c.d.rejectCause; }).forEach(function(c){
+   var k=c.d.rejectCause; var b=by[k]||(by[k]={cause:k,n:0,amount:0});
+   b.n++; b.amount+=totalLodged(c)||0; });
+ return Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.n-a.n; }); }
+
+/* =====================================================================
+   DISEASE SUGGESTIONS - the illness tells the tool what shape the claim will be.
+   ===================================================================== */
+var DISEASES=[
+ ["Angioplasty","once"],["Appendectomy","once"],["Hernia repair","once"],["Gallbladder removal","once"],
+ ["Knee replacement","once"],["Hysterectomy","once"],["Bypass surgery (CABG)","once"],
+ ["Dengue Fever","once"],["Malaria","once"],["Typhoid","once"],["COVID-19","once"],
+ ["Pneumonia","once"],["Hypothyroidism","once"],["Kidney Stone","once"],["Fracture","once"],
+ ["Cataract","daycare"],["Lasik / eye procedure","daycare"],["Chemotherapy port insertion","daycare"],
+ ["Dialysis","recurring"],["Chemotherapy","recurring"],["Radiotherapy","recurring"],
+ ["Physiotherapy course","recurring"],["Immunotherapy","recurring"]];
+function diseasePattern(name){
+ var n=String(name||"").trim().toLowerCase(); if(!n)return "";
+ var i,d;
+ /* 1. an exact name wins outright. Without this, "Chemotherapy" matched
+       "Chemotherapy port insertion" and a recurring course of chemo was mis-read as a
+       one-off day-care procedure - the kind of mistake that reshapes a whole claim. */
+ for(i=0;i<DISEASES.length;i++) if(n===DISEASES[i][0].toLowerCase())return DISEASES[i][1];
+ /* 2. the typed text contains a known illness: take the LONGEST, i.e. the most specific */
+ var best=null;
+ for(i=0;i<DISEASES.length;i++){ d=DISEASES[i][0].toLowerCase();
+   if(n.indexOf(d)>=0&&(!best||d.length>best[0].length))best=[d,DISEASES[i][1]]; }
+ if(best)return best[1];
+ /* 3. the typed text is a fragment of a known illness: take the SHORTEST, i.e. the closest */
+ best=null;
+ for(i=0;i<DISEASES.length;i++){ d=DISEASES[i][0].toLowerCase();
+   if(d.indexOf(n)>=0&&(!best||d.length<best[0].length))best=[d,DISEASES[i][1]]; }
+ return best?best[1]:""; }
+function diseaseNote(name){
+ var p=diseasePattern(name);
+ if(p==="recurring")return "This treatment repeats. Record how often the file is submitted and an end date — it stays ONE health claim with a submission every cycle, never a new claim each time.";
+ if(p==="daycare")return "A day-care procedure — admission is usually under 24 hours, and many policies cap it. Check the sub-limit before promising the client a figure.";
+ if(p==="once")return "A single hospitalisation — the usual chain applies, with pre and post around it.";
+ return ""; }
+function diseaseListHtml(){
+ return '<datalist id="dxlist">'+DISEASES.map(function(d){
+   return '<option value="'+esc(d[0])+'"></option>'; }).join("")+'</datalist>'; }
 function renderSidebar(){
  var acCount=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ if(WORKLISTS[i].fn(c))return true; } return false; }).length;
  var urgent=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ var w=WORKLISTS[i]; if(w.urgent==="bad"&&w.fn(c))return true; } return false; }).length;
- var h='<div class="sg">Workspace</div><button class="'+(SCREEN==="board"?"on":"")+'" onclick="setScreen(\'board\')"><span class="ic">🗂️</span><span class="lb">Board</span><span class="bg">'+mainList("onboard").length+'</span></button>';
- h+='<button class="'+(SCREEN==="actions"?"on":"")+'" onclick="setScreen(\'actions\')"><span class="ic">⚡</span><span class="lb">Action Center</span><span class="bg'+(urgent?" bad":"")+'">'+acCount+'</span></button>';
- h+='<div class="sg">Communications</div><button class="'+(SCREEN==="cards"?"on":"")+'" onclick="setScreen(\'cards\')"><span class="ic">✉</span><span class="lb">Message Cards</span><span class="bg">'+MSGCARDS.length+'</span></button>';
- h+='<button class="'+(SCREEN==="auths"?"on":"")+'" onclick="setScreen(\'auths\')"><span class="ic">🏢</span><span class="lb">Insurer Directory</span><span class="bg">'+LOOKUPS["Companies"].length+'</span></button>';
- h+='<div class="sg">Insights</div><button class="'+(SCREEN==="dash"?"on":"")+'" onclick="setScreen(\'dash\')"><span class="ic">📊</span><span class="lb">Dashboard</span></button>';
- h+='<div class="sg">Knowledge</div><button class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
- h+='<div class="sg">System</div><button class="'+(SCREEN==="admin"?"on":"")+'" onclick="setScreen(\'admin\')"><span class="ic">👥</span><span class="lb">Users &amp; Access</span>'+(isAdmin()?'<span class="bg">'+USERS.length+'</span>':'')+'</button>';
- h+='<button class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span></button>';
- if(isAdmin())h+='<button class="'+(SCREEN==="procs"?"on":"")+'" onclick="setScreen(\'procs\')"><span class="ic">\ud83e\uddf1</span><span class="lb">Processes</span></button>';
- h+='<button class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ var h='<div class="sg">Workspace</div>'
+  +'<button '+navStyle("desk")+' class="'+(SCREEN==="desk"?"on":"")+'" onclick="setScreen(\'desk\')"><span class="ic">\u2600</span><span class="lb">Desk</span>'+(deskFocus().length?'<span class="bg bad">'+deskFocus().length+'</span>':'')+'</button>'
+  +'<button '+navStyle("board")+' class="'+(SCREEN==="board"?"on":"")+'" onclick="setScreen(\'board\')"><span class="ic">🗂️</span><span class="lb">Board</span><span class="bg">'+mainList("onboard").length+'</span></button>';
+ h+='<button '+navStyle("workbench")+' class="'+(SCREEN==="workbench"?"on":"")+'" onclick="setScreen(\'workbench\')"><span class="ic">\ud83e\uddf0</span><span class="lb">Workbench</span><span class="bg">'+wbList().length+'</span></button>';
+ h+='<button '+navStyle("actions")+' class="'+(SCREEN==="actions"?"on":"")+'" onclick="setScreen(\'actions\')"><span class="ic">⚡</span><span class="lb">Action Center</span><span class="bg'+(urgent?" bad":"")+'">'+acCount+'</span></button>';
+ h+='<div class="sg">Communications</div><button '+navStyle("cards")+' class="'+(SCREEN==="cards"?"on":"")+'" onclick="setScreen(\'cards\')"><span class="ic">✉</span><span class="lb">Message Cards</span><span class="bg">'+MSGCARDS.length+'</span></button>';
+ h+='<button '+navStyle("auths")+' class="'+(SCREEN==="auths"?"on":"")+'" onclick="setScreen(\'auths\')"><span class="ic">🏢</span><span class="lb">Insurer Directory</span><span class="bg">'+LOOKUPS["Companies"].length+'</span></button>';
+ h+='<div class="sg">Insights</div>'
+  +'<button '+navStyle("insights")+' class="'+(SCREEN==="insights"?"on":"")+'" onclick="setScreen(\'insights\')"><span class="ic">\ud83d\udd0e</span><span class="lb">Insights</span></button>'
+  +'<button '+navStyle("dash")+' class="'+(SCREEN==="dash"?"on":"")+'" onclick="setScreen(\'dash\')"><span class="ic">📊</span><span class="lb">Dashboard</span></button>';
+ h+='<div class="sg">Knowledge</div><button '+navStyle("products")+' class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
+ h+='<div class="sg">System</div><button '+navStyle("admin")+' class="'+(SCREEN==="admin"?"on":"")+'" onclick="setScreen(\'admin\')"><span class="ic">👥</span><span class="lb">Users &amp; Access</span>'+(isAdmin()?'<span class="bg">'+USERS.length+'</span>':'')+'</button>';
+ h+='<button '+navStyle("rules")+' class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span></button>';
+ if(isAdmin())h+='<button '+navStyle("procs")+' class="'+(SCREEN==="procs"?"on":"")+'" onclick="setScreen(\'procs\')"><span class="ic">\ud83e\uddf1</span><span class="lb">Processes</span></button>';
+ h+='<button '+navStyle("settings")+' class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ h+='<button '+navStyle("feedback")+' class="'+(SCREEN==="feedback"?"on":"")+'" onclick="setScreen(\'feedback\')"><span class="ic">\ud83d\udcac</span><span class="lb">Feedback</span>'+(FEEDBACK.filter(function(f){return !f.done;}).length?'<span class="bg bad">'+FEEDBACK.filter(function(f){return !f.done;}).length+'</span>':'')+'</button>';
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ var un=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"User"; h+='<div class="userchip"><div class="av">'+esc(un.charAt(0).toUpperCase())+'</div><div class="un">'+esc(un)+'</div><div class="lo" onclick="logout()">Log out</div></div>'; }
  document.getElementById("snav").innerHTML=h; }
 function renderAction(){ var wl=null; WORKLISTS.forEach(function(w){if(w.k===ACTIVEWL)wl=w;}); if(!wl){wl=WORKLISTS[0];ACTIVEWL=wl.k;}
@@ -2792,10 +3526,17 @@ function renderAction(){ var wl=null; WORKLISTS.forEach(function(w){if(w.k===ACT
  h+='<div class="ahead" style="margin-top:6px"><div class="ic">'+wl.ico+'</div><div><h2 style="font-size:16px">'+esc(wl.name)+'</h2><p>'+esc(wl.desc)+'</p></div><div class="ct">'+list.length+'</div></div>';
  h+='<div class="board">'+(list.length?boardHtml(list):'<div class="empty"><div class="big">✓</div><div>Nothing here right now — all clear.</div></div>')+'</div></div>';
  document.getElementById("actionScreen").innerHTML=h; }
-function render(){ renderSidebar();
+function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  var bs=document.getElementById("boardScreen"), asc=document.getElementById("actionScreen");
  if(SCREEN==="board"){ bs.style.display=""; asc.style.display="none"; document.getElementById("screenTitle").textContent="Board";
-   document.getElementById("maintabs").innerHTML=mainTabsHtml(); document.getElementById("subtabs").innerHTML=subTabsHtml(); document.getElementById("kpis").innerHTML=kpiHtml();
+   document.getElementById("maintabs").innerHTML=mainTabsHtml(); document.getElementById("subtabs").innerHTML=subTabsHtml();
+   (function(){ var bd=document.getElementById("boardBand"); if(!bd)return;
+     var live=liveClaims().filter(function(c){return c.kind!=="prepost";}).length;
+     var need=attentionBadge()||0;
+     bd.innerHTML=bandHtml("Board",
+       "Every claim the desk is carrying. Hover a card to see the detail without opening it; "
+      +"the colour on its left edge is the claim's status.",
+       live,"claims on the board"+(need?(" \u00b7 "+need+" need attention"):"")); })(); document.getElementById("kpis").innerHTML=kpiHtml();
    var rs=document.getElementById("fResp"); if(rs.options.length<=1){ var staff={}; CLAIMS.forEach(function(c){if(c.resp)staff[c.resp]=1;}); Object.keys(staff).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;rs.appendChild(o);}); }
    var is=document.getElementById("fIns"); if(is&&is.options.length<=1){ var ins={}; CLAIMS.forEach(function(c){if(c.ins)ins[c.ins]=1;}); Object.keys(ins).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;is.appendChild(o);}); }
    var list=filtered(), b=document.getElementById("board"), tot=mainList(MAIN).length;
@@ -2812,9 +3553,13 @@ function render(){ renderSidebar();
  else if(SCREEN==="rules"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Rules & Timers"; renderRules(); }
  else if(SCREEN==="procs"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Processes"; renderProcs(); }
  else if(SCREEN==="settings"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Settings & Import"; renderSettings(); }
+ else if(SCREEN==="feedback"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Feedback"; renderFeedback(); }
+ else if(SCREEN==="workbench"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Workbench"; renderWorkbench(); }
+ else if(SCREEN==="desk"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Desk"; renderDesk(); }
+ else if(SCREEN==="insights"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Insights"; renderInsights(); }
  else if(SCREEN==="products"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Policies & Products"; renderProducts(); }
  else { bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Action Center"; renderAction(); }
- refreshNotif(); balanceKpis(); paintFilters(); }
+ refreshNotif(); balanceKpis(); paintFilters(); paintSection(); }
 
 /* ---------- even stat rows ---------- */
 function balanceKpis(){
@@ -2853,7 +3598,7 @@ var LEGVIEW="both";
    and a compact strip of stages you click into. Everything else is behind
    four drawers that start shut.
    ===================================================================== */
-var DRAWER="";                     /* which drawer is open, if any */
+var DRAWER="chain";                /* the chain is what you land on */
 function setDrawer(k){ DRAWER=(DRAWER===k)?"":k; drawPanel(); }
 
 /* ---- 1. the phases of this hospitalisation ---- */
@@ -2913,19 +3658,37 @@ function stripHtml(c,leg,steps){
 function goStep(leg,id){ PANEL_STEPS[leg]=(PANEL_STEPS[leg]===id)?"":id; if(leg!=="S")PANEL_LEG=leg; drawPanel(); }
 
 /* ---- 4. everything else, shut until asked for ---- */
-function drawersHtml(rc,c){
+/* Monish, 15 Dec: the panel used to show the stage chain AND a drawer at the same time, so a
+   claim arrived as one long scroll. The chain is now a segment like the rest - one block on
+   screen at a time, the money strip and the next action stay above as the overview. Same
+   segmented-control styling as the Board, because the theme is settled. */
+function drawersHtml(rc,c,mode,legOnly){
  var shared=sharedSteps(phaseView(rc,"A"));
  var legOv=legSteps(c).filter(function(s){ return s.id==="ov"; })[0];
  var pick=function(id){ return shared.filter(function(s){ return s.id===id; })[0]; };
- var det=(legOv?legOv.html:"")+((pick("ovc")||{}).html||"")+((pick("data")||{}).html||"");
- var tabs=[["det","✎ Details",det],
-           ["files","📎 Files",(pick("files")||{}).html||""],
+ var det=policyBlockHtml(rc)+rejectCauseHtml(rc)+(legOv?legOv.html:"")+((pick("ovc")||{}).html||"")+((pick("data")||{}).html||"")
+   +'<div class="produce"><div class="pl">Produce a document</div>'
+   +'<button class="btn line sm" onclick="downloadClaimDoc(\''+esc(rc.uid)+'\',\'handover\')" '
+   +'title="Everything the next person needs to pick this claim up">\u21aa Handover pack</button>'
+   +'<button class="btn line sm" onclick="downloadClaimDoc(\''+esc(rc.uid)+'\',\'brief\')" '
+   +'title="Where it stands and what happens next, for leadership">\u2709 Status brief</button>'
+   +(["reject","dispute","ombudsman"].indexOf(curStatus(rc))>=0||rc.lifecycle==="ombudsman"
+     ? '<button class="btn line sm" onclick="showSimulation(\''+esc(rc.uid)+'\')" title="If I file today, when does each window close?">\u23f1 Simulate the ladder</button>' : '')
+  +'<button class="btn line sm" onclick="downloadClaimDoc(\''+esc(rc.uid)+'\',\'audit\')" '
+   +'title="Every date, document and communication \u2014 Ombudsman ready">\u2696 Claim record</button></div>';
+ var chain='<div class="phasebody chainbody" data-leg="'+(mode||"A")+'">'+journeyHtml(c,mode||"A",legOnly)+'</div>';
+ var tabs=[["chain","◉ Chain",chain],
+           ["det","✎ Details",det],
+           ["files","\ud83d\udcce Files",(pick("files")||{}).html||""],
            ["msg","✉ Messages",(pick("msg")||{}).html||""],
-           ["hist","🕑 History",(pick("audit")||{}).html||""]];
+           ["hist","\ud83d\udd51 History",(pick("audit")||{}).html||""]];
+ if(!DRAWER)DRAWER="chain";
  var h='<div class="drawers">'+tabs.map(function(t){
    return '<button class="dr'+(DRAWER===t[0]?' on':'')+'" onclick="setDrawer(\''+t[0]+'\')">'+t[1]+'</button>'; }).join("")+'</div>';
  var openTab=tabs.filter(function(t){ return t[0]===DRAWER; })[0];
- return h+(openTab?'<div class="drawerbody" data-leg="S">'+openTab[2]+'</div>':''); }
+ return h+(openTab?(openTab[0]==="chain"
+   ? openTab[2]                                   /* the chain brings its own container */
+   : '<div class="drawerbody" data-leg="S">'+openTab[2]+'</div>'):''); }
 
 function legSegHtml(rc){
  rc=realClaim(rc);
@@ -3189,9 +3952,9 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  var body=phaseSpineHtml(rc)
    +pivotBannerHtml(c)
    +nextBigHtml(rc,c)
+   +worthHtml(rc)
    +sinceListHtml(rc)
-   +'<div class="phasebody chainbody" data-leg="'+mode+'">'+journeyHtml(c,mode,legOnly)+'</div>'
-   +drawersHtml(rc,c);
+   +drawersHtml(rc,c,mode,legOnly);
  var pel=document.getElementById("panel");
  pel.innerHTML=h+ctx+'<div class="pbody">'+remoteBarHtml(c)+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
  if(pel.classList)pel.classList.remove("split");   /* one phase at a time now */
@@ -3860,13 +4623,77 @@ function ckGroup(c,it){
 function setCheck(k,v){ var c=curLeg(); var old=c.d[k]||""; undoPush(c,(findItem(k)||{}).label||k); c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
 /* ITEM 19 - a paper belongs to the step that asks for it, not only to a drawer at the bottom.
    Any step carrying file:"Name" gets its own link slot, right there in the chain. */
+/* ---------- a document on EVERY step (Monish, 15 Dec) ----------
+   Every step that collects or sends something can now carry a document - not just the eleven
+   named slots. Two ways in, as he asked: paste a Google Drive link, or upload. The link works
+   today; the upload waits on the Drive connection and is rendered disabled behind DRIVE_READY,
+   so connecting Drive later is a switch rather than a rebuild.
+   The controls hide behind a paperclip until wanted, otherwise a six-item checklist turns into
+   a wall of empty boxes - the opposite of what this redesign is for.
+   Storage: the original eleven keep writing to their own label key, so existing data is
+   untouched; everything else writes to "doc:<item key>". */
+var DRIVE_READY=false;          /* flipped on when the Drive service account is wired up */
+var DOC_OPEN={};
+function docSlot(it){ return it.file||("doc:"+it.k); }
+function docTakesFile(it){
+ /* a date or an amount is not a document */
+ return !!it && !!it.k && it.type!=="date" && it.type!=="num"; }
+function toggleDoc(slot){ DOC_OPEN[slot]=!DOC_OPEN[slot]; drawPanel(); }
 function stepFileHtml(c,it){
- if(!it.file)return "";
- var v=(c.F&&c.F[it.file])||"";
- return '<div style="display:flex;gap:7px;align-items:center;margin-top:5px">'
-  +'<span style="font-size:11px;color:var(--mut);font-weight:700;white-space:nowrap">'+(v?"\ud83d\udcce ":"")+esc(it.file)+'</span>'
-  +'<input class="iedit" style="flex:1" placeholder="Paste the Drive / WhatsApp link" value="'+esc(v)+'" onchange="setStepFile(\''+it.file+'\',this.value)"/>'
-  +(v?'<a href="'+esc(v)+'" target="_blank" class="chip" style="text-decoration:none">Open</a>':'')+'</div>'; }
+ if(!docTakesFile(it))return "";
+ var slot=docSlot(it), v=(c.F&&c.F[slot])||"";
+ var open=!!DOC_OPEN[slot]||!!v;
+ var clip='<button class="docclip'+(v?" on":"")+'" title="'+(v?"Document attached":"Attach a document")+'"'
+  +' onclick="event.stopPropagation();toggleDoc(\''+esc(slot)+'\')">\ud83d\udcce</button>';
+ if(!open)return clip;
+ return clip+'<div class="docrow">'
+  +'<input class="iedit" placeholder="Paste the Google Drive link" value="'+esc(v)+'"'
+  +' onchange="setStepFile(\''+esc(slot)+'\',this.value)"/>'
+  +(v?'<a href="'+esc(v)+'" target="_blank" rel="noopener" class="chip">Open</a>':'')
+  +'<button class="chip'+(DRIVE_READY?'':' off')+'" onclick="uploadDoc(\''+esc(slot)+'\')"'
+  +(DRIVE_READY?'':' title="Google Drive is not connected yet"')+'>\u2b06 Upload</button></div>'
+  +'<div class="dochint">'+esc(it.file||it.label||it.k)
+  +(DRIVE_READY?'':' \u00b7 paste the Drive link for now \u2014 uploading turns on once Drive is connected')+'</div>'; }
+function uploadDoc(slot){
+ if(!DRIVE_READY){
+   toast("Google Drive is not connected yet \u2014 paste the link for now");
+   return; }
+ /* When Drive is connected this resolves Claims Desk / <client> / <illness> / <document type>
+    with find-or-create at EVERY level and the folder ids cached on the claim, so a second
+    upload for the same illness lands in the folder that already exists. Never a duplicate. */
+ driveUpload(curLeg(),slot); }
+
+/* ---------- Google Drive (parked 15 Dec, wiring later) ----------
+   Shape agreed with Monish:
+       Claims Desk / <client name> / <illness> / <document type> / file
+   The rule that matters: NEVER create a folder blindly. At every level the tool asks Drive
+   whether that folder already exists under that parent and reuses it. A client whose Cataract
+   folder was made for the pre-auth gets the discharge summary in the SAME Cataract folder.
+   Once resolved, the folder ids are cached on the claim (c.drive) so later uploads skip the
+   lookup entirely and two people uploading at once cannot race into two folders.
+   The illness name comes from the disease SUGGESTION LIST, never free text, or "Cataract",
+   "cataract" and "Cataract (Right Eye)" become three folders for one illness. */
+function drivePath(c,slot){
+ c=realClaim(c)||{};
+ var illness=(c.d&&(c.d.diagKey||c.d.diag))||c.diag||"Unspecified illness";
+ return ["Claims Desk", c.nm||"(unnamed client)", illness, docFolderFor(slot)]; }
+function docFolderFor(slot){
+ var s=String(slot||"");
+ if(/preauth|pre-auth/i.test(s))return "Pre-auth documents";
+ if(/indoor|ipd/i.test(s))return "IPD papers";
+ if(/collect|claim file/i.test(s))return "Claim file";
+ if(/setl|settlement/i.test(s))return "Settlement letters";
+ if(/pp|prepost|pre\/post/i.test(s))return "Pre and post";
+ if(/ombuds/i.test(s))return "Ombudsman filing";
+ if(/ack/i.test(s))return "Acknowledgements";
+ if(/report|survey|bill|image|photo/i.test(s))return "Survey and bills";
+ return "Other documents"; }
+function driveUpload(c,slot){
+ /* Deliberately not implemented yet - Monish asked to hold the Drive connection.
+    When it is wired: POST the file to the Worker with drivePath(c,slot); the Worker
+    find-or-creates each level with a service account and returns the file link, which is
+    then stored exactly where a pasted link would go, through setStepFile. */
+ toast("Drive upload is not connected yet"); }
 function setTpaType(v){ var c=curLeg(); if(!c)return; var rc=realClaim(c);
  undoPush(rc,"TPA type"); var old=rc.F["TPA Type"]||tpaTypeOf(rc);
  rc.F["TPA Type"]=v; audit(rc,"edit","TPA type",old,v);
@@ -3876,7 +4703,11 @@ function setStepFile(slot,v){ var c=curLeg(); if(!c)return;
  var old=rc.F[slot]||""; rc.F[slot]=v;
  audit(rc,"file",slot,old,v);
  save(); drawPanel(); scheduleRender(); }
-function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k]; if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit" value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
+function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k];
+ if(it.dx){ var note=diseaseNote(v);
+   return diseaseListHtml()+'<input class="iedit" list="dxlist" value="'+esc(v)+'" placeholder="Start typing the illness\u2026" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'
+    +(note?('<div class="dxnote'+(diseasePattern(v)==="recurring"?" rec":"")+'">'+esc(note)+'</div>'):''); }
+ if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit" value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
 function subFieldHtml(c,sf){ if(sf.type==="check")return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label><div class="ck">'+ckGroup(c,sf)+'</div></div>';
  var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
 function toISO(v){ if(!v)return ""; var d=parseDate(v); if(!d)return ""; var m=(d.getMonth()+1),day=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
@@ -3996,6 +4827,7 @@ function prePostHtml(c){
      +'<div class="subadd"><button onclick="openClaim(\''+k.uid+'\')">↗ Open pre/post card</button></div></div>'; }).join("");
  var idv=idOf(c); var canAdd=!!idv;
  var legacy=(c.subs||[]).map(function(s,i){ var st=deriveStatus(num(s.lodged),num(s.settled),s.dedPct);
+   var roundLbl=s.round?("Round "+s.round):("Round "+(i+1));
    return '<div class="subcard"><div class="sct"><span class="tg'+(s.type==="Post"?" post":"")+'">'+s.type.toUpperCase()+' HOSPITALISATION</span><span class="pill '+st+'" style="font-size:10px">'+STLAB[st]+'</span><div class="rm" onclick="removeSub('+i+')">×</div></div>'
      +'<div class="two"><div class="subf"><label>Amount Lodged</label><input type="number" value="'+esc(s.lodged==null?"":s.lodged)+'" placeholder="₹" onchange="setSub('+i+',\'lodged\',this.value,\'num\')"/></div><div class="subf"><label>Amount Settled</label><input type="number" value="'+esc(s.settled==null?"":s.settled)+'" placeholder="₹" onchange="setSub('+i+',\'settled\',this.value,\'num\')"/></div></div>'
      +'<div class="two"><div class="subf"><label>Papers Collected On</label><input type="date" value="'+esc(toISO(s.collect))+'" onchange="setSub('+i+',\'collect\',this.value,\'date\')"/></div><div class="subf"><label>Deduction</label><div style="font-size:12px;color:var(--bad);font-weight:700;padding:7px 0">'+(s.ded!=null?money(s.ded)+(s.dedPct!=null?' ('+s.dedPct+'%)':''):"—")+'</div></div></div>'
@@ -4007,7 +4839,11 @@ function prePostHtml(c){
 function newPrePost(uid){ var m=byId(uid); var pid=idOf(m); if(!pid){ toast("Set the main claim’s Claim & Intimation ID first"); return; }
  var c=hydrate({kind:"prepost",parentId:pid,parentUid:m.uid,nm:m.nm,ins:m.ins,tpa:m.tpa,route:m.route,resp:m.resp,priority:m.priority,F:{"Patient Name":m.nm,"Policy No.":m.F["Policy No."]||"","Company":m.ins||"","Claim Type":m.route==="cashless"?"Cashless":"Reimbursement"},_new:true},"k"+Date.now());
  CLAIMS.unshift(c); save(); render(); openClaim(c.uid); toast("Pre/Post claim created — linked to "+esc(m.nm)); }
-function addSub(type){ var c=byId(PANEL_UID); c.subs=c.subs||[]; c.subs.push({id:Date.now(),type:type,lodged:null,settled:null,ded:null,dedPct:null,collect:"",note:""}); save(); drawPanel(); scheduleRender(); toast("Added a "+type+" sub-claim"); }
+function addSub(type){ var c=byId(PANEL_UID); c.subs=c.subs||[];
+ /* each submission is a ROUND against the SAME claim, not a new claim - the client keeps
+    getting treatment and we file again until the policy's post period closes */
+ var round=c.subs.filter(function(s){ return s.type===type; }).length+1;
+ c.subs.push({id:Date.now(),type:type,round:round,lodged:null,settled:null,ded:null,dedPct:null,collect:"",note:""}); save(); drawPanel(); scheduleRender(); toast("Added a "+type+" sub-claim"); }
 function removeSub(i){ var c=byId(PANEL_UID); c.subs.splice(i,1); save(); drawPanel(); scheduleRender(); }
 function setSub(i,k,v,type){ var c=realClaim(curLeg()); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
 
@@ -4103,11 +4939,180 @@ function renderProducts(){
   h+=setCard("Remove","",'<button class="btn line" onclick="removeProduct(\''+p.id+'\')" style="color:#b91c1c;border-color:#f6c9c9">🗑 Delete this product</button>');
  }
  h+='</div>';
+ h+=subLimitHtml(PROD_SEL);
+ h+=versionHtml(PROD_SEL);
  document.getElementById("actionScreen").innerHTML=h;
 }
+/* the claim's own policy facts: which product, and what co-pay THIS policy carries */
+function policyBlockHtml(c){
+ c=realClaim(c);
+ var opts='<option value="">— not linked —</option>'
+  +(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){
+     return '<option value="'+esc(x.id)+'"'+(c.d.productId===x.id?" selected":"")+'>'
+       +esc(x.name)+' — '+esc(x.insurer||"")+'</option>'; }).join("");
+ var p=prodOf(c), sl=subLimitsOf(c.d.productId||"");
+ return '<div class="polblk"><div class="pl">Policy &amp; cover</div>'
+  +'<div class="two"><div class="fld"><label>Policy product</label>'
+  +'<select onchange="setClaimProduct(\''+esc(c.uid)+'\',this.value)">'+opts+'</select></div>'
+  +'<div class="fld"><label>Co-pay on this policy (%)</label>'
+  +'<input type="number" min="0" max="100" value="'+esc(c.d.coPay==null?"":c.d.coPay)+'" '
+  +'placeholder="from the schedule" onchange="setData(\'coPay\',this.value,\'num\')"/></div></div>'
+  +'<div class="plhint">'
+  +(p?('Linked to <b>'+esc(p.name)+'</b>'+(sl.length?(' · '+sl.length+' sub-limit'+(sl.length===1?'':'s')+' recorded'):' · no sub-limits recorded yet')):'No policy linked, so the wording cannot be checked on this claim.')
+  +' Co-pay is read from this claim first — it sits on the individual schedule, not the product.'
+  +'</div></div>'; }
+function setClaimProduct(uid,v){
+ var c=byId(uid); if(!c)return;
+ undoPush(c,"policy product");
+ var old=c.d.productId||""; c.d.productId=v;
+ var p=prodById(v); if(p&&!c.ins)c.ins=p.insurer;
+ audit(c,"edit","Policy product",old,v);
+ save(); drawPanel(); scheduleRender(); }
 function prodInp(p,k,label,top){ var v=top?(p[k]!=null?p[k]:""):((p.cov&&p.cov[k]!=null)?p.cov[k]:""); var ph=""; for(var i=0;i<COVFIELDS.length;i++)if(COVFIELDS[i][0]===k)ph=COVFIELDS[i][2]; return '<div class="fld"><label>'+esc(label)+'</label><input value="'+esc(v)+'" placeholder="'+esc(ph)+'" onchange="setProductField(\''+p.id+'\',\''+k+'\',this.value,'+(top?"true":"false")+')"/></div>'; }
 function setProductField(id,k,v,top){ var p=prodById(id); if(!p)return; if(top){p[k]=v;} else {p.cov=p.cov||{}; p.cov[k]=v;} saveProducts(); if(k==="name"||k==="insurer"){renderProducts();renderSidebar();} }
 function selectProduct(id){ PROD_SEL=id; renderProducts(); }
+
+/* =====================================================================
+   POLICY WORDING VERSIONS (Monish, 15 Dec 2026)
+   "If a product has been updated, how do we update it in the tool? The claims added from that
+    point should behave by the new wording, and the old ones should still belong to the wording
+    their claim was registered under."
+
+   Exactly right, and it is the difference between a useful tool and a dangerous one: judging a
+   2024 claim by a cap the insurer introduced in 2026 would tell the team to stop fighting money
+   the client is actually owed.
+
+   So a wording is never overwritten. Each import publishes a VERSION with an effective-from
+   date, and every claim is judged by the version in force on the date the TREATMENT happened -
+   the admission date - not by whatever is newest.
+   ===================================================================== */
+function prodVersions(p){ return (p&&p.versions)||[]; }
+function covAt(p,when){
+ if(!p)return null;
+ var vs=prodVersions(p);
+ if(!vs.length)return p.cov||{};
+ var sorted=vs.slice().sort(function(a,b){ return (parseDate(a.from)||0)-(parseDate(b.from)||0); });
+ var d=parseDate(when)||TODAY, pick=null;
+ sorted.forEach(function(v){ var f=parseDate(v.from); if(f&&f<=d)pick=v; });
+ /* a claim older than every recorded wording is judged by the earliest one on record,
+    never by the newest - and the UI says so */
+ return ((pick||sorted[0]).cov)||{}; }
+function covVersionFor(p,when){
+ var vs=prodVersions(p); if(!vs.length)return null;
+ var sorted=vs.slice().sort(function(a,b){ return (parseDate(a.from)||0)-(parseDate(b.from)||0); });
+ var d=parseDate(when)||TODAY, pick=null;
+ sorted.forEach(function(v){ var f=parseDate(v.from); if(f&&f<=d)pick=v; });
+ return pick||sorted[0]; }
+/* the treatment date is what the policy was answering for */
+function claimCovDate(c){ c=realClaim(c)||{};
+ return (c.d&&(c.d.d_admDate||c.d.admEst))||(c.d&&c.d.d_dchDate)||c.updatedAt||fmtDate(TODAY); }
+function covForClaim(c){ var p=prodOf(c); return p?covAt(p,claimCovDate(c)):null; }
+
+function covDiff(a,b){
+ a=a||{}; b=b||{};
+ var keys={},out=[];
+ COVALL.forEach(function(f){ keys[f[0]]=f[1]; });
+ Object.keys(a).forEach(function(k){ if(!(k in keys))keys[k]=k; });
+ Object.keys(b).forEach(function(k){ if(!(k in keys))keys[k]=k; });
+ Object.keys(keys).forEach(function(k){
+   var x=a[k],y=b[k];
+   if(k==="subLimits"){ x=JSON.stringify(x||[]); y=JSON.stringify(y||[]); }
+   if((x==null?"":String(x))!==(y==null?"":String(y)))
+     out.push({k:k,label:keys[k],from:(x==null?"":x),to:(y==null?"":y)}); });
+ return out; }
+var VREV={pid:"",cov:null,source:""};
+function showVersionReview(pid,cov,source){
+ var p=prodById(pid); if(!p)return;
+ VREV={pid:pid,cov:cov,source:source||""};
+ var cur=prodVersions(p).length?covAt(p,fmtDate(TODAY)):(p.cov||{});
+ var d=covDiff(cur,cov);
+ var rows=d.length
+  ? '<table class="sltab">'+d.map(function(x){
+      return '<tr><td>'+esc(x.label)+'</td><td class="was">'+esc(x.from||"—")+'</td>'
+        +'<td class="now"><b>'+esc(x.to||"—")+'</b></td></tr>'; }).join("")+'</table>'
+  : '<div class="slempty">Nothing differs from the wording already in the tool. Publishing would create an identical version.</div>';
+ var today=(function(){ var dd=new Date(); return dd.toISOString().slice(0,10); })();
+ document.getElementById("modal").innerHTML=
+  '<div class="mh"><h3>Publish a new wording for '+esc(p.name)+'</h3>'
+  +'<p>Nothing is overwritten. The current wording is kept, and claims are judged by whichever '
+  +'version was in force on the date of their <b>admission</b>. '+d.length+' change'+(d.length===1?'':'s')+' found.</p></div>'
+  +'<div class="mbody">'+rows
+  +'<div class="fld" style="margin-top:12px"><label>Effective from</label>'
+  +'<input type="date" id="vrFrom" value="'+today+'"/></div>'
+  +'<div class="fld"><label>Note (what changed, and why)</label>'
+  +'<input id="vrNote" placeholder="e.g. 2026 revision — cataract cap introduced"/></div>'
+  +'<div class="plhint">Source: '+esc(source||"entered by hand")+'</div></div>'
+  +'<div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button>'
+  +'<button class="btn" onclick="publishVersion()">Publish this version</button></div>';
+ document.getElementById("scrim").classList.add("on");
+ document.getElementById("modal").classList.add("on"); document.body.style.overflow="hidden"; }
+function publishVersion(){
+ var p=prodById(VREV.pid); if(!p){ closeAll(); return; }
+ var fromEl=document.getElementById("vrFrom"), noteEl=document.getElementById("vrNote");
+ var from=fromEl&&fromEl.value?fmtDate(new Date(fromEl.value+"T00:00:00")):fmtDate(TODAY);
+ p.versions=p.versions||[];
+ /* whatever was already in the tool becomes the baseline, so no history is ever lost */
+ if(!p.versions.length&&p.cov&&Object.keys(p.cov).length)
+   p.versions.push({id:"v0",from:"01-Jan-2000",cov:JSON.parse(JSON.stringify(p.cov)),
+     source:"Already in the tool before wordings were versioned",by:"",at:new Date().toISOString(),
+     note:"Baseline — the wording the tool held before versioning began"});
+ p.versions.push({id:"v"+Date.now(),from:from,cov:JSON.parse(JSON.stringify(VREV.cov||{})),
+   source:VREV.source||"entered by hand",by:(typeof auditWho==="function"?auditWho():""),
+   at:new Date().toISOString(),note:(noteEl&&noteEl.value)||""});
+ p.cov=JSON.parse(JSON.stringify(VREV.cov||{}));
+ saveProducts(); closeAll(); renderProducts();
+ toast("✓ New wording published, effective "+from); }
+function removeVersion(pid,vid){
+ var p=prodById(pid); if(!p)return;
+ if(!confirm("Remove this wording version?\n\nClaims that were being judged by it will fall back to the version before it."))return;
+ p.versions=(p.versions||[]).filter(function(v){ return v.id!==vid; });
+ var vs=prodVersions(p); if(vs.length)p.cov=JSON.parse(JSON.stringify(vs[vs.length-1].cov||{}));
+ saveProducts(); renderProducts(); }
+function versionHtml(id){
+ var p=prodById(id); if(!p)return "";
+ var vs=prodVersions(p).slice().sort(function(a,b){ return (parseDate(b.from)||0)-(parseDate(a.from)||0); });
+ var h='<div class="slbox"><div class="slhead"><b>Wording versions</b>'
+  +'<span>a claim is judged by the version in force on its admission date, so updating a product '
+  +'never changes how an older claim is read.</span></div>';
+ if(!vs.length)h+='<div class="slempty">Only one wording on record. Import an updated policy document '
+   +'to publish a dated version — from then on the tool keeps both and picks the right one per claim.</div>';
+ else h+='<table class="sltab">'+vs.map(function(v,i){
+   return '<tr><td><b>'+esc(v.from)+'</b>'+(i===0?' <span class="mut">current</span>':'')
+     +'<div class="mut" style="font-size:11px">'+esc(v.note||v.source||"")+(v.by?(' · '+esc(v.by)):'')+'</div></td>'
+     +'<td>'+Object.keys(v.cov||{}).length+' fields</td>'
+     +'<td><button class="btn line sm" onclick="removeVersion(\''+esc(id)+'\',\''+esc(v.id)+'\')">Remove</button></td></tr>'; }).join("")+'</table>';
+ h+='<button class="btn line sm" onclick="startManualVersion(\''+esc(id)+'\')">＋ Publish the current fields as a dated version</button></div>';
+ return h; }
+function startManualVersion(id){
+ var p=prodById(id); if(!p)return;
+ showVersionReview(id,JSON.parse(JSON.stringify(p.cov||{})),"entered by hand"); }
+/* ---- sub-limits live on the PRODUCT (same for everyone on that wording) ----
+   Co-pay deliberately does NOT: it sits on the individual policy schedule and changes with the
+   plan variant, the zone and the age at entry. Two clients on the same product can carry
+   different co-pay, so storing it per product would produce confident wrong verdicts. */
+function subLimitsOf(id){ var p=prodById(id); return (p&&p.cov&&p.cov.subLimits)||[]; }
+function addSubLimit(id){
+ var p=prodById(id); if(!p)return;
+ var n=prompt("Which treatment is capped?  (e.g. Cataract, Knee replacement, Hernia)"); if(!n)return;
+ var cap=prompt("What is the cap for "+n+"?  (rupees, digits only)"); if(cap===null)return;
+ var v=num(cap); if(v==null||v<=0){ toast("That cap is not a number"); return; }
+ p.cov=p.cov||{}; p.cov.subLimits=(p.cov.subLimits||[]).concat([{name:n.trim(),cap:v}]);
+ saveProducts(); renderProducts(); toast("✓ "+esc(n)+" capped at "+money(v)); }
+function removeSubLimit(id,i){
+ var p=prodById(id); if(!p||!p.cov||!p.cov.subLimits)return;
+ p.cov.subLimits.splice(i,1); saveProducts(); renderProducts(); }
+function subLimitHtml(id){
+ var list=subLimitsOf(id);
+ var h='<div class="slbox"><div class="slhead"><b>Treatment sub-limits</b>'
+  +'<span>the caps in this wording. A shortfall that matches a cap is a legitimate deduction, '
+  +'not something to fight.</span></div>';
+ if(!list.length)h+='<div class="slempty">None recorded yet. Until a cap is entered here, the tool will say '
+  +'it cannot judge a shortfall on this product — which is the honest answer, not a fault.</div>';
+ else h+='<table class="sltab">'+list.map(function(s,i){
+   return '<tr><td>'+esc(s.name)+'</td><td><b>'+money(num(s.cap))+'</b></td>'
+     +'<td><button class="btn line sm" onclick="removeSubLimit(\''+esc(id)+'\','+i+')">Remove</button></td></tr>'; }).join("")+'</table>';
+ h+='<button class="btn line sm" onclick="addSubLimit(\''+esc(id)+'\')">＋ Add a sub-limit</button></div>';
+ return h; }
 function addProduct(){ var nm=prompt("New product name (e.g. Care Advantage):"); if(!nm)return; var ins=prompt("Insurer for "+nm+":")||""; var id="p_"+Date.now(); PRODUCTS.push({id:id,name:nm,insurer:ins,cov:{},docs:[]}); PROD_SEL=id; saveProducts(); renderProducts(); renderSidebar(); toast("Added product "+esc(nm)); }
 function removeProduct(id){ if(!confirm("Delete this product from the library?"))return; PRODUCTS=PRODUCTS.filter(function(x){return x.id!==id;}); PROD_SEL=PRODUCTS.length?PRODUCTS[0].id:""; saveProducts(); renderProducts(); renderSidebar(); }
 function pickProdImport(){ if(!PROD_SEL){alert("Select or add a product first.");return;} document.getElementById("prodFile").click(); }
@@ -4157,12 +5162,19 @@ function onProdFile(input){ var f=input.files&&input.files[0]; input.value=""; i
  else { p.docs=p.docs||[]; p.docs.push(meta); saveProducts(); renderProducts(); alert("Attached. Auto-extract works on PDF or .txt — for .doc/.docx, save as PDF (or paste the text into a .txt) and import again."); }
 }
 var EXTRACT={pid:"",found:{}};
-function showExtractReview(pid,found){ EXTRACT={pid:pid,found:found}; var p=prodById(pid); if(!p)return; var cnt=Object.keys(found).length;
+function showExtractReview(pid,found,src){ EXTRACT={pid:pid,found:found,src:src||""}; var p=prodById(pid); if(!p)return; var cnt=Object.keys(found).length;
  var body=COVGROUPS.map(function(gr){ return '<div class="sl" style="margin-top:10px">'+esc(gr.g)+'</div>'+gr.f.map(function(f){ var k=f[0]; var fv=found[k]; var cur=(p.cov&&p.cov[k])||""; var val=fv!=null?fv:cur; var hit=fv!=null?' style="border-color:#8b7cff;background:#f6f4ff"':''; return '<div class="fld"><label>'+esc(f[1])+(fv!=null?' <span style="color:var(--acc);font-weight:800">• found</span>':'')+'</label><input id="ex_'+k+'" value="'+esc(val)+'"'+hit+'/></div>'; }).join(""); }).join("");
  document.getElementById("modal").innerHTML='<div class="mh"><h3>Review extracted coverage</h3><p><b>'+cnt+'</b> field(s) auto-found (highlighted). Check &amp; fix anything, then apply — nothing is saved until you click Apply, so no wrong value slips in.</p></div><div class="mbody">'+body+'</div><div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button><button class="btn" onclick="applyExtract()">✓ Apply to '+esc(p.name)+'</button></div>';
  document.getElementById("scrim").classList.add("on"); document.getElementById("modal").classList.add("on"); document.body.style.overflow="hidden";
 }
-function applyExtract(){ var p=prodById(EXTRACT.pid); if(!p){closeAll();return;} p.cov=p.cov||{}; COVALL.forEach(function(f){ var el=document.getElementById("ex_"+f[0]); if(el){ var v=(el.value||"").trim(); if(v)p.cov[f[0]]=v; else delete p.cov[f[0]]; } }); saveProducts(); closeAll(); renderProducts(); renderSidebar(); toast("✓ Coverage updated for "+esc(p.name)); }
+function applyExtract(){
+ var p=prodById(EXTRACT.pid); if(!p){closeAll();return;}
+ /* build what the document says, WITHOUT touching what is already stored - the review step
+    decides whether this becomes a new dated version */
+ var next=JSON.parse(JSON.stringify(p.cov||{}));
+ COVALL.forEach(function(f){ var el=document.getElementById("ex_"+f[0]);
+   if(el){ var v=(el.value||"").trim(); if(v)next[f[0]]=v; else delete next[f[0]]; } });
+ showVersionReview(p.id,next,EXTRACT.src||"imported policy document"); }
 function removeProductDoc(id,i){ var p=prodById(id); if(!p)return; (p.docs||[]).splice(i,1); saveProducts(); renderProducts(); }
 
 function renderSettings(){
@@ -4760,13 +5772,25 @@ function rememberAddedColumns(sheet,names){
    A settled claim is deliberately NOT moved to Master Settled. The cut-paste that works by hand would
    mean deleting a row from the middle here - the one thing Monish ruled out. Its status is written
    where it sits instead, so the workbook stays intact and the claim still reads as settled. */
+/* Find the last row that actually carries a patient name.
+   The obvious regex - <c r="C(\d+)"[^>]*>([\s\S]*?)</c> - is a trap. An empty cell is written
+   self-closing (<c r="C5" s="3"/>), which still matches the opening part, so the lazy
+   [\s\S]*? then scans forward to the NEXT </c>, possibly megabytes away. With thousands of
+   empty cells that is quadratic, and on Monish's real workbook (Master Claims Tracker is
+   11.5 MB of XML after a stray entry stretched the sheet to row 1,048,419) it never returns -
+   the browser hangs on export. This version reads each cell only as far as its OWN end. */
 function lastDataRow(xml,nameCol){
  nameCol=nameCol||"C";
- var last=0, re=new RegExp('<c r="'+nameCol+'(\\d+)"[^>]*>([\\s\\S]*?)<\\/c>',"g"), m;
+ var last=0, re=new RegExp('<c r="'+nameCol+'(\\d+)"',"g"), m;
  while((m=re.exec(xml))!==null){
-   var body=m[2];
+   var n=parseInt(m[1],10);
+   if(!(n>last))continue;                       /* only the maximum matters */
+   var from=m.index, stop=xml.indexOf("<c ",from+1), endRow=xml.indexOf("</row>",from+1);
+   if(stop<0||(endRow>=0&&endRow<stop))stop=endRow;
+   if(stop<0)stop=Math.min(xml.length,from+4000);
+   var body=xml.slice(from,stop);
    if(body.indexOf("<v>")<0&&body.indexOf("<is>")<0)continue;
-   var n=parseInt(m[1],10); if(n>last)last=n; }
+   last=n; }
  return last; }
 /* Rows past the last filled one ALREADY EXIST in this workbook as empty pre-formatted rows -
    Master Settled carries them to 913, the live book to 811. Dropping a new row at the end of
@@ -5884,7 +6908,36 @@ function onImportFile(input){ var f=input.files&&input.files[0]; input.value="";
  rd.readAsArrayBuffer(f);
 }
 function cellTxt(v){ if(v==null)return ""; if(v instanceof Date)return fmtDate(v); if(typeof v==="number")return v; return (""+v).trim(); }
-function impSheet(ws){ var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,cellDates:true,defval:""});
+/* Excel remembers the furthest cell anyone ever touched, and never shrinks it back. One stray
+   entry at the bottom of Monish's Master Claims Tracker - row 1,048,419, two cells, somebody
+   pressed Ctrl+End and typed - stretched that sheet's !ref to A1:XFD1048419. sheet_to_json then
+   tries to build 1,048,419 x 16,384 = seventeen BILLION cells. It never returns; in a browser the
+   tab dies. That is why importing this workbook produced a third of the book instead of all of it.
+   So: before reading a sheet, clamp it to the rows that actually carry a claim. Column B is the
+   Claim ID and column C the Patient Name on all four claim sheets, and impSheet already drops any
+   row without one of them, so nothing is lost. Rows 1-4 set the width, because that is where the
+   header band lives. A sheet that is already a sane size is returned untouched. */
+function clampSheet(ws){
+ if(!ws||!ws["!ref"]||typeof XLSX==="undefined")return ws;
+ var R; try{ R=XLSX.utils.decode_range(ws["!ref"]); }catch(e){ return ws; }
+ if(R.e.r<5000&&R.e.c<200)return ws;
+ var lastR=0,lastC=0,k,m,cell,c,r;
+ for(k in ws){
+   if(k.charAt(0)==="!")continue;
+   m=/^([A-Z]+)(\d+)$/.exec(k); if(!m)continue;
+   cell=ws[k]; if(!cell||cell.v===undefined||cell.v===null||cell.v==="")continue;
+   c=XLSX.utils.decode_col(m[1]); r=+m[2];
+   if(r<=4){ if(c>lastC)lastC=c; continue; }
+   if(c===1||c===2){ if(r>lastR)lastR=r; } }
+ if(!lastR||!lastC)return ws;
+ var out={};
+ for(k in ws){
+   if(k.charAt(0)==="!"){ out[k]=ws[k]; continue; }
+   m=/^([A-Z]+)(\d+)$/.exec(k); if(!m)continue;
+   if(+m[2]<=lastR&&XLSX.utils.decode_col(m[1])<=lastC)out[k]=ws[k]; }
+ out["!ref"]=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:lastR-1,c:lastC}});
+ return out; }
+function impSheet(ws){ ws=clampSheet(ws); var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,cellDates:true,defval:""});
  var hi=0,best=-1; for(var i=0;i<Math.min(4,aoa.length);i++){ var n=(aoa[i]||[]).filter(function(c){return c!==""&&c!=null;}).length; if(n>best){best=n;hi=i;} }
  var hdr=(aoa[hi]||[]).map(function(h){return h==null?"":(""+(h instanceof Date?fmtDate(h):h)).trim();});
  var out=[]; for(var r=hi+1;r<aoa.length;r++){ var row=aoa[r]||[]; var F={}; for(var ci=0;ci<hdr.length;ci++){ var hh=hdr[ci]; if(!hh)continue; var vv=cellTxt(row[ci]); if(vv!=="")F[hh]=vv; } if(!(F["Patient Name"]||F["Claim ID"]))continue; out.push(F); } return out; }
@@ -5900,7 +6953,7 @@ function importFromWorkbook(wb){
  var wsMC=findSheet(wb,"master claim"), wsMS=findSheet(wb,"master settled"), wsOMB=findSheet(wb,"ombudsman"), wsSCT=findSheet(wb,"settled claims");
  // ombudsman rows (header row: the one containing 'Master Claim ID' within first 3)
  var ombRows=[], ombIds={};
- if(wsOMB){ var oaoa=XLSX.utils.sheet_to_json(wsOMB,{header:1,raw:true,cellDates:true,defval:""});
+ if(wsOMB){ wsOMB=clampSheet(wsOMB); var oaoa=XLSX.utils.sheet_to_json(wsOMB,{header:1,raw:true,cellDates:true,defval:""});
    var ohi=0; for(var i2=0;i2<Math.min(4,oaoa.length);i2++){ if((oaoa[i2]||[]).some(function(c){return (""+c).trim()==="Master Claim ID";})){ohi=i2;break;} }
    var ohdr=(oaoa[ohi]||[]).map(function(h){return (""+(h==null?"":h)).trim();}); var OH={}; ohdr.forEach(function(h,i){if(h)OH[h]=i;});
    function og(row,k){ if(!(k in OH))return ""; return cellTxt(row[OH[k]]); }
@@ -5914,9 +6967,8 @@ function importFromWorkbook(wb){
  function sigOf(F){ return [(""+(F["Claim ID"]||"")).trim(),(""+(F["Amount Lodged"]||"")),(""+(F["Amount Settled"]||"")),(""+(F["Admission Date"]||"")),(""+(F["Discharge Date"]||""))].join("|"); }
  function hasData(F){ return !!(F["Amount Lodged"]||F["Amount Settled"]||F["Admission Date"]||F["Discharge Date"]||F["Settlement Date"]||F["Settlement/Rejection Date"]); }
  var rep={removedBoard:0}; var board=[],pool=[];
- (wsMC?impSheet(wsMC):[]).forEach(function(F){ var cid=(""+(F["Claim ID"]||"")).trim();
+ (wsMC?impSheet(wsMC):[]).forEach(function(F){
    if(F["Claim Status"]==="Settled")pool.push(mk(F,"settled","MasterClaims"));
-   else if(cid&&ombIds[cid])rep.removedBoard++;
    else board.push(mk(F,"active","MasterClaims")); });
  (wsMS?impSheet(wsMS):[]).forEach(function(F){ var st=F["Claim Status"]||""; if(st&&st!=="Settled")board.push(mk(F,"active","MasterSettled")); else pool.push(mk(F,"settled","MasterSettled")); });
  (wsSCT?impSheet(wsSCT):[]).forEach(function(F){ pool.push(mk(F,"settled","SettledClaimsTracker")); });
@@ -5927,7 +6979,58 @@ function importFromWorkbook(wb){
    if(seenSig[s]){ dExact++; return; }
    if(seenId[rid]){ if(!hasData(c.F)){ dStub++; return; } else flagDiff.push(c.nm+" ["+rid+"]"); }
    settled.push(c); seenSig[s]=1; if(hasData(c.F))seenId[rid]=1; });
- var omb=ombRows.map(function(o){ var c=mk(o.F,"ombudsman","Ombudsman"); c.status="disputed"; c.disp=o.disp; return c; });
+ /* A second dedup pass, because the fingerprint above includes the amounts and a one-rupee
+    keying difference defeats it. Two rows carrying the SAME claim id, the same patient and the
+    same admission AND discharge date are the same hospitalisation however the money was typed:
+    in Monish's tracker one such pair sits in Master Claims Tracker at Rs 3,24,624 and in Settled
+    Claims Tracker at Rs 3,24,524 - a hundred rupees apart, same settled figure - and the claim
+    appeared in the book twice. Both dates must actually be present and real; where one copy has
+    no dates the rows may be two different claims that merely share a wrongly keyed number, and
+    those are left alone and reported instead. The survivor is the row that is still live or in
+    dispute, because a settled-archive copy of a disputed claim is the stale one. */
+ var dDay=0, dayFlag=[];
+ (function(){
+   function dk(F){ var a=(""+(F["Admission Date"]||"")).trim(), b=(""+(F["Discharge Date"]||"")).trim();
+     if(!a||!b||a==="-"||b==="-")return null;
+     var rid=realId(F); if(!rid)return null;
+     return [rid,(""+(F["Patient Name"]||"")).trim().toUpperCase().replace(/\s+/g," "),a,b].join("|"); }
+   function rank(c){ return (c.lifecycle==="settled"?0:1)*1000+Object.keys(c.F||{}).length; }
+   var seen={};
+   [board,settled].forEach(function(list){
+     list.forEach(function(c){ var k2=dk(c.F); if(!k2)return; (seen[k2]=seen[k2]||[]).push({c:c,list:list}); }); });
+   Object.keys(seen).forEach(function(k2){
+     var g=seen[k2]; if(g.length<2)return;
+     g.sort(function(x,y){ return rank(y.c)-rank(x.c); });
+     dayFlag.push(g[0].c.nm+" ["+realId(g[0].c.F)+"] ×"+g.length);
+     g.slice(1).forEach(function(x){ var i4=x.list.indexOf(x.c); if(i4>=0){ x.list.splice(i4,1); dDay++; } }); });
+ })();
+ rep.dSameDay=dDay; rep.dSameDayWho=dayFlag;
+ /* The Ombudsman & Dispute Tracker is an OVERLAY, not a section of its own: its "Master Claim ID"
+    points at a claim that already exists in one of the other sheets. The old code deleted the
+    Master Claims Tracker row whenever the claim also appeared here, and built the card from the
+    ombudsman columns alone - 56 columns carrying no admission date, no chain, and no pre/post
+    money. So every ombudsman claim lost its main-claim detail, one of them dropping a Rs 80,977
+    pre and post leg, and a claim sitting in both Settled Claims Tracker and this sheet came out
+    as TWO cards. The overlay is now applied to the claim it refers to, and only a genuine orphan
+    - a row whose Master Claim ID matches nothing anywhere - becomes a card in its own right. */
+ var omb=[]; rep.ombApplied=0; rep.ombOrphan=0;
+ ombRows.forEach(function(o){
+   var ids=(""+(o.F["Claim ID"]||"")).split(/[,;]/).map(function(x){return x.trim();})
+            .filter(function(x){return x&&x!=="-";});
+   var host=null,i3;
+   for(i3=0;i3<ids.length&&!host;i3++){
+     host=board.filter(function(c){return realId(c.F)===ids[i3];})[0]
+       || settled.filter(function(c){return realId(c.F)===ids[i3];})[0] || null; }
+   if(!host&&!ids.length){                 /* no usable id - fall back to the patient's name */
+     var nm2=(""+(o.F["Patient Name"]||"")).trim().toUpperCase();
+     if(nm2)host=board.concat(settled).filter(function(c){
+       return (""+c.nm).trim().toUpperCase()===nm2; })[0]||null; }
+   if(host){
+     host.lifecycle="ombudsman"; host.status="disputed"; host.disp=o.disp;
+     for(var kk in o.F){ if(o.F[kk]!==""&&!(kk in host.F))host.F[kk]=o.F[kk]; }
+     rep.ombApplied++; }
+   else { var c3=mk(o.F,"ombudsman","Ombudsman"); c3.status="disputed"; c3.disp=o.disp;
+          omb.push(c3); rep.ombOrphan++; } });
  // cross-section overlaps: same real ID in 2+ sections (board/settled/ombudsman)
  var sec={}; function tagSec(list,nm){ list.forEach(function(c){ var rid=realId(c.F); if(!rid)return; (sec[rid]=sec[rid]||{})[nm]=c.nm; }); }
  tagSec(board,"Board"); tagSec(settled,"Settled"); tagSec(omb,"Ombudsman");
@@ -6087,6 +7190,254 @@ function forgotHelp(){
   +"Ask any admin to open Users & Access and press Reset key next to your name. They will be shown a new key once and can pass it to you.\n\n"
   +"If you are the only admin and have lost your own key, see worker/SETUP-LOGIN.md — you can set a new one directly in the Firebase console.");
 }
+
+/* =====================================================================
+   FEEDBACK (Monish, 15 Dec 2026)
+   "A small assistant ball, there every time. The user clicks it on the screen that is
+    lagging, writes what is wrong, and it reaches the Feedback option in the sidebar so I
+    can see WHICH screen and WHICH function is failing."
+   The point is that the report arrives already knowing where it came from. A user writing
+   "the chain is not updating" is useless on its own; the same note stamped with the screen,
+   the claim, the tab and the filters in play is actionable. The picture is optional because
+   a real screenshot needs a browser permission prompt every time, which people cancel.
+   ===================================================================== */
+var FEEDBACK=[], FB_SHOT="";
+function loadFeedback(){
+ try{ FEEDBACK=JSON.parse(localStorage.getItem("claimsdesk_feedback")||"[]"); }catch(e){ FEEDBACK=[]; }
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db){
+   db.collection("feedback").get().then(function(s){
+     var out=[]; s.forEach(function(d){ out.push(d.data()); });
+     if(out.length){ FEEDBACK=out.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+       try{ localStorage.setItem("claimsdesk_feedback",JSON.stringify(FEEDBACK)); }catch(e){}
+       if(SCREEN==="feedback")renderFeedback(); renderSidebar(); }
+   }).catch(function(){}); } }
+function saveFeedback(f){
+ FEEDBACK.unshift(f);
+ try{ localStorage.setItem("claimsdesk_feedback",JSON.stringify(FEEDBACK)); }catch(e){}
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db){
+   db.collection("feedback").doc(f.id).set(f).catch(function(){}); } }
+
+/* everything the report needs to be actionable, gathered without asking the user anything */
+function feedbackContext(){
+ var names={board:"Board",actions:"Action Center",cards:"Message Cards",auths:"Insurer Directory",
+   dash:"Dashboard",products:"Policies & Products",admin:"Users & Access",rules:"Rules & Timers",
+   procs:"Processes",settings:"Settings & Import",tilescreen:"Dashboard tile",feedback:"Feedback"};
+ var c=PANEL_UID?byId(PANEL_UID):null;
+ var filters=["q","fRoute","fStatus","fIns","fResp","fSort"].map(function(id){
+   var v=gv(id); return v?(id+"="+v):""; }).filter(Boolean).join(", ");
+ return {
+   screen: names[SCREEN]||SCREEN||"Board",
+   screenKey: SCREEN||"board",
+   section: (SCREEN==="board"?(MAIN+" / "+SUB):(SCREEN==="actions"?ACTIVEWL:(SCREEN==="dash"?DASHTAB:(SCREEN==="tilescreen"?TILE_SCREEN:"")))),
+   claim: c?(c.nm+" · "+(idOf(c)||"no id")):"",
+   claimUid: c?c.uid:"",
+   leg: (typeof PANEL_LEG!=="undefined"?PANEL_LEG:""),
+   step: (typeof PANEL_STEP!=="undefined"?PANEL_STEP:""),
+   filters: filters,
+   user: (typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"(not signed in)",
+   at: Date.now(),
+   when: fmtDate(TODAY)+" "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}),
+   /* fall back rather than record the word "undefined" in a report nobody can interpret */
+   viewport: (window.innerWidth||(document.documentElement||{}).clientWidth||0)+"×"
+            +(window.innerHeight||(document.documentElement||{}).clientHeight||0),
+   version: (typeof DATA_VERSION!=="undefined"?DATA_VERSION:"") };
+}
+function ctxLines(x){
+ return '<div class="fbctx">'
+  +'Screen: <b>'+esc(x.screen)+'</b>'+(x.section?' · '+esc(x.section):'')+'<br/>'
+  +(x.claim?('Claim open: <b>'+esc(x.claim)+'</b>'+(x.leg&&x.leg!=="A"?' (leg '+esc(x.leg)+')':'')+'<br/>'):'')
+  +(x.filters?('Filters: '+esc(x.filters)+'<br/>'):'')
+  +'Reported by <b>'+esc(x.user)+'</b> · '+esc(x.when)+' · '+esc(x.viewport)+'</div>'; }
+
+function openFeedback(){
+ FB_SHOT="";
+ var x=feedbackContext();
+ var h='<div class="phead"><div><h3>Report a problem or suggest something</h3>'
+  +'<p class="psub">This is sent with the screen you are on, so nobody has to ask you where it happened.</p></div>'
+  +'<button class="x" onclick="closeAll()">✕</button></div><div class="pbody">'
+  +ctxLines(x)
+  +'<div style="margin:12px 0 5px;font-weight:800;font-size:12.5px">What happened, or what would help?</div>'
+  +'<textarea id="fbNote" class="iedit" style="width:100%;min-height:120px;resize:vertical" '
+  +'placeholder="For example: the stage chain did not tick after I marked the file submitted."></textarea>'
+  +'<div class="fbrow">'
+  +'<button class="btn line" onclick="grabShot()" id="fbShotBtn">📷 Add a picture (optional)</button>'
+  +'<span id="fbShotMsg" style="font-size:11.5px;color:var(--mut)"></span></div>'
+  +'<div id="fbShotWrap"></div>'
+  +'<div class="fbrow" style="margin-top:14px">'
+  +'<button class="btn" onclick="sendFeedback()">Send</button>'
+  +'<button class="btn line" onclick="closeAll()">Cancel</button></div></div>';
+ var m=document.getElementById("modal"); m.innerHTML=h;
+ document.getElementById("scrim").classList.add("on"); m.classList.add("on");
+ document.body.style.overflow="hidden";
+ setTimeout(function(){ var n=document.getElementById("fbNote"); if(n)n.focus(); },60); }
+
+/* the picture is optional on purpose: this asks the browser for permission every time */
+function grabShot(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){
+   document.getElementById("fbShotMsg").textContent="This browser cannot take a picture — send it without one."; return; }
+ navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"browser"}}).then(function(stream){
+   var v=document.createElement("video"); v.srcObject=stream; v.muted=true;
+   v.onloadedmetadata=function(){ v.play();
+     setTimeout(function(){
+       var w=Math.min(1100,v.videoWidth||1100), sc=w/(v.videoWidth||w);
+       var cv=document.createElement("canvas"); cv.width=w; cv.height=Math.round((v.videoHeight||700)*sc);
+       cv.getContext("2d").drawImage(v,0,0,cv.width,cv.height);
+       FB_SHOT=cv.toDataURL("image/jpeg",0.55);
+       stream.getTracks().forEach(function(tr){ tr.stop(); });
+       /* a Firestore document cannot exceed 1 MB, so a heavy picture is dropped rather than
+          silently losing the whole report */
+       if(FB_SHOT.length>700000){ FB_SHOT=""; document.getElementById("fbShotMsg").textContent="That picture was too large — the note will be sent without it."; return; }
+       document.getElementById("fbShotMsg").textContent="Picture attached.";
+       document.getElementById("fbShotWrap").innerHTML='<img class="fbshot" src="'+FB_SHOT+'"/>';
+     },260); };
+ }).catch(function(){ document.getElementById("fbShotMsg").textContent="No picture taken — you can still send the note."; }); }
+
+function sendFeedback(){
+ var n=document.getElementById("fbNote"), note=n?n.value.trim():"";
+ if(!note){ toast("Write a line about what happened first"); if(n)n.focus(); return; }
+ var f=feedbackContext();
+ f.id="fb"+Date.now()+Math.random().toString(36).slice(2,6);
+ f.note=note; f.shot=FB_SHOT||""; f.done=false;
+ saveFeedback(f); FB_SHOT=""; closeAll(); renderSidebar();
+ toast("✓ Sent — thank you. It is in the Feedback list with the screen attached."); }
+
+function feedbackDone(id){
+ var f=null; FEEDBACK.forEach(function(x){ if(x.id===id)f=x; });
+ if(!f)return; f.done=!f.done;
+ try{ localStorage.setItem("claimsdesk_feedback",JSON.stringify(FEEDBACK)); }catch(e){}
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db)db.collection("feedback").doc(id).set(f).catch(function(){});
+ renderFeedback(); renderSidebar(); }
+
+function renderFeedback(){
+ var open=FEEDBACK.filter(function(f){return !f.done;}), done=FEEDBACK.filter(function(f){return f.done;});
+ var h='<div class="alist"><div class="ahead"><div class="ic">💬</div>'
+  +'<div style="flex:1 1 220px;min-width:0"><h2>Feedback</h2>'
+  +'<p>What the team has reported, each stamped with the screen it came from. '
+  +(open.length?('<b>'+open.length+'</b> still open.'):'Nothing open right now.')+'</p></div></div>';
+ if(!FEEDBACK.length){
+   h+='<div class="empty"><div class="big">💬</div><div>No feedback yet.<br/>'
+     +'<span style="font-size:12px;color:var(--mut)">Anyone can press the round button at the '
+     +'bottom-right of any screen to report a problem. It arrives here with the screen, the claim '
+     +'and the filters already attached.</span></div></div></div>';
+   document.getElementById("actionScreen").innerHTML=h; return; }
+ /* grouped by screen, because the first question is always "where is it failing?" */
+ var by={}; open.forEach(function(f){ (by[f.screen]=by[f.screen]||[]).push(f); });
+ Object.keys(by).sort(function(a,b){ return by[b].length-by[a].length; }).forEach(function(scr){
+   h+='<div style="font-weight:800;font-size:12.5px;margin:14px 0 7px">'+esc(scr)
+     +' <span style="color:var(--mut);font-weight:700">· '+by[scr].length+'</span></div>';
+   by[scr].forEach(function(f){ h+=fbCard(f); }); });
+ if(done.length){
+   h+='<div style="font-weight:800;font-size:12.5px;margin:18px 0 7px;color:var(--mut)">Cleared · '+done.length+'</div>';
+   done.slice(0,20).forEach(function(f){ h+=fbCard(f); }); }
+ h+='</div>';
+ document.getElementById("actionScreen").innerHTML=h; }
+function fbCard(f){
+ return '<div class="fbcard'+(f.done?' done':'')+'">'
+  +'<div class="fbwho">'+esc(f.user||"someone")+' · '+esc(f.when||"")+'</div>'
+  +'<div class="fbnote">'+esc(f.note||"")+'</div>'
+  +ctxLines(f)
+  +(f.shot?'<img class="fbshot" src="'+esc(f.shot)+'"/>':'')
+  +'<div class="fbrow">'
+  +(f.claimUid?'<button class="btn line sm" onclick="openClaim(\''+esc(f.claimUid)+'\')">Open that claim</button>':'')
+  +'<button class="btn line sm" onclick="feedbackDone(\''+esc(f.id)+'\')">'+(f.done?"Reopen":"Mark sorted")+'</button>'
+  +'</div></div>'; }
+
+/* =====================================================================
+   THE THREE CLAIM DOCUMENTS (Monish, 15 Dec 2026)
+     Handover pack  - a claim changing hands; the new owner must not start cold
+     Status brief   - for leadership; where it stands and what happens next
+     Claim record   - every date, document and communication, Ombudsman-ready
+   One generator, three framings. Self-contained HTML built in the browser, so it opens
+   anywhere and carries no link back to the tool.
+   ===================================================================== */
+function docRows(pairs){
+ return pairs.filter(function(p){ return p[1]!=null&&p[1]!==""; })
+  .map(function(p){ return '<tr><th>'+esc(p[0])+'</th><td>'+p[1]+'</td></tr>'; }).join(""); }
+function claimChainRows(c){
+ var out=[]; (stagesFor(c)||[]).forEach(function(st){
+  var items=(st.items||[]).map(function(it){
+    var done=itemDone(c,it);
+    return '<li class="'+(done?'d':'p')+'">'+(done?'✓ ':'○ ')+esc(it.label||it.k)+'</li>'; }).join("");
+  var n=(st.items||[]).filter(function(it){ return itemDone(c,it); }).length;
+  out.push('<div class="stage"><h4>'+esc(st.name)+' <span>'+n+' of '+(st.items||[]).length+'</span></h4><ul>'+items+'</ul></div>'); });
+ return out.join(""); }
+function claimDocsList(c){
+ var out=[];
+ Object.keys(c.F||{}).forEach(function(k){
+  var v=c.F[k];
+  if(typeof v==="string"&&/^https?:\/\//i.test(v))
+    out.push('<li>'+esc(k.replace(/^doc:/,""))+' — <a href="'+esc(v)+'">'+esc(v)+'</a></li>'); });
+ return out.length?('<ul class="docs">'+out.join("")+'</ul>')
+   :'<p class="none">No document links recorded yet.</p>'; }
+function claimLogRows(c){
+ var a=(c.audit||[]).slice().reverse();
+ if(!a.length)return '<p class="none">Nothing recorded yet.</p>';
+ return '<table class="log"><tr><th>When</th><th>Who</th><th>What</th></tr>'+a.map(function(e){
+  var when=""; try{ var d=new Date(e.t); when=fmtDate(d)+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }catch(x){ when=e.t||""; }
+  var what=(e.a==="edit")?(esc(e.f||"")+": "+esc(e.o===""?"(blank)":e.o)+" → "+esc(e.n===""?"(blank)":e.n))
+    :(esc(e.f||"")+" "+esc(e.n||""));
+  return '<tr><td>'+esc(when)+'</td><td>'+esc(e.u||"")+'</td><td>'+what+'</td></tr>'; }).join("")+'</table>'; }
+function claimDoc(c,kind){
+ c=realClaim(c)||c;
+ var hv=liveView(c), ds=dispStatus(hv), na=nextAction(hv), dl=nextDeadline(hv);
+ var TL=totalLodged(c),TS=totalSettled(c),TD=totalDed(c);
+ var e=escOf(c), st=e?ladderStage(e.stage):null, due=e?escDue(c):null;
+ var titles={handover:"Claim handover pack",brief:"Claim status brief",audit:"Claim record"};
+ var leads={
+  handover:"Everything the next person needs to pick this claim up without starting cold.",
+  brief:"Where this claim stands today, what has been done, and what happens next.",
+  audit:"The complete record of this claim — every date, document and communication, in order."};
+ var body=''
+  +'<h2>The claim</h2><table>'+docRows([
+     ["Patient",esc(c.nm)],["Claim &amp; Intimation ID",esc(idOf(c)||"not set")],
+     ["Insurer",esc(c.ins||"")],["TPA",esc(c.tpa||"")],
+     ["Line",esc(lineOf(c).label)],["Route",c.route==="cashless"?"Cashless":"Reimbursement"],
+     ["Hospital",esc(c.d.hosp||"")],["Diagnosis",esc(c.d.diag||c.diag||"")],
+     ["Admitted",c.d.d_admDate?esc(fmtDate(parseDate(c.d.d_admDate))):""],
+     ["Discharged",c.d.d_dchDate?esc(fmtDate(parseDate(c.d.d_dchDate))):""],
+     ["Owner",esc(c.resp||"not assigned")],["Status",esc(STLAB[ds]||ds)]])+'</table>'
+  +'<h2>The money</h2><table>'+docRows([
+     ["Claimed",TL?money(TL):""],["Settled",TS!=null?money(TS):""],
+     ["Deduction",TD!=null?money(TD):""],
+     ["Legitimate (policy allows it)",legitDedOf(c)?money(legitDedOf(c)):""],
+     ["Still being contested",contestedOf(c)?money(contestedOf(c)):""]])+'</table>'
+  +'<h2>What happens next</h2>'
+  +'<p class="next"><b>'+(na&&na.html?na.html.replace(/<[^>]+>/g,""):"Nothing outstanding")+'</b></p>'
+  +(dl?('<p>Due '+esc(fmtDate(dl.due))+(dl.left<0?(' — <b>overdue by '+(-dl.left)+' days</b>'):(' — '+dl.left+' days left'))+'</p>'):'')
+  +(st?('<p>Escalation: <b>'+esc(st.name)+'</b>'+(due&&due.due?(' · due '+esc(fmtDate(due.due))):'')+'</p>'):'');
+ if(kind!=="brief") body+='<h2>Where it stands</h2>'+claimChainRows(c);
+ body+='<h2>Documents</h2>'+claimDocsList(c);
+ if(kind!=="brief") body+='<h2>Everything that happened</h2>'+claimLogRows(c);
+ if(kind==="handover") body+='<h2>For the person taking this over</h2><ul class="hand">'
+   +'<li>Anything ticked above is done — do not redo it.</li>'
+   +'<li>The one thing to do next is in "What happens next".</li>'
+   +'<li>Document links are live; open them before you contact the insurer.</li></ul>';
+ return '<!doctype html><html><head><meta charset="utf-8"/><title>'+esc(titles[kind]+" — "+c.nm)
+  +'</title><style>'
+  +'body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1c2130;max-width:820px;margin:28px auto;padding:0 22px}'
+  +'h1{font-size:22px;margin:0 0 2px}h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#6b7285;margin:26px 0 8px;border-bottom:1px solid #e7e9f2;padding-bottom:5px}'
+  +'.lead{color:#6b7285;margin:0 0 4px}.meta{color:#6b7285;font-size:12px;margin:0 0 18px}'
+  +'table{border-collapse:collapse;width:100%}th{text-align:left;width:40%;font-weight:600;color:#6b7285;padding:5px 0;vertical-align:top}'
+  +'td{padding:5px 0;font-weight:600}.log th{width:auto;font-size:11px}.log td{font-weight:400;font-size:12.5px;border-top:1px solid #eef0f6;padding:6px 10px 6px 0}'
+  +'.stage{margin:0 0 12px}.stage h4{margin:0 0 4px;font-size:13px}.stage h4 span{color:#6b7285;font-weight:500}'
+  +'ul{margin:0;padding-left:18px}li.d{color:#15803d}li.p{color:#6b7285}'
+  +'.docs li{word-break:break-all}.none{color:#6b7285;font-style:italic}'
+  +'.next{background:#f5f6fb;border-left:3px solid #6d5cff;padding:9px 12px;border-radius:0 8px 8px 0}'
+  +'.hand li{margin:3px 0}</style></head><body>'
+  +'<h1>'+esc(titles[kind])+'</h1>'
+  +'<p class="lead">'+esc(leads[kind])+'</p>'
+  +'<p class="meta">'+esc(c.nm)+' · '+esc(idOf(c)||"ID not set")
+  +' · prepared '+esc(fmtDate(TODAY))+' by '+esc((typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"MSFPS")
+  +' · Monish Shah Financial Planning Services</p>'
+  +body+'</body></html>'; }
+function downloadClaimDoc(uid,kind){
+ var c=byId(uid)||byId(PANEL_UID); if(!c){ toast("Open a claim first"); return; }
+ var names={handover:"Handover_Pack",brief:"Status_Brief",audit:"Claim_Record"};
+ try{
+   dlBlob(new Blob([claimDoc(c,kind)],{type:"text/html"}),
+     "MSFPS_"+names[kind]+"_"+String(idOf(c)||c.uid).replace(/[^A-Za-z0-9]+/g,"-")+"_"+String(c.nm).replace(/[^A-Za-z0-9]+/g,"-")+".html");
+   toast("✓ "+({handover:"Handover pack",brief:"Status brief",audit:"Claim record"}[kind])+" downloaded");
+ }catch(e){ alert("Could not build the document: "+e.message); } }
 
 function toast(msg){ var t=document.getElementById("toast"); t.innerHTML=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on");},2600); }
 function closeAll(){ ["scrim","panel","modal","notif","covpanel"].forEach(function(id){var e=document.getElementById(id); if(e)e.classList.remove("on");}); PANEL_UID=null; WIZ=null; OPEN_STAGE={}; OUTCOME_OPEN=""; OUTCOME_LEG=""; OD={}; COV_OPEN=false; document.body.style.overflow=""; }
@@ -6258,8 +7609,8 @@ function showApp(u){ CU=u;
    hideLogin(); loadUsers(function(){ renderSidebar(); }); cloudLoad(); attachForegroundPush();
  }).catch(function(){ lgMsg("Could not load your profile — try again","err"); auth.signOut(); showLogin(); });
 }
-function localMode(){ hideLogin(); loadRules(); loadAuths(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render(); setTimeout(function(){ toast("Offline mode — cloud not reachable; data stays on this device"); },300); }
-function fbStart(){ loadRules(); loadAuths(); if(!fbInit()){ localMode(); return; }
+function localMode(){ hideLogin(); loadRules(); loadAuths(); loadFeedback(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render(); setTimeout(function(){ toast("Offline mode — cloud not reachable; data stays on this device"); },300); }
+function fbStart(){ loadRules(); loadAuths(); loadFeedback(); if(!fbInit()){ localMode(); return; }
  auth.onAuthStateChanged(function(u){
   if(u){
     if(sessionExpired()){ sessionClear(); auth.signOut(); setTimeout(function(){ lgMsg("Your "+SESSION_HOURS+"-hour session has ended — please sign in again.","err"); },350); return; }
