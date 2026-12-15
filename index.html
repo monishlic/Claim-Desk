@@ -64,12 +64,28 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    it never moves by a pixel - the thing that broke three earlier attempts.
    Each destination carries its own hue in --c, so the sections stay distinguishable while
    collapsed, which is the whole point of an icon-only rail. */
-.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:64px;flex:none;
+/* The rail is ALWAYS 244px wide and simply clipped back to 64px. It used to animate its
+   width, and animating width on a fixed element that contains a scrolling list forces the
+   browser to re-lay-out and repaint the whole sidebar on every frame of the 180ms - which is
+   the lag Monish felt on 15 Dec, on a tool holding four claims. Clipping is a compositor
+   job: no layout, no reflow of the page beside it. clip-path also clips hit-testing, so only
+   the visible 64px reacts to the pointer, exactly as before. 244 - 180 = 64. */
+.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:244px;flex:none;
  background:var(--card);border-right:1px solid var(--line);height:100vh;
  display:flex;flex-direction:column;padding:14px 8px;overflow:hidden;
- transition:width .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
-.sidebar:hover,.sidebar:focus-within{width:244px;box-shadow:14px 0 38px rgba(26,33,64,.13)}
+ clip-path:inset(0 180px 0 0);will-change:clip-path;
+ transition:clip-path .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
+.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 0 0 0);box-shadow:14px 0 38px rgba(26,33,64,.13)}
+/* if clip-path is not available, fall back to the old behaviour rather than a 244px rail
+   sitting permanently on top of the page */
+@supports not (clip-path: inset(0 1px 0 0)){
+ .sidebar{width:64px;clip-path:none;transition:width .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
+ .sidebar:hover,.sidebar:focus-within{width:244px}
+}
 .main{margin-left:64px}
+/* a scrollbar inside a 64px rail looks like a fault. The list is short; let it scroll silently. */
+.snav{scrollbar-width:none;-ms-overflow-style:none}
+.snav::-webkit-scrollbar{width:0;height:0}
 /* everything that only makes sense once it is open */
 .sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
  opacity:0;transition:opacity .14s;white-space:nowrap}
@@ -162,21 +178,31 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    single Filters button that remembers whether it was left open. Nothing was deleted - every
    control is one click away, and the button carries a count when a filter is actually on. */
 /* ---- two-faced tiles ---- */
-.ftile{position:relative;perspective:1000px;min-height:96px}
-.ftin{position:relative;width:100%;min-height:96px;height:100%;
+/* Both faces sit in the SAME grid cell, so the tile grows to fit whichever is taller.
+   They used to be position:absolute inset:0 inside a 96px box, which meant a long label -
+   "Total deduction - legit Rs 10,000 - recoverable Rs 1.00 L" - could not push the card
+   taller. It overflowed instead and ran straight under the Open button, which is pinned
+   bottom-right at z-index 3. That is the overlap Monish photographed on 15 Dec.
+   The bottom padding reserves the strip the button lives in, so text can never reach it. */
+.ftile{position:relative;perspective:1000px}
+.ftin{display:grid;position:relative;width:100%;min-height:104px;
  transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
 .ftin.on{transform:rotateY(180deg)}
-.ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.ff{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
- padding:12px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+ padding:12px 14px 34px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
 .ff.back{transform:rotateY(180deg)}
 .ff .n{font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-.ff .l{font-size:11.5px;font-weight:700;color:var(--mut);margin-top:3px}
-.ff .hint{font-size:10px;color:var(--mut);opacity:.75;margin-top:5px}
+.ff .l{font-size:11.5px;font-weight:700;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
+.ff .hint{font-size:10px;color:var(--mut);opacity:.75;margin-top:5px;overflow-wrap:anywhere}
 .ftile .topen{position:absolute;right:9px;bottom:9px;z-index:3;border:1px solid var(--acc);
  background:#fff;color:var(--acc);font:800 11px/1 Inter,system-ui,sans-serif;
  padding:5px 9px;border-radius:7px;cursor:pointer}
 .ftile .topen:hover{background:var(--acc);color:#fff}
+/* the plain KPI cards share the row with the tiles, so they must agree on height and on the
+   fact that long text wraps rather than spills */
+.kpis .kpi{min-height:104px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.kpis .kpi .n,.kpis .kpi .l{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){ .ftin{transition:none} }
 /* ---- section identity (Monish, 15 Dec) ----
    "The colours give each section its own spectrum, so you know this section is different from
@@ -341,8 +367,13 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* ---- the assistant ball and the feedback sheet ---- */
 .fbball{position:fixed;right:22px;bottom:22px;z-index:120;width:48px;height:48px;border-radius:50%;
  border:0;cursor:pointer;background:var(--grad);color:#fff;font-size:17px;line-height:1;
- box-shadow:0 6px 22px rgba(109,92,255,.42);transition:transform .16s,box-shadow .16s}
+ box-shadow:0 6px 22px rgba(109,92,255,.42);
+ transition:transform .16s,box-shadow .16s,opacity .16s}
 .fbball:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 10px 30px rgba(109,92,255,.52)}
+/* The ball sits at z-index 120, above the claim panel (101) and the scrim (100) - so it was
+   floating on top of every open claim, covering its bottom-right corner. Whenever an overlay
+   is up it steps out of the way. #fbball is a later sibling of #scrim, so this needs no JS. */
+.scrim.on ~ .fbball{opacity:0;pointer-events:none;transform:translateY(10px) scale(.9)}
 .fbctx{background:#f6f6fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;
  font-size:11.5px;color:var(--mut);line-height:1.7}
 .fbctx b{color:var(--ink);font-weight:800}
@@ -6545,7 +6576,7 @@ function dashOverview(R){
  var ins=gSum(R,function(c){return c.ins;}).slice(0,8);
  var line=gSum(R,function(c){return lineOf(c).ico+" "+lineOf(c).label;});
  var route=gSum(R.filter(isHealth),function(c){return c.route==="cashless"?"Cashless":"Reimbursement";});
- var h='<div class="kpis" data-min="150" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+ var h='<div class="kpis" data-min="190" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">'
   +(function(){ var lg=0,ct=0; R.forEach(function(c){ lg+=legitDedOf(c)||0; ct+=contestedOf(c)||0; });
     return dTile("claims","Claims",K.n,K.lodged,"","var(--acc)")
      +dTile("lodged","Lodged",R.filter(function(c){return num(c.d.lodged)!=null;}).length,K.lodged,"","var(--ink)")
