@@ -3270,11 +3270,13 @@ function renderDesk(){
      +'<span class="ch">'+(DESK_OPEN[k]?"⌄":"›")+'</span>'+esc(title)
      +'<span class="n">'+count+'</span></button>'
      +(DESK_OPEN[k]?('<div class="dkfoldbody">'+inner+'</div>'):''); }
- h+=fold("ipd","IPD papers to collect",ipd.length, ipd.length
-   ? ipd.map(function(x){ return '<div class="dkline"><b>'+esc(x.c.nm)+'</b> · '+esc(x.c.ins||"")
-       +' <span class="'+(x.dl.left<0?"od":"du")+'">'+(x.dl.left<0?("overdue "+(-x.dl.left)+"d"):(x.dl.left+"d left"))+'</span>'
-       +' <button class="btn line sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></div>'; }).join("")
-   : '<div class="dkempty">Nothing waiting. The reminder fires two days after a discharge on a reimbursement claim.</div>');
+ /* Monish, 15 Dec: "why do we have an IPD paper section on the desk" - asked twice. IPD papers
+    are ONE STEP in the Discharge stage with a discharge + 2 clock, not a category of their own.
+    Giving them a permanent fold on the landing screen said they outrank everything else, which
+    they do not. The reminder is not lost: the IPD deadline is an ordinary deadline, so it still
+    reaches Today's focus when it is the next thing due, and "Coming in the next five days"
+    when it is ahead. It is simply no longer a section. deskIpd() is kept because the chain
+    tests use it to prove the clock still fires. */
  h+=fold("past","What this desk did in the past five days",past.length, past.length
    ? past.slice(0,40).map(function(x){ var d=new Date(x.e.t);
        return '<div class="dkline"><span class="dkwhen">'+esc(fmtDate(d))+'</span> <b>'+esc(x.c.nm)+'</b> · '
