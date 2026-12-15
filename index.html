@@ -73,9 +73,11 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:244px;flex:none;
  background:var(--card);border-right:1px solid var(--line);height:100vh;
  display:flex;flex-direction:column;padding:14px 8px;overflow:hidden;
- clip-path:inset(0 180px 0 0);will-change:clip-path;
- transition:clip-path .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
-.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 0 0 0);box-shadow:14px 0 38px rgba(26,33,64,.13)}
+ clip-path:inset(0 180px 0 0);will-change:clip-path;transform:translateZ(0);
+ transition:clip-path .22s cubic-bezier(.22,1,.36,1),box-shadow .22s}
+/* the negative inset lets the drop shadow out: clip-path clips the element's own shadow too, so
+   inset(0 0 0 0) would cut it off flush and the open rail would look pasted on */
+.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 -46px 0 0);box-shadow:14px 0 38px rgba(26,33,64,.13)}
 /* if clip-path is not available, fall back to the old behaviour rather than a 244px rail
    sitting permanently on top of the page */
 @supports not (clip-path: inset(0 1px 0 0)){
@@ -87,8 +89,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .snav{scrollbar-width:none;-ms-overflow-style:none}
 .snav::-webkit-scrollbar{width:0;height:0}
 /* everything that only makes sense once it is open */
+/* the labels fade in slightly behind the reveal, so the rail never shows half-clipped words -
+   that stutter is most of what made the old sidebar feel rough */
 .sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
- opacity:0;transition:opacity .14s;white-space:nowrap}
+ opacity:0;transition:opacity .13s linear .02s;white-space:nowrap}
 .sidebar:hover .lb,.sidebar:hover .bg,.sidebar:hover .sg,.sidebar:hover .sbrand div,
 .sidebar:hover .sfoot .btn span.lbf,
 .sidebar:focus-within .lb,.sidebar:focus-within .bg,.sidebar:focus-within .sg,
@@ -124,7 +128,12 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .instbtn.on{display:inline-flex}
 .sbrand .logo img,.logincard .logo img{width:100%;height:100%;object-fit:contain;display:block}
 .logincard .brandline{font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.4px;margin:-2px 0 4px}
-.mwrap{padding:0 22px;max-width:1180px;width:100%}
+/* Monish, 15 Dec: "there is a blank space in the right side of the display... use whole screen".
+   This was capped at 1180px, so on his 1900px screen roughly a fifth of the width sat empty with
+   the section wash running on behind it - and the 7 dashboard tiles were forced into a ragged
+   4 + 3. At full width they sit in one even row. The 2100px ceiling only exists so a 4K monitor
+   does not stretch a line of body text across three feet of glass. */
+.mwrap{padding:0 26px;width:100%;max-width:2100px;margin:0 auto}
 .alist{margin:14px 0 40px;max-width:100%;min-width:0}
 .ahead{display:flex;align-items:center;gap:10px;margin:0 0 4px;flex-wrap:wrap}
 .ahead>div{min-width:0}
@@ -209,19 +218,69 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    that one." Each screen opens with a gradient band in its own hue and the workspace behind it
    takes a 4% wash of the same hue. Colour never becomes a filled block - the band is the only
    saturated surface on any screen. */
-.main{--sec:#6d5cff;--secbg:#f0eeff;--sec2:#8b5cf6;background:
- linear-gradient(180deg,color-mix(in srgb,var(--sec) 5%,transparent) 0 320px,transparent 320px)}
+/* Monish, 15 Dec: "I want the theme to be more gradient with colours... but it should not look
+   unprofessional." The old wash was a flat 5% of one hue that stopped dead at 320px, which read
+   as a grey-lilac slab with a hard edge. It is now a three-stop fall from the section's own two
+   hues, plus a soft off-canvas glow at the top right so the colour dissolves instead of ending.
+   Saturation stays low on the page; the band is still the only strong surface. */
+.main{--sec:#6d5cff;--secbg:#f0eeff;--sec2:#8b5cf6;
+ background:
+  radial-gradient(1400px 520px at 92% -180px,color-mix(in srgb,var(--sec2) 20%,transparent),transparent 72%),
+  linear-gradient(180deg,
+    color-mix(in srgb,var(--sec) 12%,transparent) 0,
+    color-mix(in srgb,var(--sec2) 7%,transparent) 260px,
+    color-mix(in srgb,var(--sec) 3%,transparent) 460px,
+    transparent 620px)}
 .band{position:relative;overflow:hidden;border-radius:16px;margin:14px 0 4px;padding:17px 20px;
- color:#fff;background:linear-gradient(118deg,var(--sec),var(--sec2));
- box-shadow:0 8px 26px color-mix(in srgb,var(--sec) 28%,transparent)}
+ color:#fff;background:
+  radial-gradient(120% 180% at 100% 0,rgba(255,255,255,.22),transparent 58%),
+  linear-gradient(118deg,var(--sec) 0,color-mix(in srgb,var(--sec) 45%,var(--sec2)) 46%,var(--sec2) 100%);
+ box-shadow:0 10px 30px color-mix(in srgb,var(--sec) 32%,transparent)}
 .band::after{content:"";position:absolute;right:-50px;top:-80px;width:230px;height:230px;
  border-radius:50%;background:rgba(255,255,255,.09)}
+/* each tile carries a whisper of the section's colour so a row of cards is not seven white boxes */
+.ff{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
+.kpis .kpi{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
 .band h1{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 3px}
 .band p{font-size:12.5px;line-height:1.5;opacity:.9;margin:0;max-width:62ch}
 .band .fig{position:absolute;right:22px;top:50%;transform:translateY(-50%);text-align:right}
 .band .fig b{display:block;font-size:30px;font-weight:780;letter-spacing:-.02em;line-height:1}
 .band .fig span{font-size:10.5px;font-weight:700;opacity:.82;letter-spacing:.3px;text-transform:uppercase}
 @media(max-width:760px){ .band .fig{position:static;transform:none;text-align:left;margin-top:9px} }
+
+/* ---- Tutorial ---- */
+.tutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:12px;margin:14px 0 4px}
+.tutcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+ background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 8%,var(--card)) 0,var(--card) 64%);
+ border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;cursor:pointer;
+ box-shadow:var(--shadow);transition:transform .14s,box-shadow .14s,border-color .14s}
+.tutcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(26,33,64,.12);border-color:var(--sec)}
+.tutcard.on{border-color:var(--sec);box-shadow:0 0 0 2px color-mix(in srgb,var(--sec) 30%,transparent)}
+.tutcard .ti{font-size:18px;line-height:1}
+.tutcard .tt{font-weight:800;font-size:13.5px;color:var(--ink)}
+.tutcard .to{font-size:11.5px;color:var(--mut);line-height:1.45}
+.tutopen{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+ padding:18px 20px 20px;margin:14px 0 40px;box-shadow:var(--shadow)}
+.tuth{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.tuth h2{font-size:17px;font-weight:800;margin:0 0 5px;letter-spacing:-.01em}
+.tuth p{font-size:12.5px;color:var(--mut);line-height:1.6;margin:0;max-width:78ch}
+.tuth .btn{flex:none;margin-left:auto}
+.tutvis{margin:14px 0 4px;background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 70%);
+ border:1px solid var(--line);border-radius:14px;padding:6px 8px;overflow:hidden}
+.tutvis svg{display:block;width:100%;height:auto}
+.tutsteps{margin:12px 0 0;padding-left:20px}
+.tutsteps li{font-size:12.5px;line-height:1.75;color:var(--ink);margin-bottom:3px}
+/* nothing moves unless a chapter is open, so a closed Tutorial costs nothing */
+.tutvis.on .tday,.tutvis.on .tstage,.tutvis.on .tleg,.tutvis.on .trung,
+.tutvis.on .tflag,.tutvis.on .tver,.tutvis.on .tmsg,.tutvis.on .trow,.tutvis.on .tverd{
+ opacity:0;animation:tutIn .42s cubic-bezier(.22,1,.36,1) forwards;
+ animation-delay:calc(var(--i,0) * .055s)}
+.tutvis.on .topen2,.tutvis.on .tclaim{opacity:0;animation:tutIn .5s ease .32s forwards}
+.tutvis.on .tball{transform-origin:648px 104px;animation:tutPulse 2.4s ease-in-out infinite}
+@keyframes tutIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes tutPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){
+ .tutvis.on *{animation:none !important;opacity:1 !important;transform:none !important} }
 /* ---- Workbench: list beside the work ---- */
 .wb{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
 .wblist{flex:0 0 330px;width:330px;max-height:calc(100vh - 230px);overflow-y:auto;
@@ -3013,12 +3072,12 @@ function setScreen(s,wl){ SCREEN=s; if(wl)ACTIVEWL=wl;
 var NAVHUE={desk:["#4f46e5","#eef0ff"], insights:["#be123c","#ffe4e6"], board:["#6d5cff","#f0eeff"], workbench:["#0d9488","#e6f2f0"], actions:["#d97706","#fff4e2"], cards:["#2563eb","#e8f0fe"],
  auths:["#0d9488","#e6f2f0"], dash:["#7c3aed","#f3eeff"], products:["#0369a1","#e0f2fe"],
  admin:["#475569","#eef1f6"], rules:["#b45309","#fef3c7"], procs:["#15803d","#e8f7ee"],
- settings:["#64748b","#eef1f6"], feedback:["#be123c","#ffe4e6"]};
+ settings:["#64748b","#eef1f6"], feedback:["#be123c","#ffe4e6"], tutorial:["#0891b2","#e0f7fa"]};
 function navStyle(k){ var h=NAVHUE[k]; return h?(' style="--c:'+h[0]+';--cbg:'+h[1]+'"'):''; }
 /* the hue follows the screen you are on, so the whole workspace shifts with it */
 var SEC2={desk:"#7c6cff",insights:"#f43f5e",board:"#8b5cf6",workbench:"#14b8a6",actions:"#f59e0b",cards:"#3b82f6",auths:"#14b8a6",dash:"#a855f7",
  products:"#0ea5e9",admin:"#64748b",rules:"#d97706",procs:"#22c55e",settings:"#94a3b8",
- feedback:"#e11d48",tilescreen:"#8b5cf6"};
+ feedback:"#e11d48",tilescreen:"#8b5cf6",tutorial:"#06b6d4"};
 function paintSection(){
  var m=document.querySelector(".main"); if(!m)return;
  var h=NAVHUE[SCREEN]||NAVHUE.board;
@@ -3543,6 +3602,7 @@ function renderSidebar(){
   +'<button '+navStyle("insights")+' class="'+(SCREEN==="insights"?"on":"")+'" onclick="setScreen(\'insights\')"><span class="ic">\ud83d\udd0e</span><span class="lb">Insights</span></button>'
   +'<button '+navStyle("dash")+' class="'+(SCREEN==="dash"?"on":"")+'" onclick="setScreen(\'dash\')"><span class="ic">📊</span><span class="lb">Dashboard</span></button>';
  h+='<div class="sg">Knowledge</div><button '+navStyle("products")+' class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
+ h+='<div class="sg">Learn</div><button '+navStyle("tutorial")+' class="'+(SCREEN==="tutorial"?"on":"")+'" onclick="setScreen(\'tutorial\')"><span class="ic">\ud83c\udf93</span><span class="lb">Tutorial</span><span class="bg">'+TUTORIAL.length+'</span></button>';
  h+='<div class="sg">System</div><button '+navStyle("admin")+' class="'+(SCREEN==="admin"?"on":"")+'" onclick="setScreen(\'admin\')"><span class="ic">👥</span><span class="lb">Users &amp; Access</span>'+(isAdmin()?'<span class="bg">'+USERS.length+'</span>':'')+'</button>';
  h+='<button '+navStyle("rules")+' class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span></button>';
  if(isAdmin())h+='<button '+navStyle("procs")+' class="'+(SCREEN==="procs"?"on":"")+'" onclick="setScreen(\'procs\')"><span class="ic">\ud83e\uddf1</span><span class="lb">Processes</span></button>';
@@ -3585,6 +3645,7 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  else if(SCREEN==="procs"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Processes"; renderProcs(); }
  else if(SCREEN==="settings"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Settings & Import"; renderSettings(); }
  else if(SCREEN==="feedback"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Feedback"; renderFeedback(); }
+ else if(SCREEN==="tutorial"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Tutorial"; renderTutorial(); }
  else if(SCREEN==="workbench"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Workbench"; renderWorkbench(); }
  else if(SCREEN==="desk"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Desk"; renderDesk(); }
  else if(SCREEN==="insights"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Insights"; renderInsights(); }
@@ -7338,6 +7399,320 @@ function feedbackDone(id){
  try{ localStorage.setItem("claimsdesk_feedback",JSON.stringify(FEEDBACK)); }catch(e){}
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db)db.collection("feedback").doc(id).set(f).catch(function(){});
  renderFeedback(); renderSidebar(); }
+
+/* =====================================================================
+   TUTORIAL (Monish, 15 Dec 2026)
+   "I want a tab or section in the sidebar named Tutorial... I don't think the user will figure
+    out the features we have provided... I want pictures or videos, not only text... and if the
+    visualization is a high update or might make the tool laggy, figure out on your own."
+
+   So: no video files and no image files. A video would add megabytes to a single HTML file that
+   has to load over a phone connection, and it dates the moment a screen changes. Every visual
+   here is drawn with inline SVG and the tool's own CSS variables, so it weighs a few kilobytes,
+   stays sharp on any screen, and re-colours itself with the section hue.
+
+   Nothing animates unless a chapter is open: the keyframes live under .tutvis.on, which exists
+   only on the chapter you are reading. Closed chapters cost nothing at all.
+   ===================================================================== */
+var TUT_OPEN = "";
+function tutGo(scr){ TUT_OPEN=""; setScreen(scr); }
+function openTut(k){ TUT_OPEN = (TUT_OPEN===k ? "" : k); renderTutorial();
+  if(TUT_OPEN){ var el=document.getElementById("tut-"+k); if(el&&el.scrollIntoView)
+    try{ el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} } }
+
+/* ---- the drawings. Each returns a self-contained <svg>. ---- */
+function tutSvg(k){
+  var A='var(--sec)', B='var(--sec2)', L='#e6e8f2', M='#8b90a8', W='var(--card)';
+  function s(body,h){ return '<svg viewBox="0 0 760 '+(h||170)+'" role="img" preserveAspectRatio="xMidYMid meet">'+body+'</svg>'; }
+
+  if(k==="desk"){                                   /* eleven days, today in the middle */
+    var d='', i, x;
+    for(i=0;i<11;i++){ x=22+i*66;
+      var today=(i===5);
+      d+='<g class="tday'+(today?" now":"")+'" style="--i:'+i+'">'
+        +'<rect x="'+x+'" y="40" width="56" height="74" rx="11" fill="'+(today?A:W)+'" stroke="'+(today?A:L)+'"/>'
+        +'<text x="'+(x+28)+'" y="62" text-anchor="middle" font-size="9" font-weight="700" fill="'+(today?'#fff':M)+'">'+["SAT","SUN","MON","TUE","WED","THU","FRI","SAT","SUN","MON","TUE"][i]+'</text>'
+        +'<text x="'+(x+28)+'" y="84" text-anchor="middle" font-size="17" font-weight="800" fill="'+(today?'#fff':'var(--ink)')+'">'+(10+i)+'</text>'
+        +(i<5?'<circle cx="'+(x+28)+'" cy="100" r="3.5" fill="#16a34a"/>':'')
+        +(i>5?'<circle cx="'+(x+28)+'" cy="100" r="3.5" fill="'+B+'"/>':'')
+        +'</g>'; }
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">The five days behind you, today, and the five ahead</text>'
+      +d
+      +'<text x="22" y="140" font-size="11" fill="'+M+'">&#9679; done</text>'
+      +'<text x="104" y="140" font-size="11" fill="'+M+'">&#9679; due</text>'
+      +'<text x="186" y="140" font-size="11" fill="'+M+'">Nothing else is on this screen — that is the point.</text>',160);
+  }
+
+  if(k==="card"){                                   /* a claim card, closed then open */
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">Closed, it is three lines. Hover and it tells you everything.</text>'
+      +'<g class="tcard">'
+      +'<rect x="22" y="38" width="320" height="104" rx="14" fill="'+W+'" stroke="'+L+'"/>'
+      +'<rect x="22" y="38" width="4" height="104" rx="2" fill="#d97706"/>'
+      +'<circle cx="58" cy="66" r="15" fill="none" stroke="'+L+'" stroke-width="4"/>'
+      +'<circle cx="58" cy="66" r="15" fill="none" stroke="'+A+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="94" stroke-dashoffset="30" transform="rotate(-90 58 66)"/>'
+      +'<text x="58" y="70" text-anchor="middle" font-size="9" font-weight="800" fill="'+A+'">9/14</text>'
+      +'<text x="84" y="63" font-size="13" font-weight="800" fill="var(--ink)">Patient name</text>'
+      +'<rect x="238" y="52" width="86" height="19" rx="9" fill="#fff4e2"/>'
+      +'<text x="281" y="65" text-anchor="middle" font-size="9.5" font-weight="800" fill="#d97706">In Dispute</text>'
+      +'<rect x="38" y="86" width="288" height="20" rx="7" fill="#f7f7fb"/>'
+      +'<text x="48" y="100" font-size="10" fill="'+M+'">Insurer &#183; TPA</text>'
+      +'<rect x="38" y="112" width="288" height="20" rx="7" fill="#f7f7fb"/>'
+      +'<text x="48" y="126" font-size="10" fill="'+M+'">Claim &amp; Intimation ID</text>'
+      +'</g>'
+      +'<g class="topen2">'
+      +'<rect x="372" y="38" width="366" height="104" rx="14" fill="'+W+'" stroke="'+A+'"/>'
+      +'<text x="390" y="60" font-size="10.5" font-weight="800" fill="var(--ink)">Diagnosis, hospital, dates</text>'
+      +'<text x="390" y="78" font-size="10.5" font-weight="800" fill="var(--ink)">Lodged &#183; Settled &#183; Deducted</text>'
+      +'<text x="390" y="96" font-size="10.5" font-weight="800" fill="var(--ink)">What is due next, and when</text>'
+      +'<text x="390" y="120" font-size="10" fill="'+M+'">The cards beside it never move.</text>'
+      +'</g>',160);
+  }
+
+  if(k==="chain"){                                  /* the stage pipeline */
+    var st=["Intimate","Admission","Discharge","Collect file","Submit","Response"], g='', j;
+    for(j=0;j<st.length;j++){ var cx=70+j*124, done=j<3;
+      g+='<g class="tstage" style="--i:'+j+'">'
+        +(j?'<line x1="'+(cx-108)+'" y1="70" x2="'+(cx-22)+'" y2="70" stroke="'+(done?A:L)+'" stroke-width="3"/>':'')
+        +'<circle cx="'+cx+'" cy="70" r="19" fill="'+(done?A:W)+'" stroke="'+(done?A:L)+'" stroke-width="2.5"/>'
+        +(done?'<path d="M'+(cx-7)+' 70 l5 6 l10 -12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+              :'<text x="'+cx+'" y="75" text-anchor="middle" font-size="12" font-weight="800" fill="'+M+'">'+(j+1)+'</text>')
+        +'<text x="'+cx+'" y="108" text-anchor="middle" font-size="9.5" font-weight="700" fill="'+(done?'var(--ink)':M)+'">'+st[j]+'</text>'
+        +'</g>'; }
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">Every claim walks the same chain. Each step carries its own clock.</text>'
+      +g
+      +'<rect x="372" y="124" width="150" height="20" rx="9" fill="#fff4e2"/>'
+      +'<text x="447" y="138" text-anchor="middle" font-size="9.5" font-weight="800" fill="#d97706">file due in 3 days</text>',160);
+  }
+
+  if(k==="phases"){                                 /* one claim, three legs */
+    function leg(x,lbl,sub,col,on){
+      return '<g class="tleg" style="--i:'+(x>400?2:(x>200?1:0))+'">'
+        +'<rect x="'+x+'" y="48" width="208" height="76" rx="13" fill="'+(on?W:'#f7f7fb')+'" stroke="'+(on?col:L)+'" stroke-width="'+(on?2:1)+'"/>'
+        +'<text x="'+(x+16)+'" y="74" font-size="12" font-weight="800" fill="'+(on?col:M)+'">'+lbl+'</text>'
+        +'<text x="'+(x+16)+'" y="96" font-size="10" fill="'+M+'">'+sub+'</text></g>'; }
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">One claim can carry three legs. They are tracked separately and add up together.</text>'
+      +leg(22,"Main claim","hospital stay",A,true)
+      +leg(252,"Balance","what was short-paid","#d97706",true)
+      +leg(482,"Pre &amp; post","before and after, 60 + 90 days",B,true)
+      +'<text x="22" y="148" font-size="11" fill="'+M+'">The card shows whichever leg still needs work — a settled main claim with a pre/post pending still appears on your board.</text>',165);
+  }
+
+  if(k==="ladder"){                                 /* the escalation ladder */
+    var r=[["Reconsideration","5 working days"],["Insurer grievance","25 days"],["IRDAI / Bima Bharosa","45 days"],["Ombudsman papers","10 days"],["Ombudsman","filed"]], g2='', q;
+    for(q=0;q<r.length;q++){ var y=46+q*24;
+      g2+='<g class="trung" style="--i:'+q+'">'
+        +'<rect x="22" y="'+y+'" width="500" height="19" rx="9" fill="'+(q<2?'color-mix(in srgb,'+A+' 14%,var(--card))':'#f7f7fb')+'" stroke="'+(q<2?A:L)+'"/>'
+        +'<text x="36" y="'+(y+13)+'" font-size="10" font-weight="800" fill="var(--ink)">'+(q+1)+'. '+r[q][0]+'</text>'
+        +'<text x="508" y="'+(y+13)+'" text-anchor="end" font-size="9.5" font-weight="700" fill="'+M+'">'+r[q][1]+'</text>'
+        +'</g>'; }
+    return s('<text x="22" y="26" font-size="12" font-weight="800" fill="var(--ink)">A wrongly settled claim climbs a ladder. Each rung has its own clock and buzzes you at 24h, 12h, 4h and 1h.</text>'
+      +g2
+      +'<rect x="546" y="46" width="192" height="115" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="642" y="74" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)">If the insurer replies</text>'
+      +'<text x="642" y="94" text-anchor="middle" font-size="10" fill="'+M+'">the clock stops and</text>'
+      +'<text x="642" y="110" text-anchor="middle" font-size="10" fill="'+M+'">the next rung opens</text>'
+      +'<text x="642" y="134" text-anchor="middle" font-size="10" fill="'+M+'">You never lose a</text>'
+      +'<text x="642" y="150" text-anchor="middle" font-size="10" fill="'+M+'">deadline by forgetting</text>',175);
+  }
+
+  if(k==="attention"){
+    var f=["No response in 14 days","Papers not collected","Submission due","Deduction not challenged","Pre/post window closing"], g3='', z;
+    for(z=0;z<f.length;z++){ var yy=44+z*23;
+      g3+='<g class="tflag" style="--i:'+z+'"><rect x="22" y="'+yy+'" width="300" height="18" rx="9" fill="#fdeaea" stroke="#f0c8c8"/>'
+        +'<text x="34" y="'+(yy+12.5)+'" font-size="9.5" font-weight="700" fill="#b91c1c">'+f[z]+'</text></g>'; }
+    return s('<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">29 things the desk watches for, grouped into 18 worklists.</text>'
+      +g3
+      +'<path d="M336 100 l34 0" stroke="'+M+'" stroke-width="2" marker-end="url(#ar)"/>'
+      +'<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="'+M+'"/></marker></defs>'
+      +'<rect x="384" y="44" width="354" height="112" rx="13" fill="'+W+'" stroke="'+A+'" stroke-width="2"/>'
+      +'<text x="402" y="70" font-size="12" font-weight="800" fill="var(--ink)">Action Center</text>'
+      +'<text x="402" y="92" font-size="10" fill="'+M+'">Every flagged claim, sorted into the list it</text>'
+      +'<text x="402" y="108" font-size="10" fill="'+M+'">belongs to, so nobody has to go looking.</text>'
+      +'<text x="402" y="134" font-size="10" fill="'+M+'">Worst first, by money and by how late it is.</text>',170);
+  }
+
+  if(k==="docs"){
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">Every document point on every step takes a link — and, once Drive is connected, an upload.</text>'
+      +'<g class="tdoc">'
+      +'<rect x="22" y="40" width="716" height="34" rx="10" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="40" y="61" font-size="11" font-weight="700" fill="var(--ink)">&#128206;  Collect: IPD papers (indoor case papers)</text>'
+      +'<rect x="470" y="48" width="118" height="18" rx="8" fill="#f7f7fb" stroke="'+L+'"/>'
+      +'<text x="529" y="61" text-anchor="middle" font-size="9" fill="'+M+'">paste a link</text>'
+      +'<rect x="598" y="48" width="56" height="18" rx="8" fill="'+A+'"/>'
+      +'<text x="626" y="61" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">Open</text>'
+      +'<rect x="662" y="48" width="62" height="18" rx="8" fill="#f1f1f6" stroke="'+L+'"/>'
+      +'<text x="693" y="61" text-anchor="middle" font-size="9" fill="'+M+'">Upload</text>'
+      +'</g>'
+      +'<rect x="22" y="86" width="716" height="60" rx="11" fill="#f7f7fb" stroke="'+L+'"/>'
+      +'<text x="40" y="108" font-size="10.5" font-weight="800" fill="var(--ink)">Where it will land once Drive is on</text>'
+      +'<text x="40" y="128" font-size="10.5" fill="'+M+'">Claims Desk  &#8594;  client name  &#8594;  the illness  &#8594;  the document type</text>',160);
+  }
+
+  if(k==="policy"){
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">A policy wording changes. Old claims keep being judged by the wording that was in force on their admission date.</text>'
+      +'<line x1="40" y1="92" x2="720" y2="92" stroke="'+L+'" stroke-width="3"/>'
+      +'<g class="tver" style="--i:0"><circle cx="150" cy="92" r="9" fill="'+A+'"/><text x="150" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)">v1</text><text x="150" y="118" text-anchor="middle" font-size="9" fill="'+M+'">Apr 2024</text></g>'
+      +'<g class="tver" style="--i:1"><circle cx="400" cy="92" r="9" fill="'+A+'"/><text x="400" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)">v2</text><text x="400" y="118" text-anchor="middle" font-size="9" fill="'+M+'">Sep 2025</text></g>'
+      +'<g class="tver" style="--i:2"><circle cx="640" cy="92" r="9" fill="'+B+'"/><text x="640" y="70" text-anchor="middle" font-size="10" font-weight="800" fill="var(--ink)">v3</text><text x="640" y="118" text-anchor="middle" font-size="9" fill="'+M+'">Dec 2026</text></g>'
+      +'<g class="tclaim"><rect x="268" y="132" width="264" height="26" rx="10" fill="'+W+'" stroke="'+A+'"/>'
+      +'<text x="400" y="149" text-anchor="middle" font-size="10" font-weight="800" fill="'+A+'">a claim admitted Jan 2026 reads v2</text></g>',172);
+  }
+
+  if(k==="worth"){
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">Before you spend a week fighting, the desk tells you whether there is anything to fight for.</text>'
+      +'<g class="tverd" style="--i:0"><rect x="22" y="40" width="232" height="56" rx="12" fill="#e8f7ee" stroke="#16a34a"/>'
+      +'<text x="40" y="64" font-size="11" font-weight="800" fill="#15803d">Deduction is legitimate</text>'
+      +'<text x="40" y="83" font-size="10" fill="'+M+'">co-pay / sub-limit found in the wording</text></g>'
+      +'<g class="tverd" style="--i:1"><rect x="266" y="40" width="232" height="56" rx="12" fill="#fff4e2" stroke="#d97706"/>'
+      +'<text x="284" y="64" font-size="11" font-weight="800" fill="#b45309">Partly recoverable</text>'
+      +'<text x="284" y="83" font-size="10" fill="'+M+'">part is policy, the rest is worth asking</text></g>'
+      +'<g class="tverd" style="--i:2"><rect x="510" y="40" width="228" height="56" rx="12" fill="#fdeaea" stroke="#dc2626"/>'
+      +'<text x="528" y="64" font-size="11" font-weight="800" fill="#b91c1c">Contest it</text>'
+      +'<text x="528" y="83" font-size="10" fill="'+M+'">nothing in the wording supports this</text></g>'
+      +'<text x="22" y="124" font-size="11" fill="'+M+'">It also shows what this insurer has conceded before, and which of your own arguments have actually worked.</text>',145);
+  }
+
+  if(k==="tracker"){
+    return s('<text x="22" y="22" font-size="12" font-weight="800" fill="var(--ink)">The Excel tracker stays the record. The desk writes back into it without disturbing a thing.</text>'
+      +'<rect x="22" y="42" width="300" height="104" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="40" y="66" font-size="11" font-weight="800" fill="var(--ink)">Master Claims Tracker</text>'
+      +'<g class="trow" style="--i:0"><rect x="40" y="78" width="264" height="14" rx="4" fill="#f1f1f6"/></g>'
+      +'<g class="trow" style="--i:1"><rect x="40" y="96" width="264" height="14" rx="4" fill="#f1f1f6"/></g>'
+      +'<g class="trow" style="--i:2"><rect x="40" y="114" width="264" height="14" rx="4" fill="color-mix(in srgb,'+A+' 20%,var(--card))"/></g>'
+      +'<path d="M336 94 l40 0" stroke="'+M+'" stroke-width="2" marker-end="url(#ar2)"/>'
+      +'<defs><marker id="ar2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="'+M+'"/></marker></defs>'
+      +'<rect x="392" y="42" width="346" height="104" rx="12" fill="'+W+'" stroke="'+A+'" stroke-width="2"/>'
+      +'<text x="410" y="66" font-size="11" font-weight="800" fill="var(--ink)">What it does, and never does</text>'
+      +'<text x="410" y="88" font-size="10" fill="'+M+'">new claims are appended, keeping every formula</text>'
+      +'<text x="410" y="106" font-size="10" fill="'+M+'">settled rows are copied to Master Settled</text>'
+      +'<text x="410" y="124" font-size="10" fill="'+M+'">a row is never deleted and never shifted</text>',160);
+  }
+
+  if(k==="messages"){
+    var m='', mm;
+    for(mm=0;mm<5;mm++){ var mx=22+mm*146;
+      m+='<g class="tmsg" style="--i:'+mm+'"><rect x="'+mx+'" y="44" width="130" height="68" rx="11" fill="'+W+'" stroke="'+L+'"/>'
+        +'<circle cx="'+(mx+18)+'" cy="62" r="9" fill="color-mix(in srgb,'+A+' 18%,var(--card))"/>'
+        +'<text x="'+(mx+18)+'" y="66" text-anchor="middle" font-size="9" font-weight="800" fill="'+A+'">'+(mm+1)+'</text>'
+        +'<rect x="'+(mx+12)+'" y="80" width="106" height="7" rx="3" fill="#f1f1f6"/>'
+        +'<rect x="'+(mx+12)+'" y="92" width="74" height="7" rx="3" fill="#f1f1f6"/></g>'; }
+    return s('<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">15 messages already written. Open a claim and the details fill themselves in.</text>'
+      +m
+      +'<text x="22" y="138" font-size="11" fill="'+M+'">Intimation, cashless, reimbursement, document checklist, pre and post, do’s and don’ts, query replies, settlement explained — and one for motor, fire and marine.</text>',152);
+  }
+
+  if(k==="feedback"){
+    return s('<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">The ball in the corner. One tap, and the problem reaches me with its context attached.</text>'
+      +'<circle class="tball" cx="648" cy="104" r="26" fill="'+A+'"/>'
+      +'<text x="648" y="110" text-anchor="middle" font-size="16" fill="#fff">&#9679;</text>'
+      +'<rect x="22" y="48" width="580" height="104" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="40" y="72" font-size="10.5" font-weight="800" fill="var(--ink)">It records which screen you were on, which claim, and which filters were set.</text>'
+      +'<text x="40" y="94" font-size="10.5" fill="'+M+'">A picture is optional. No diagnosis and no medical detail is ever attached — there is a</text>'
+      +'<text x="40" y="112" font-size="10.5" fill="'+M+'">test that fails the build if any ever is.</text>'
+      +'<text x="40" y="136" font-size="10.5" fill="'+M+'">You can see every report, and tick the ones that are done.</text>',166);
+  }
+  return "";
+}
+
+/* ---- the chapters ---- */
+var TUTORIAL=[
+ {k:"desk",ico:"☀",title:"The Desk",one:"Your day, and nothing else",go:"desk",
+  why:"Most claim trackers show you everything and let you work out what matters. The Desk shows eleven days — the five behind you, today, the five ahead — and ranks what is left by money multiplied by how close the deadline is.",
+  steps:["The strip across the top is the eleven days. Click any day to see what happened or what is due.",
+         "Focus lists the claims worth your morning, biggest money and tightest deadline first.",
+         "Overdue sits above everything, in red, and does not go away on its own.",
+         "Each claim has a WhatsApp line ready — one tap copies an update written in plain words."]},
+ {k:"card",ico:"🗂️",title:"The claim card",one:"Three lines closed, everything open",go:"board",
+  why:"A board of open cards is unreadable. Closed, a card is the patient, the insurer and the claim number. Hover it and it opens in place — the cards beside it never move, which is what broke three earlier attempts.",
+  steps:["The ring on the left is how far along the chain the claim is — 9 of 14 steps.",
+         "The colour of the left edge is the claim's status at a glance.",
+         "Hover to read it. Click to open the full claim panel.",
+         "The board deals cards into independent columns, so opening one never shoves another."]},
+ {k:"chain",ico:"🔗",title:"The claim chain",one:"Fourteen steps, each with its own clock",go:"board",
+  why:"Every claim walks the same path, and every step has a deadline measured from something real — IPD papers two days after discharge, the complete file seven days after discharge, submission within fifteen.",
+  steps:["Steps unlock in order, so nobody submits a file that was never reviewed.",
+         "A step with a clock shows how long is left, and turns when it is late.",
+         "Checks, dates, milestones and documents all live on the step they belong to.",
+         "Nine different chains exist — reimbursement, cashless, balance, pre/post, motor, fire, marine, benefit."]},
+ {k:"phases",ico:"⧉",title:"Three legs on one claim",one:"Main, balance, and pre & post",go:"board",
+  why:"A hospital stay is rarely one claim. There is the main claim, the balance if the insurer short-paid, and the pre and post period — 60 days before and 90 after. Keeping them as three separate cards loses the connection; keeping them as one loses the detail.",
+  steps:["One card, three legs. Switch between them inside the claim.",
+         "Money adds up across all three, so the figure you quote is the whole claim.",
+         "A settled main claim with a pre/post still pending stays on your board.",
+         "Pre and post submissions are numbered as rounds, because they rarely go in one go."]},
+ {k:"ladder",ico:"⚖",title:"When a claim is wrongly settled",one:"A five-rung ladder, each with a clock",go:"actions",
+  why:"Fighting a deduction is a sequence with legal deadlines. Miss one and the next door closes. The desk runs the clock for you and buzzes at 24 hours, 12, 4 and 1 before each one.",
+  steps:["Reconsideration first — five working days.",
+         "Then the insurer's grievance cell, then IRDAI through Bima Bharosa, then the Ombudsman.",
+         "If the insurer replies, the clock stops and the next rung opens by itself.",
+         "You can simulate the whole ladder from today and see the Ombudsman deadline before you start."]},
+ {k:"attention",ico:"⚡",title:"Needs Attention and the Action Center",one:"29 things watched, 18 lists",go:"actions",
+  why:"The things that cost money are the things nobody noticed: a claim that has gone quiet, papers never collected, a deduction never challenged, a pre/post window closing. The desk watches for all of them.",
+  steps:["29 flags are checked against every claim, every time the tool opens.",
+         "Flagged claims are sorted into 18 worklists so nobody has to go hunting.",
+         "A flag you have judged and accepted stops nagging — it does not come back.",
+         "The silence detector counts days since the insurer last said anything."]},
+ {k:"docs",ico:"📎",title:"Documents, on the step they belong to",one:"A link now, an upload soon",go:"board",
+  why:"Papers scattered across email, WhatsApp and a shared drive is how files get lost. Every document point in every chain takes a link, so the paper sits on the step that needed it.",
+  steps:["Click the paperclip on any step to attach a link.",
+         "Open takes you straight to it.",
+         "Upload is built and deliberately switched off until Google Drive is connected.",
+         "When it is on, a file goes to the client's folder, under the illness, by document type — into your existing folders, never a new set."]},
+ {k:"messages",ico:"✉",title:"Message Cards",one:"15 messages already written",go:"cards",
+  why:"The same fifteen messages get typed again and again, slightly differently each time, and the client notices. These are written once, in plain language, and fill themselves in from the claim.",
+  steps:["Open a claim and pick a card — name, hospital, claim number and dates are already in it.",
+         "Health, motor, fire and marine each have their own.",
+         "The deduction explanation card is the one clients ask for most.",
+         "Copy it and send it from your own number. Nothing is ever sent automatically."]},
+ {k:"policy",ico:"📘",title:"Policies, wordings and versions",one:"Judged by the wording in force that day",go:"products",
+  why:"Insurers rewrite wordings. A claim admitted in January 2026 must be judged by the wording in force in January 2026, not by whatever was published since — otherwise you argue the wrong clause and lose.",
+  steps:["Import a new wording and it does not overwrite anything.",
+         "You get a clause-by-clause difference against the version in force, and you set the date it starts.",
+         "Every claim reads the version that applied on its own admission date.",
+         "Sub-limits sit on the product; co-pay sits on the claim, because two clients on one product can carry different co-pay."]},
+ {k:"worth",ico:"🔎",title:"Is this fight worth it",one:"Before you spend a week on it",go:"insights",
+  why:"Not every deduction is wrong. Some are co-pay, some are sub-limits, some are genuinely not payable. Arguing those costs you credibility with the insurer for the ones that matter.",
+  steps:["The desk reads the policy wording and tells you what the deduction actually is.",
+         "Legitimate, partly recoverable, or contest it — with the clause it found.",
+         "It shows what this insurer has conceded before, on claims like this one.",
+         "And which of your own arguments have actually worked, so you lead with those."]},
+ {k:"tracker",ico:"📊",title:"Your Excel tracker stays in sync",one:"Appended, never rewritten",go:"settings",
+  why:"The tracker is the record and it has to stay usable in Excel, with its formulas, formats and filters intact. The desk writes into it surgically.",
+  steps:["New claims are appended as rows built from the sheet's own last row — every formula, every format.",
+         "Settled claims are copied to Master Settled.",
+         "A row is never deleted and never shifted.",
+         "Everything else in the workbook is left byte-for-byte untouched."]},
+ {k:"feedback",ico:"💬",title:"When something is wrong",one:"The ball in the corner",go:"feedback",
+  why:"A tool nobody can complain about is a tool nobody fixes. The ball is always there, and a report arrives with enough context to act on without a conversation.",
+  steps:["Tap the ball from any screen.",
+         "It records the screen, the claim and the filters you had set.",
+         "A picture is optional.",
+         "No diagnosis or medical detail is ever attached — a test fails the build if any ever is."]}
+];
+
+function renderTutorial(){
+  var h=bandHtml("Tutorial","Every feature in this desk, what it is for, and how to use it. Open a chapter to see it drawn.",TUTORIAL.length,"chapters");
+  h+='<div class="tutgrid">';
+  TUTORIAL.forEach(function(t){
+    var on=(TUT_OPEN===t.k);
+    h+='<button class="tutcard'+(on?" on":"")+'" id="tut-'+t.k+'" onclick="openTut(\''+t.k+'\')">'
+      +'<span class="ti">'+t.ico+'</span>'
+      +'<span class="tt">'+esc(t.title)+'</span>'
+      +'<span class="to">'+esc(t.one)+'</span></button>';
+  });
+  h+='</div>';
+  var cur=TUTORIAL.filter(function(t){return t.k===TUT_OPEN;})[0];
+  if(cur){
+    h+='<div class="tutopen">'
+      +'<div class="tuth"><div><h2>'+esc(cur.title)+'</h2><p>'+esc(cur.why)+'</p></div>'
+      +'<button class="btn line sm" onclick="tutGo(\''+cur.go+'\')">Take me there &#8594;</button></div>'
+      +'<div class="tutvis on">'+tutSvg(cur.k)+'</div>'
+      +'<ol class="tutsteps">'+cur.steps.map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol>'
+      +'</div>';
+  }
+  document.getElementById("actionScreen").innerHTML=h;
+  paintSection();
+}
 
 function renderFeedback(){
  var open=FEEDBACK.filter(function(f){return !f.done;}), done=FEEDBACK.filter(function(f){return f.done;});
