@@ -287,6 +287,39 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .panel.locked .pbody .subadd button,.panel.locked .pbody .qcard button,
 .panel.locked .pbody .ck,.panel.locked .pbody .mile{pointer-events:none;opacity:.55}
 .panel.locked .pbody .stampwrap,.panel.locked .pbody .stampwrap *{pointer-events:auto;opacity:1}
+
+/* ---- one active copy, mirrors elsewhere (18 Dec) ---- */
+.card.mirror{opacity:.78;background:#fbfbfe;border-style:dashed}
+.card.mirror:hover{opacity:1}
+.card.mirror .c3next{background:#f4f4f8}
+.mirrorbar{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 18px;font-size:10.5px;
+ font-weight:700;color:var(--mut);background:#f1f0f7;border-bottom:1px solid var(--line)}
+.mirrorbar b{color:var(--sec)}
+.mirrorbar .go{margin-left:auto;color:var(--sec);font-weight:800}
+
+/* ---- colour by route and line of business (18 Dec) ----
+   "all look same whether they are in cashless whether they are in reimbursement". The left edge
+   and a wash across the identity column now say what kind of claim it is before you read a word. */
+.card.rt-cash   { --rt:#2563eb; --rtbg:#e8f0fe; }
+.card.rt-reimb  { --rt:#0d9488; --rtbg:#e6f2f0; }
+.card.rt-motor  { --rt:#ea580c; --rtbg:#ffedd5; }
+.card.rt-fire   { --rt:#dc2626; --rtbg:#fdeaea; }
+.card.rt-marine { --rt:#0369a1; --rtbg:#e0f2fe; }
+.card.rt-benefit{ --rt:#7c3aed; --rtbg:#f3eeff; }
+.card.rt-travel { --rt:#0891b2; --rtbg:#e0f7fa; }
+.card[class*="rt-"] .c3who{background:linear-gradient(100deg,color-mix(in srgb,var(--rt) 9%,var(--card)) 0,var(--card) 72%)}
+.card[class*="rt-"] .barline{background:var(--rt)}
+.card.c3 .routebadge.cash{background:#e8f0fe;color:#1d4ed8}
+.card.c3 .routebadge.reimb{background:#e6f2f0;color:#0f766e}
+
+/* ---- each stage gets its own hue, so you always know where you are ---- */
+.stagehue-main      { --sec:#4f46e5; --sec2:#7c6cff; --secbg:#eef0ff; }
+.stagehue-balance   { --sec:#b45309; --sec2:#f59e0b; --secbg:#fff4e2; }
+.stagehue-pplegs    { --sec:#7c3aed; --sec2:#a855f7; --secbg:#f3eeff; }
+.stagehue-settled   { --sec:#15803d; --sec2:#22c55e; --secbg:#e8f7ee; }
+.stagehue-rejected  { --sec:#b91c1c; --sec2:#ef4444; --secbg:#fdeaea; }
+.stagehue-ombudsman { --sec:#0f766e; --sec2:#14b8a6; --secbg:#e6f2f0; }
+.stagehue-inadmissible{ --sec:#475569; --sec2:#94a3b8; --secbg:#eef1f6; }
 /* ---- the C3 claim card face (17 Dec) ---- */
 .card.c3 .routebadge{flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;border-radius:6px;
  padding:3px 8px;white-space:nowrap}
@@ -366,14 +399,18 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .mpcls .btn{display:inline-flex;align-items:center;gap:7px}
 .mpid{font-size:10px;font-weight:700;color:var(--mut);background:#f1f1f6;border-radius:6px;padding:1px 6px}
 /* ---- the seven stages ---- */
-/* Monish, 17 Dec: "इन एडमिसेबल की राइट साइड में जो ब्लैंक स्पेस है वो भी हम यूज़ कर सकते हैं".
-   The row was an inline-flex pill that stopped wherever its contents ended. It now spans the
-   width and the seven stages share it evenly, so there is no dead strip on the right. */
-.maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+/* The row spans the width and the seven stages share it evenly, so there is no dead strip on
+   the right. Monish, 18 Dec: the stage icon was being clipped out of sight - the label had no
+   min-width of its own, so on the longest tab the text pushed the icon past the overflow edge.
+   The icon is now a fixed-width flex item that cannot be squeezed, and only the label ellipses. */
+.maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
 .maintabs::-webkit-scrollbar{height:0}
-.maintabs button{flex:1 1 0;min-width:0;justify-content:center;display:flex;align-items:center;
- gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(max-width:1100px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 170px} }
+.maintabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;
+ gap:6px;white-space:nowrap;overflow:hidden;padding-left:10px;padding-right:10px}
+.maintabs button .sic{flex:0 0 auto;margin:0;font-size:13px;line-height:1;opacity:.9}
+.maintabs button .lbt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.maintabs button .cnt{flex:0 0 auto}
+@media(max-width:1250px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 190px} }
 .maintabs button .sic{margin-right:6px;opacity:.85}
 .stagetiles{margin:12px 0 2px}
 /* where a claim moved on to - shown on the CLOSED card, one click to follow it */
@@ -2838,7 +2875,7 @@ function acceptFlagAll(id){
    ===================================================================== */
 var STAGES=[
  {k:"main",        lb:"Main Claim",              ico:"🗂️"},
- {k:"balance",     lb:"Balance in Reimbursement",ico:"↩"},
+ {k:"balance",     lb:"Cashless Balance",        ico:"↩"},
  {k:"pplegs",      lb:"Pre &amp; Post",          ico:"⧉"},
  {k:"settled",     lb:"Settled",                 ico:"✓"},
  {k:"rejected",    lb:"Rejected",                ico:"✕"},
@@ -2858,6 +2895,24 @@ function stagesOf(c){
   if(st==="inadmissible") out.push("inadmissible");
   return out;
 }
+/* Monish, 18 Dec: "the claim card should be active at only one place... it can't be active at
+   two places at one time." Reconciled with his 17 Dec rule that Main Claim must still find every
+   claim: a claim is LISTED everywhere it belongs, but it is ACTIVE in exactly one stage - the
+   first leg that still has work on it. Everywhere else the card is a mirror: subdued, and
+   pointing at the stage that owns it. */
+function activeStageOf(c){
+  c=realClaim(c); if(!c)return "main";
+  var st=curStatus(c);
+  if(st==="inadmissible")return "inadmissible";
+  if(c.lifecycle==="ombudsman")return "ombudsman";
+  if(!legClosed(c,"A"))return "main";
+  if(c.rb&&!legClosed(c,"B"))return "balance";
+  if(c.pp&&!legClosed(c,"P"))return "pplegs";
+  if(st==="reject"||st==="dispute")return "rejected";
+  return "settled";
+}
+function stageLabel(k){ var s=STAGES.filter(function(x){return x.k===k;})[0]; return s?s.lb:k; }
+function isMirror(c,stage){ return isStage(stage)&&activeStageOf(c)!==stage; }
 function stageList(k){
   var L=liveClaims();
   if(k==="main") return L.slice();
@@ -2867,7 +2922,7 @@ function stageList(k){
 /* ---- where a claim has moved on to, shown ON the card and one click away ---- */
 function moveNote(c){
   var bits=[];
-  if(c.rb) bits.push(["balance","Balance in Reimbursement"]);
+  if(c.rb) bits.push(["balance","Cashless Balance"]);
   if(c.pp) bits.push(["pplegs","Pre &amp; Post"]);
   if(!bits.length) return "";
   var mainDone=phaseSettled(c,"A");
@@ -2898,7 +2953,8 @@ function stageTabsHtml(){
   return STAGES.map(function(s){
     var n=stageList(s.k).length;
     return '<button class="'+(MAIN===s.k?"on":"")+'" onclick="setMain(\''+s.k+'\')" title="'+s.lb.replace(/&amp;/g,"&")+'">'
-      +'<span class="sic">'+s.ico+'</span>'+s.lb+'<span class="cnt">'+n+'</span></button>'; }).join("");
+      +'<span class="sic">'+s.ico+'</span><span class="lbt">'+s.lb+'</span>'
+      +'<span class="cnt">'+n+'</span></button>'; }).join("");
 }
 
 /* ---- line-of-business chips. The status pills that used to sit here (Intimation,
@@ -3360,7 +3416,13 @@ function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  /* Monish, 12 Dec: collapsed by default - the client, who the insurer is, and the claim ID.
     Everything else waits for a hover (desktop) or a tap (phone). The content is still in the
     DOM, so search and filtering are unaffected; only its display changes. */
- return '<div class="card c3 s-'+ds+'" data-uid="'+esc(c.uid)+'" onclick="openClaim(\''+esc(c.uid)+'\')"><div class="barline"></div>'
+ var _mir=isMirror(c,MAIN), _act=activeStageOf(c);
+ var _rt=(effRoute(c)==="cashless")?"rt-cash":(isHealth(c)?"rt-reimb":("rt-"+(c.cat||"health")));
+ return '<div class="card c3 '+_rt+(_mir?" mirror":"")+' s-'+ds+'" data-uid="'+esc(c.uid)+'"'
+   +' onclick="'+(_mir?("stageJump('"+esc(_act)+"','"+esc(c.uid)+"')"):("openClaim('"+esc(c.uid)+"')"))+'">'
+   +'<div class="barline"></div>'
+   +(_mir?('<div class="mirrorbar">\u29c9 Mirror \u00b7 this claim is being worked in <b>'
+      +stageLabel(_act)+'</b><span class="go">Open it there \u2192</span></div>'):'')
    +c3Face(c)+moveNote(c)
    +'<div class="cbody"><div class="cbin">'+dates+amts+chips+rel+nb+acts+'</div></div></div>';
  }
@@ -3579,6 +3641,10 @@ var SEC2={desk:"#7c6cff",insights:"#f43f5e",board:"#8b5cf6",workbench:"#14b8a6",
  feedback:"#e11d48",tilescreen:"#8b5cf6",tutorial:"#06b6d4"};
 function paintSection(){
  var m=document.querySelector(".main"); if(!m)return;
+ /* on the board the hue follows the STAGE, not just the screen - Main, Cashless Balance,
+    Pre & Post, Settled, Rejected, Ombudsman and Inadmissible each have their own (18 Dec) */
+ m.className=m.className.replace(/\s*stagehue-[a-z]+/g,"");
+ if((SCREEN==="board"||SCREEN==="workbench")&&isStage(MAIN)) m.className+=" stagehue-"+MAIN;
  var h=NAVHUE[SCREEN]||NAVHUE.board;
  m.style.setProperty("--sec",h[0]); m.style.setProperty("--secbg",h[1]);
  m.style.setProperty("--sec2",SEC2[SCREEN]||h[0]); }
@@ -3598,9 +3664,29 @@ function bandHtml(title,guide,fig,figLabel){
    claim pane is literally the same #panel element moved into place - so there is one claim
    view in the tool, not two that can drift apart. */
 var WB_UID="";
-/* the Workbench follows the same seven stages. It used to mirror the board's single tab, which
-   is why a claim vanished from it the moment its main leg closed (Monish, 17 Dec). */
-function wbList(){ return filtered(); }
+/* Monish, 18 Dec: the Workbench is the DAILY BENCH, not another board. It ignores the board's
+   stage tab entirely and lists every claim that still needs a person this week, across every
+   line of business - health, motor, fire, marine, travel, benefit - with the pre/post and
+   balance legs among them. Parked claims are left out: settled, rejected and inadmissible are
+   finished, and a claim at the Ombudsman answers in months, not days. Soonest deadline first. */
+function wbParked(c){
+  c=realClaim(c);
+  if(!c||c.archived)return true;
+  if(c.onHold)return true;
+  if(c.lifecycle==="ombudsman")return true;
+  var a=activeStageOf(c);
+  return a==="settled"||a==="rejected"||a==="inadmissible";
+}
+function wbList(){
+  var q=(gv("q")||"").toLowerCase().trim();
+  var list=liveClaims().filter(function(c){ return !wbParked(c); });
+  if(q)list=list.filter(function(c){
+    return ((c.nm||"")+" "+(idOf(c)||"")+" "+(c.ins||"")+" "+(c.tpa||"")+" "+(c.d.hosp||"")
+           +" "+(c.d.diag||"")+" "+(c.resp||"")+" "+(c.d.policyNo||"")).toLowerCase().indexOf(q)>=0; });
+  list.sort(function(a,b){ var da=nextDeadline(liveView(a)), db=nextDeadline(liveView(b));
+    return (da?da.left:9999)-(db?db.left:9999); });
+  return list;
+}
 function wbRow(c){
  var ds=dispStatus(c), idv=idOf(c);
  return '<button class="wbrow'+(c.uid===WB_UID?" on":"")+'" data-uid="'+esc(c.uid)+'"'
@@ -3640,9 +3726,11 @@ function renderWorkbench(){
  if(!WB_UID&&list.length)WB_UID=list[0].uid;
  var h='<div class="alist">'
   +bandHtml("Workbench",
-    "Work a claim without losing your place. The list on the left keeps the filters you set on "
-   +"the Board — hover a name to glance at it, click to open it beside the list.",
-    list.length,"claims in this list")
+    "Every claim still being worked, across every line of business — health, motor, fire, "
+   +"marine, travel and benefit, with the pre/post and balance legs among them. Settled, "
+   +"rejected and Ombudsman claims are left out: this is the bench, not the archive. "
+   +"Soonest deadline first.",
+    list.length,"claims on the bench")
   +'<div class="wb"><div class="wblist" id="wblist">'
   +(list.length?list.map(wbRow).join(""):'<div class="empty"><div class="big">🗂️</div><div>No claims match these filters.<br/><span style="font-size:12px;color:var(--mut)">Change them on the Board and come back — the Workbench follows the same filters.</span></div></div>')
   +'</div><div class="wbwork" id="wbwork"></div></div></div>';
@@ -3654,7 +3742,9 @@ function renderWorkbench(){
  wbRelease();
  var host=document.getElementById("wbwork");
  if(host)host.innerHTML='<div class="wbhint"><div class="big">\u2190</div><div>Pick a claim from the list. It opens in the panel on the right, full height.</div></div>';
- if(WB_UID){ try{ openClaim(WB_UID); }catch(e){} } }
+ /* Monish, 18 Dec: arriving at the Workbench used to throw a claim panel open by itself.
+    Nothing opens until a row is clicked; WB_UID is still kept so the row stays highlighted. */
+ }
 /* leaving the Workbench must put the panel back where the rest of the tool expects it */
 function wbRelease(){
  var pel=document.getElementById("panel");
@@ -4768,14 +4858,43 @@ function prePostFromPolicy(c){ return !!prePostSource(c); }
      Only when the main claim is finished and nothing else is outstanding. A partially settled claim
      still has the shortfall as its live problem, so it keeps that status and merely OFFERS pre/post.
    Keeping these apart is what stops 320 closed claims all reading "Pre & Post pending". */
+/* Monish, 18 Dec: "90% केस में ये होता है कि क्लाइंट अगर रीइंबर्समेंट क्लेम के लिए आया है तो उसकी मेन
+   क्लेम फाइल और उसकी प्री एंड पोस्ट... सारे एक ही साथ मेन क्लेम फाइल के साथ सबमिट होते हैं".
+
+   A REIMBURSEMENT file carries the pre and post bills with it, so the pre/post leg can be
+   opened from the start - no waiting for a settlement. One file, one submission, one follow-up,
+   one query thread.
+
+   A CASHLESS claim is still strictly sequential: main -> cashless balance -> pre & post, because
+   the hospital settles with the insurer first and only then is there a balance or a bill to
+   claim. He confirmed that on 18 Dec. */
 function canStartPrePost(c){
  c=realClaim(c); if(!c)return false;
  if(c.kind==="prepost")return false;
  if(c.pp||c.ppNone)return false;
+ /* item 42 still stands, on every route: a claim the insurer rejected outright has no pre/post
+    to raise. Opening the leg early for reimbursement must not quietly undo that. */
+ /* read the claim's own fields, never curStatus() - curStatus asks needsPrePostAnswer, which
+    asks this function, and the pair recurse until the stack dies. */
+ if(c.statusManual==="reject"||c.statusManual==="inadmissible")return false;
+ if(c.d.outcome==="reject")return false;
+ /* nothing recovered means nothing to raise pre/post against. A settled figure of zero is a
+    rejection in all but name; a settled figure that is simply NOT YET KNOWN (null) is not. */
+ if(num(c.d.settled)!=null&&num(c.d.settled)<=0)return false;
+ if(effRoute(c)!=="cashless"&&isHealth(c)){
+   /* reimbursement: the pre/post bills travel with the main file, so the leg opens as soon as
+      the claim is a real claim - no waiting for a settlement */
+   return num(c.d.lodged)!=null||!!(c.d.d_admDate||c.d.admEst);
+ }
  var L=num(c.d.lodged), S2=num(c.d.settled);
  if(L==null||S2==null||!(L>0))return false;
  if(S2<=0)return false;          /* full rejection - item 42 */
  return true;                    /* partial OR full settlement: raising pre/post is allowed */
+}
+/* the combined file: the two legs travel together, so they share a submission and a query cycle */
+function ppTravelsWithMain(c){
+ c=realClaim(c);
+ return !!(c&&c.pp&&effRoute(c)!=="cashless"&&!phaseSettled(c,"A"));
 }
 function needsPrePostAnswer(c){
  if(!canStartPrePost(c))return false;
