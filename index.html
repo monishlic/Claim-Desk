@@ -248,6 +248,41 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .band .fig span{font-size:10.5px;font-weight:700;opacity:.82;letter-spacing:.3px;text-transform:uppercase}
 @media(max-width:760px){ .band .fig{position:static;transform:none;text-align:left;margin-top:9px} }
 
+
+
+/* ---- Message Cards ---- */
+.msgcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+ cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s}
+.msgcard:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(26,33,64,.12);border-color:var(--sec)}
+.msgopen{margin-top:9px;font-size:11px;font-weight:800;color:var(--sec)}
+.msgpanel{margin:14px 0 40px;background:var(--card);border:1px solid var(--sec);border-radius:var(--r);
+ padding:16px 18px 18px;box-shadow:0 10px 30px rgba(26,33,64,.12)}
+.mph{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.mph h3{margin:0 0 4px;font-size:16px;font-weight:800}
+.mph p{margin:0;font-size:12px;color:var(--mut)}
+.mph .btn{margin-left:auto;flex:none}
+.mpbody{white-space:pre-wrap;font:13px/1.75 Inter,system-ui,sans-serif;color:var(--ink);
+ background:#f7f7fb;border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin:12px 0 0;overflow-x:auto}
+.mpfill{margin-top:11px;font-size:11.5px;color:var(--mut)}
+.mpfill code{background:color-mix(in srgb,var(--sec) 12%,var(--card));border:1px solid color-mix(in srgb,var(--sec) 28%,transparent);
+ border-radius:6px;padding:1px 6px;font-size:11px;color:var(--sec);font-weight:700;margin-right:3px}
+.mpcl{margin-top:14px;font-size:12px}
+.mpcls{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 6px}
+.mpnote{display:block;font-size:11px;color:var(--mut);line-height:1.6}
+/* ---- the seven stages ---- */
+.maintabs{flex-wrap:wrap;max-width:100%}
+.maintabs button .sic{margin-right:6px;opacity:.85}
+.stagetiles{margin:12px 0 2px}
+/* where a claim moved on to - shown on the CLOSED card, one click to follow it */
+.movenote{display:flex;align-items:center;gap:8px;margin-top:7px;padding:6px 9px;border-radius:9px;
+ background:color-mix(in srgb,var(--sec) 10%,var(--card));border:1px solid color-mix(in srgb,var(--sec) 32%,transparent);
+ font-size:11px;font-weight:700;color:var(--ink);cursor:pointer;transition:background .12s}
+.movenote:hover{background:color-mix(in srgb,var(--sec) 18%,var(--card))}
+.movenote .mv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--mut)}
+.movenote .mv b{font-weight:800;color:var(--sec)}
+.movenote .go{flex:none;font-weight:800;color:var(--sec)}
+.wbhint{display:grid;place-items:center;gap:8px;min-height:280px;color:var(--mut);font-size:13px;text-align:center}
+.wbhint .big{font-size:30px;opacity:.5}
 /* ---- Tutorial ---- */
 .tutgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(224px,1fr));gap:12px;margin:14px 0 4px}
 .tutcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
@@ -508,7 +543,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .cact .reopen{background:#eef1f6;color:var(--mut)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mut)} .empty .big{font-size:40px;margin-bottom:10px}
 .scrim{position:fixed;inset:0;background:rgba(20,22,40,.42);backdrop-filter:blur(2px);z-index:100;display:none} .scrim.on{display:block}
-.panel{position:fixed;top:0;right:0;height:100%;width:min(760px,100%);background:var(--bg);z-index:101;box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(52vw,980px);min-width:min(100%,560px);background:var(--bg);z-index:101;box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
 .pctx2{padding:11px 16px;border-bottom:1px solid var(--line);background:var(--card)}
 .pctx2 .amts{display:flex;gap:8px;margin:0 0 8px}
 .pctx2 .amts .a{flex:1;min-width:0;background:#f7f7fb;border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}
@@ -710,7 +745,15 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .ptabs button.on{background:#f0eeff;color:var(--acc);border-color:#d9d2ff}
 .ptabs button.done{border-color:#bfe8cd} .ptabs button.done .tcv{color:var(--ok)}
 .ptabs button.lock{opacity:.55} .ptabs .tcv{font-size:10.5px;color:var(--mut)}
-.pbody{overflow:auto;overscroll-behavior:contain;padding:16px 18px 30px;flex:1}
+/* Monish, 17 Dec: "the whole scroll for the chain is in a small window... it hardly shows 3 to 4
+   steps". The panel is now full height on every screen, and the chain itself is given real
+   spacing instead of being packed. */
+.pbody{overflow:auto;overscroll-behavior:contain;padding:18px 22px 44px;flex:1}
+.pbody .stage{margin-bottom:12px}
+.pbody .shead{padding:13px 15px}
+.pbody .sbody{padding:4px 15px 14px}
+.pbody .item{padding:11px 12px;margin-bottom:7px}
+.panel.inline{max-height:none}
 .actabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:4px}
 .actabs button{padding:8px 12px;border-radius:10px;font-weight:700;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .actabs button.on{background:var(--grad);color:#fff;border-color:transparent}
@@ -2276,7 +2319,7 @@ function timeWord(left,d){ if(left<0)return " — <b style='color:var(--bad)'>ov
 function timing(nd){ if(nd.left<0)return " — overdue "+(-nd.left)+"d"; if(nd.left===0)return " — due today"; return " — "+nd.left+"d left"; }
 
 /* views */
-var MAIN="onboard", SUB="all";
+var MAIN="main", SUB="all";
 var SUBS=[["all","All"],["intimation","Intimation"],["collection","Collection Pending"],["submission","Submission Pending"],["inprocess","In Process"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"]];
 function onboardMatch(c,sub){ if(c.lifecycle!=="active"||c.kind==="prepost")return false; if(sub==="all")return true; return curStatus(c)===sub; }
 /* CD-013: every tab is named explicitly. An unrecognised name returns nothing
@@ -2378,6 +2421,7 @@ function fieldMatches(label,qy){
 
 function mainList(main){
  var L=liveClaims();
+ if(isStage(main))return stageList(main);
  if(main==="prepost")return L.filter(function(c){return c.kind==="prepost";});
  if(main==="ppending")return prePostPending();
  /* a claim we accept is not payable is closed, but it is not a settlement and must never be
@@ -2532,7 +2576,7 @@ function load(){ try{ var s=JSON.parse(localStorage.getItem("claimsdesk"));
 function resetData(){ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ if(!confirm("Reload all data fresh from the cloud? (Discards any unsynced local change.)"))return; cloudLoad(); toast("↻ Reloaded from cloud"); return; }
  if(!canReplaceAll())return denyReplace();
  if(!confirm("Reset to the original tracker claims? This clears claims you added and edits made in this browser.")){return;}
- safetyBackup("reset"); try{localStorage.removeItem("claimsdesk");}catch(e){} buildFromSeed(); MAIN="onboard"; SUB="all"; document.getElementById("q").value=""; render(); toast("↻ Reset to the original tracker data"); }
+ safetyBackup("reset"); try{localStorage.removeItem("claimsdesk");}catch(e){} buildFromSeed(); MAIN="main"; SUB="all"; document.getElementById("q").value=""; render(); toast("↻ Reset to the original tracker data"); }
 
 /* =====================================================================
    PHASE 5 - NEEDS ATTENTION (Monish, 11 Dec 2026)
@@ -2656,11 +2700,229 @@ function acceptFlagAll(id){
    audit(c,"attention","Accepted as-is (bulk): "+((flagById(id)||{}).label||id),"",""); });
  save(); render(); toast("✓ "+list.length+" cleared"); }
 
-function mainTabsHtml(){ var t=[["onboard","Onboard",mainList("onboard").length],["settled","Settled",mainList("settled").length],["ombudsman","Ombudsman",mainList("ombudsman").length]];
- var pp=prePostPending().length; if(pp)t.splice(1,0,["ppending","Pre &amp; Post pending",pp]);
- var inad=mainList("inadmissible").length; if(inad||MAIN==="inadmissible")t.push(["inadmissible","Inadmissible",inad]);
- t.push(["attention","Needs Attention",attentionBadge()]);
- return t.map(function(x){return '<button class="'+(MAIN===x[0]?"on":"")+'" onclick="setMain(\''+x[0]+'\')">'+x[1]+'<span class="cnt">'+x[2]+'</span></button>';}).join(""); }
+/* =====================================================================
+   THE SEVEN STAGES  (Monish, 17 Dec 2026)
+
+   "मेन क्लेम में सारे क्लेम होंगे... अगर हम सर्च करें आशीष शाह तो आशीष शाह का क्लेम आना चाहिए
+    मेन क्लेम में... और वहाँ पे लिखा आना चाहिए मेन क्लेम सेटल हो गया है और we have already
+    switched to pre and post"
+
+   A claim does not LEAVE a stage when it moves on. The Main Claim stage holds every claim in
+   the book - health, motor, fire, marine, travel, benefit, cashless, reimbursement, settled,
+   rejected, everything - and a claim that has moved to a balance or a pre/post leg still
+   appears there, carrying a line that says where it went and a button that opens it there.
+   That is the opposite of how the old board worked, where a claim vanished the moment its
+   main leg closed, which is also why it was disappearing from the Workbench.
+
+   Seven stages, his choice of 17 Dec: Main, Balance in Reimbursement, Pre & Post, Settled,
+   Rejected, Ombudsman, Inadmissible.
+   ===================================================================== */
+var STAGES=[
+ {k:"main",        lb:"Main Claim",              ico:"🗂️"},
+ {k:"balance",     lb:"Balance in Reimbursement",ico:"↩"},
+ {k:"pplegs",      lb:"Pre &amp; Post",          ico:"⧉"},
+ {k:"settled",     lb:"Settled",                 ico:"✓"},
+ {k:"rejected",    lb:"Rejected",                ico:"✕"},
+ {k:"ombudsman",   lb:"Ombudsman",               ico:"⚖"},
+ {k:"inadmissible",lb:"Inadmissible",            ico:"⊘"}
+];
+function isStage(k){ return STAGES.some(function(s){return s.k===k;}); }
+
+/* which stages a claim belongs to. A claim can be in several at once - that is the point. */
+function stagesOf(c){
+  var out=["main"], st=curStatus(c);
+  if(c.rb) out.push("balance");
+  if(c.pp) out.push("pplegs");
+  if(claimDone(c)&&st!=="inadmissible") out.push("settled");
+  if(st==="reject"||st==="dispute") out.push("rejected");
+  if(c.lifecycle==="ombudsman") out.push("ombudsman");
+  if(st==="inadmissible") out.push("inadmissible");
+  return out;
+}
+function stageList(k){
+  var L=liveClaims();
+  if(k==="main") return L.slice();
+  return L.filter(function(c){ return stagesOf(c).indexOf(k)>=0; });
+}
+
+/* ---- where a claim has moved on to, shown ON the card and one click away ---- */
+function moveNote(c){
+  var bits=[];
+  if(c.rb) bits.push(["balance","Balance in Reimbursement"]);
+  if(c.pp) bits.push(["pplegs","Pre &amp; Post"]);
+  if(!bits.length) return "";
+  var mainDone=phaseSettled(c,"A");
+  return bits.map(function(b){
+    return '<div class="movenote" onclick="event.stopPropagation();stageJump(\''+b[0]+'\',\''+esc(c.uid)+'\')">'
+      +'<span class="mv">'+(mainDone?"Main claim closed — moved to":"Also running in")+' <b>'+b[1]+'</b></span>'
+      +'<span class="go">Open →</span></div>'; }).join("");
+}
+/* switch the stage AND open the claim there, in one click */
+function stageJump(stage,uid){
+  MAIN=stage; SUB="all";
+  if(SCREEN!=="board"&&SCREEN!=="workbench") SCREEN="board";
+  if(SCREEN==="workbench") WB_UID=uid;
+  render();
+  try{ openClaim(uid); }catch(e){}
+}
+
+/* ---- the tab row ---- */
+function stageTabsHtml(){
+  return STAGES.map(function(s){
+    var n=stageList(s.k).length;
+    return '<button class="'+(MAIN===s.k?"on":"")+'" onclick="setMain(\''+s.k+'\')" title="'+s.lb.replace(/&amp;/g,"&")+'">'
+      +'<span class="sic">'+s.ico+'</span>'+s.lb+'<span class="cnt">'+n+'</span></button>'; }).join("");
+}
+
+/* ---- line-of-business chips. The status pills that used to sit here (Intimation,
+   Collection Pending, Submission Pending, In Process, Query) are gone from the board on
+   Monish's instruction of 17 Dec - they are worklists, and worklists live in the Action
+   Center. What is left is the one filter a board actually needs: which kind of claim. ---- */
+function stageChipsHtml(){
+  if(MAIN==="attention") return attentionChipsHtml();
+  if(!isStage(MAIN)) return "";
+  var L=stageList(MAIN), seen={}, out=[];
+  L.forEach(function(c){ var k=c.cat||"health"; seen[k]=(seen[k]||0)+1; });
+  out.push('<button class="'+(SUB==="all"?"on":"")+'" onclick="setSubtab(\'all\')">All<span class="cnt">'+L.length+'</span></button>');
+  Object.keys(LINES).forEach(function(k){
+    if(!seen[k]) return;
+    out.push('<button class="'+(SUB===k?"on":"")+'" onclick="setSubtab(\''+k+'\')">'+LINES[k].ico+' '+LINES[k].label
+      +'<span class="cnt">'+seen[k]+'</span></button>'); });
+  var cash=L.filter(function(c){return effRoute(c)==="cashless";}).length;
+  var reim=L.length-cash;
+  if(cash) out.push('<button class="'+(SUB==="cashless"?"on":"")+'" onclick="setSubtab(\'cashless\')">Cashless<span class="cnt">'+cash+'</span></button>');
+  if(reim) out.push('<button class="'+(SUB==="reimb"?"on":"")+'" onclick="setSubtab(\'reimb\')">Reimbursement<span class="cnt">'+reim+'</span></button>');
+  return out.join("");
+}
+function stageSubMatch(c,sub){
+  if(!sub||sub==="all") return true;
+  if(sub==="cashless") return effRoute(c)==="cashless";
+  if(sub==="reimb")    return effRoute(c)!=="cashless";
+  if(LINES[sub])       return (c.cat||"health")===sub;
+  return curStatus(c)===sub;                /* old status subtabs still work if something calls them */
+}
+
+/* =====================================================================
+   SEVEN TILES PER STAGE, TWO FIGURES EACH
+   "7 टाइल्स चाहिए... हर एक टाइल्स 2-2 स्टैट्स... टोटल 14"
+   Front is the count, the back is the money. dTile already turns over.
+   Every figure is one the claims desk would actually ask for.
+   ===================================================================== */
+function sSum(list,f){ var t=0; list.forEach(function(c){ t+=(num(f(c))||0); }); return t; }
+function stageTiles(k,L){
+  var t=[], A="var(--acc)", OK="var(--ok)", WARN="var(--warn)", BAD="var(--bad)", VI="#7c3aed";
+  function open(c){ return !claimDone(c); }
+  if(k==="main"){
+    var act=L.filter(function(c){return c.lifecycle==="active";});
+    var cash=L.filter(function(c){return effRoute(c)==="cashless";});
+    var reim=L.filter(function(c){return effRoute(c)!=="cashless";});
+    var done=L.filter(function(c){return claimDone(c);});
+    var disp=L.filter(function(c){return curStatus(c)==="dispute"||curStatus(c)==="reject";});
+    var moved=L.filter(function(c){return c.rb||c.pp;});
+    t=[["claims","Every claim",L.length,sSum(L,function(c){return totalLodged(c);}),"lodged",A],
+       ["open","Still open",act.length,sSum(act,function(c){return totalLodged(c);}),"at stake",WARN],
+       ["cashless","Cashless",cash.length,sSum(cash,function(c){return totalLodged(c);}),"lodged","#2563eb"],
+       ["reimb","Reimbursement",reim.length,sSum(reim,function(c){return totalLodged(c);}),"lodged","#0d9488"],
+       ["closed","Closed",done.length,sSum(done,function(c){return totalSettled(c);}),"settled",OK],
+       ["fight","Rejected or disputed",disp.length,sSum(disp,function(c){return totalDed(c);}),"held back",BAD],
+       ["moved","Moved to another leg",moved.length,sSum(moved,function(c){return (c.rb?num(c.rb.lodged)||0:0)+(c.pp?num(c.pp.lodged)||0:0);}),"in those legs",VI]];
+  } else if(k==="balance"){
+    var bo=L.filter(function(c){return c.rb&&!phaseSettled(c,"B");});
+    var bs=L.filter(function(c){return c.rb&&phaseSettled(c,"B");});
+    t=[["bl","Balance legs",L.length,sSum(L,function(c){return c.rb?num(c.rb.lodged):0;}),"claimed again",A],
+       ["bopen","Still open",bo.length,sSum(bo,function(c){return c.rb?num(c.rb.lodged):0;}),"outstanding",WARN],
+       ["bdone","Recovered",bs.length,sSum(bs,function(c){return c.rb?num(c.rb.settled):0;}),"recovered",OK],
+       ["bfrom","Short-paid cashless",L.filter(function(c){return c.route==="cashless";}).length,
+         sSum(L,function(c){return cashlessShortfall(c);}),"short-paid","#2563eb"],
+       ["bsub","Submitted",L.filter(function(c){return submittedToInsurer(phaseView(c,"B"));}).length,
+         sSum(L,function(c){return submittedToInsurer(phaseView(c,"B"))?(c.rb?num(c.rb.lodged):0):0;}),"with the insurer",VI],
+       ["blate","Overdue",L.filter(function(c){var d=nextDeadline(phaseView(c,"B"));return d&&d.left<0;}).length,
+         sSum(L.filter(function(c){var d=nextDeadline(phaseView(c,"B"));return d&&d.left<0;}),function(c){return c.rb?num(c.rb.lodged):0;}),"late",BAD],
+       ["brate","Recovery",(function(){var l=sSum(L,function(c){return c.rb?num(c.rb.lodged):0;});
+         var s=sSum(L,function(c){return c.rb?num(c.rb.settled):0;}); return l?Math.round(s/l*100)+"%":"—";})(),
+         sSum(L,function(c){return c.rb?((num(c.rb.lodged)||0)-(num(c.rb.settled)||0)):0;}),"still short",OK]];
+  } else if(k==="pplegs"){
+    var po=L.filter(function(c){return !phaseSettled(c,"P");});
+    var ps=L.filter(function(c){return phaseSettled(c,"P");});
+    var mainClosed=L.filter(function(c){return phaseSettled(c,"A");});
+    t=[["pl","Pre &amp; post legs",L.length,sSum(L,function(c){return c.pp?num(c.pp.lodged):0;}),"claimed",A],
+       ["popen","Still open",po.length,sSum(po,function(c){return c.pp?num(c.pp.lodged):0;}),"outstanding",WARN],
+       ["pdone","Settled",ps.length,sSum(ps,function(c){return c.pp?num(c.pp.settled):0;}),"settled",OK],
+       ["ppre","Pre-hospitalisation",L.filter(function(c){return c.pp&&num(c.pp.pre);}).length,
+         sSum(L,function(c){return c.pp?num(c.pp.pre):0;}),"before admission","#2563eb"],
+       ["ppost","Post-hospitalisation",L.filter(function(c){return c.pp&&num(c.pp.post);}).length,
+         sSum(L,function(c){return c.pp?num(c.pp.post):0;}),"after discharge","#0d9488"],
+       ["phand","Main claim already closed",mainClosed.length,sSum(mainClosed,function(c){return c.pp?num(c.pp.lodged):0;}),"riding on alone",VI],
+       ["plate","Overdue",L.filter(function(c){var d=nextDeadline(phaseView(c,"P"));return d&&d.left<0;}).length,
+         sSum(L.filter(function(c){var d=nextDeadline(phaseView(c,"P"));return d&&d.left<0;}),function(c){return c.pp?num(c.pp.lodged):0;}),"late",BAD]];
+  } else if(k==="settled"){
+    var lg=L.filter(function(c){return (legitDedOf(c)||0)>0;});
+    var full=L.filter(function(c){return (totalDed(c)||0)<=0;});
+    var part=L.filter(function(c){return (totalDed(c)||0)>0;});
+    var ct=L.filter(function(c){return (contestedOf(c)||0)>0;});
+    var lo=sSum(L,function(c){return totalLodged(c);}), se=sSum(L,function(c){return totalSettled(c);});
+    t=[["sc","Settled claims",L.length,se,"paid out",OK],
+       ["slg","With a legitimate deduction",lg.length,sSum(lg,function(c){return legitDedOf(c);}),"legitimately cut",VI],
+       ["sfull","Paid in full",full.length,sSum(full,function(c){return totalSettled(c);}),"paid in full",OK],
+       ["spart","Short-paid",part.length,sSum(part,function(c){return totalDed(c);}),"deducted",WARN],
+       ["sct","Still arguable",ct.length,sSum(ct,function(c){return contestedOf(c);}),"recoverable",BAD],
+       ["srate","Recovery",lo?(Math.round(se/lo*1000)/10)+"%":"—",lo,"claimed in all",A],
+       ["stat","Average settlement time",(function(){var n=0,s=0;L.forEach(function(c){var a=parseDate(c.d.submDate),b=parseDate(c.d.setlDate);
+          if(a&&b){s+=daysBetween(a,b);n++;}}); return n?Math.round(s/n)+"d":"—";})(),
+         L.filter(function(c){return c.d.setlDate;}).length,"with a settlement date","#2563eb"]];
+  } else if(k==="rejected"){
+    var rec=L.filter(function(c){return (contestedOf(c)||0)>0;});
+    var lad=L.filter(function(c){return escOf&&escOf(c);});
+    var ov=L.filter(function(c){var d=escDue&&escDue(c); return d&&d.left<0;});
+    t=[["rc","Rejected or disputed",L.length,sSum(L,function(c){return totalLodged(c);}),"was claimed",BAD],
+       ["rrec","Recoverable",rec.length,sSum(rec,function(c){return contestedOf(c);}),"worth chasing",WARN],
+       ["rlegit","Accepted as correct",L.filter(function(c){return (legitDedOf(c)||0)>0;}).length,
+         sSum(L,function(c){return legitDedOf(c);}),"accepted",VI],
+       ["rlad","On the escalation ladder",lad.length,sSum(lad,function(c){return contestedOf(c);}),"being fought",A],
+       ["rlate","Past a deadline",ov.length,sSum(ov,function(c){return contestedOf(c);}),"at risk",BAD],
+       ["romb","Gone to the Ombudsman",L.filter(function(c){return c.lifecycle==="ombudsman";}).length,
+         sSum(L.filter(function(c){return c.lifecycle==="ombudsman";}),function(c){return contestedOf(c);}),"before the Ombudsman","#0d9488"],
+       ["rsil","Gone quiet",L.filter(function(c){return silentDays(c)>=silenceLimit(c);}).length,
+         sSum(L.filter(function(c){return silentDays(c)>=silenceLimit(c);}),function(c){return totalLodged(c);}),"with no reply","#64748b"]];
+  } else if(k==="ombudsman"){
+    t=[["oc","Cases",L.length,sSum(L,function(c){return contestedOf(c);}),"in dispute",A],
+       ["ofile","Papers filed",L.filter(function(c){return itemDone(c,findItem("m_ombudsman"));}).length,
+         sSum(L.filter(function(c){return itemDone(c,findItem("m_ombudsman"));}),function(c){return contestedOf(c);}),"filed",VI],
+       ["owait",'Awaiting a hearing',L.filter(function(c){return c.d.omb_date&&!c.d.g_final;}).length,
+         sSum(L,function(c){return totalLodged(c);}),"was claimed",WARN],
+       ["oaward","Awarded",L.filter(function(c){return (num(c.d.settled)||0)>0;}).length,
+         sSum(L,function(c){return totalSettled(c);}),"recovered so far",OK],
+       ["oage","Longest running",(function(){var m=0;L.forEach(function(c){var d=parseDate(c.d.omb_date);
+          if(d){var g=daysBetween(d,TODAY); if(g>m)m=g;}}); return m?m+"d":"—";})(),
+         L.filter(function(c){return c.d.omb_date;}).length,"with a filing date","#64748b"],
+       ["olate","Past a rung deadline",L.filter(function(c){var d=escDue&&escDue(c);return d&&d.left<0;}).length,
+         sSum(L.filter(function(c){var d=escDue&&escDue(c);return d&&d.left<0;}),function(c){return contestedOf(c);}),"at risk",BAD],
+       ["owin","Recovery so far",(function(){var l=sSum(L,function(c){return totalLodged(c);}),s=sSum(L,function(c){return totalSettled(c);});
+          return l?Math.round(s/l*100)+"%":"—";})(), sSum(L,function(c){return contestedOf(c);}),"still outstanding",OK]];
+  } else {                                   /* inadmissible */
+    t=[["ic","Not payable",L.length,sSum(L,function(c){return totalLodged(c);}),"was claimed",A],
+       ["inp","Written off",L.filter(function(c){return (notPayableOf(c)||0)>0;}).length,
+         sSum(L,function(c){return notPayableOf(c);}),"not payable",VI],
+       ["icash","Cashless",L.filter(function(c){return effRoute(c)==="cashless";}).length,
+         sSum(L.filter(function(c){return effRoute(c)==="cashless";}),function(c){return totalLodged(c);}),"lodged","#2563eb"],
+       ["ireim","Reimbursement",L.filter(function(c){return effRoute(c)!=="cashless";}).length,
+         sSum(L.filter(function(c){return effRoute(c)!=="cashless";}),function(c){return totalLodged(c);}),"lodged","#0d9488"],
+       ["ipart","Partly paid anyway",L.filter(function(c){return (num(c.d.settled)||0)>0;}).length,
+         sSum(L,function(c){return totalSettled(c);}),"still paid",OK],
+       ["iins","Insurers involved",(function(){var s={};L.forEach(function(c){if(c.ins)s[c.ins]=1;});return Object.keys(s).length;})(),
+         sSum(L,function(c){return totalLodged(c);}),"across them","#64748b"],
+       ["iyear","This year",L.filter(function(c){var d=parseDate(c.d.setlDate)||parseDate(c.d.d_admDate);
+          return d&&d.getFullYear()===TODAY.getFullYear();}).length,
+         sSum(L,function(c){return totalDed(c);}),"deducted",WARN]];
+  }
+  return '<div class="kpis stagetiles" data-min="190">'
+    + t.map(function(x){ return dTile("st_"+k+"_"+x[0],x[1],x[2],x[3],x[4],x[5]); }).join("")
+    + '</div>';
+}
+
+/* the board's tab row is the seven stages (Monish, 17 Dec). Needs Attention left the board
+   entirely - it is a worklist, and worklists live in the Action Center. */
+function mainTabsHtml(){ return stageTabsHtml(); }
 var ATT_MODE="now", ATT_FLAG="", ATT_ALLCLEAR=false;
 function setAttMode(m){ ATT_MODE=m; ATT_FLAG=""; render(); }
 function setAttFlag(f){ ATT_FLAG=(ATT_FLAG===f?"":f); render(); }
@@ -2688,7 +2950,7 @@ function attentionChipsHtml(){
    h+='</div>'; }
  if(ATT_FLAG&&ATT_MODE==="old") h+='<div class="subadd" style="margin-top:7px"><button onclick="acceptFlagAll(\''+ATT_FLAG+'\')">\u2713 Accept as-is on all '+counts[ATT_FLAG]+'</button></div>';
  return h; }
-function subTabsHtml(){ if(MAIN==="attention")return attentionChipsHtml(); if(MAIN!=="onboard")return ""; return SUBS.map(function(v){ var n=liveClaims().filter(function(c){return onboardMatch(c,v[0]);}).length; return '<button class="'+(SUB===v[0]?"on":"")+'" onclick="setSubtab(\''+v[0]+'\')">'+v[1]+'<span class="cnt">'+n+'</span></button>'; }).join(""); }
+function subTabsHtml(){ return stageChipsHtml(); }
 function setMain(m){ MAIN=m; SUB="all";
  if(needsFullData("board",m)&&!FULL_LOADED){ ensureFullData(render); toast("Loading the full history…"); }
  render(); }
@@ -2749,8 +3011,8 @@ function kpiHtml(){ var LV=liveClaims(); var n=mainClaimCount(); var active=main
      +x[1]+'</b> '+x[2]+'</button>'; }).join("")+'</div>'; }
 /* each tile now takes you to what it counts, rather than just reporting it */
 function kpiGo(what){
- if(what==="all"){ clearFilters(); MAIN="onboard"; SUB="all"; setScreen("board"); toast("Showing every claim on the board"); return; }
- if(what==="board"){ clearFilters(); MAIN="onboard"; SUB="all"; setScreen("board"); return; }
+ if(what==="all"){ clearFilters(); MAIN="main"; SUB="all"; setScreen("board"); toast("Showing every claim on the board"); return; }
+ if(what==="board"){ clearFilters(); MAIN="main"; SUB="all"; setScreen("board"); return; }
  if(what==="money"){ DASHTAB="financial"; setScreen("dash"); return; }
  setScreen("actions",what);   /* waiting-for-me and overdue are Action Center lists */
 }
@@ -2773,7 +3035,9 @@ function paintFilters(){
  if(btn)btn.className="btn line fbtn"+(n?" has":""); }
 function clearFilters(){ ["q","fRoute","fStatus","fIns","fResp"].forEach(function(id){ var e=document.getElementById(id); if(e)e.value=""; }); render(); }
 function filtered(){ var q=(gv("q")||"").toLowerCase(); var fr=gv("fRoute"), fst=gv("fStatus"), fi=gv("fIns"), fp=gv("fResp"), so=gv("fSort");
- var list=mainList(MAIN); if(MAIN==="onboard")list=list.filter(function(c){return onboardMatch(c,SUB);});
+ var list=mainList(MAIN);
+ if(isStage(MAIN))list=list.filter(function(c){return stageSubMatch(c,SUB);});
+ else if(MAIN==="onboard")list=list.filter(function(c){return onboardMatch(c,SUB);});
  if(fr)list=list.filter(function(c){return c.route===fr;});
  if(fst)list=list.filter(function(c){return dispStatus(c)===fst;});
  if(fi)list=list.filter(function(c){return c.ins===fi;});
@@ -2871,7 +3135,7 @@ function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  return '<div class="card s-'+ds+'" data-uid="'+esc(c.uid)+'"><div class="barline"></div>'
    +'<div class="chead"><div class="ctop"><div class="ring" style="--p:'+pr.pct+'"><i>'+pr.dn+'/'+pr.tot+'</i></div>'
    +'<div class="cname"><div class="nm" onclick="'+nameClick+'">'+esc(c.nm)+polName+'</div></div>'
-   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'+insrow+idrow+'</div>'
+   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'+insrow+idrow+moveNote(c)+'</div>'
    +'<div class="cbody"><div class="cbin">'+((c.d.diag||c.diag)?'<div class="sub">'+esc(c.d.diag||c.diag)+'</div>':'')
    +dates+amts+chips+rel+nb+acts+'</div></div></div>'; }
 /* =====================================================================
@@ -3099,6 +3363,8 @@ function bandHtml(title,guide,fig,figLabel){
    claim pane is literally the same #panel element moved into place - so there is one claim
    view in the tool, not two that can drift apart. */
 var WB_UID="";
+/* the Workbench follows the same seven stages. It used to mirror the board's single tab, which
+   is why a claim vanished from it the moment its main leg closed (Monish, 17 Dec). */
 function wbList(){ return filtered(); }
 function wbRow(c){
  var ds=dispStatus(c), idv=idOf(c);
@@ -3143,10 +3409,13 @@ function renderWorkbench(){
   +'</div><div class="wbwork" id="wbwork"></div></div></div>';
  document.getElementById("actionScreen").innerHTML=h;
  /* move the one and only claim panel into the work area */
- var pel=document.getElementById("panel"), host=document.getElementById("wbwork");
- if(pel&&host){ host.appendChild(pel); pel.classList.add("inline"); pel.classList.add("on"); }
- if(WB_UID){ PANEL_UID=WB_UID; drawPanel(); }
- else if(pel)pel.innerHTML='<div class="empty"><div class="big">←</div><div>Pick a claim from the list.</div></div>'; }
+ /* Monish, 17 Dec: the claim opens in the right-hand panel from EVERY screen. It used to be
+    placed inline here, inside a box capped at 100vh-230px, which is the cramped little scrolling
+    window he photographed - the chain showed three steps at a time. */
+ wbRelease();
+ var host=document.getElementById("wbwork");
+ if(host)host.innerHTML='<div class="wbhint"><div class="big">\u2190</div><div>Pick a claim from the list. It opens in the panel on the right, full height.</div></div>';
+ if(WB_UID){ try{ openClaim(WB_UID); }catch(e){} } }
 /* leaving the Workbench must put the panel back where the rest of the tool expects it */
 function wbRelease(){
  var pel=document.getElementById("panel");
@@ -3629,7 +3898,7 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
      bd.innerHTML=bandHtml("Board",
        "Every claim the desk is carrying. Hover a card to see the detail without opening it; "
       +"the colour on its left edge is the claim's status.",
-       live,"claims on the board"+(need?(" \u00b7 "+need+" need attention"):"")); })(); document.getElementById("kpis").innerHTML=kpiHtml();
+       live,"claims on the board"+(need?(" \u00b7 "+need+" need attention"):"")); })(); document.getElementById("kpis").innerHTML=(isStage(MAIN)?stageTiles(MAIN,stageList(MAIN)):kpiHtml());
    var rs=document.getElementById("fResp"); if(rs.options.length<=1){ var staff={}; CLAIMS.forEach(function(c){if(c.resp)staff[c.resp]=1;}); Object.keys(staff).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;rs.appendChild(o);}); }
    var is=document.getElementById("fIns"); if(is&&is.options.length<=1){ var ins={}; CLAIMS.forEach(function(c){if(c.ins)ins[c.ins]=1;}); Object.keys(ins).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;is.appendChild(o);}); }
    var list=filtered(), b=document.getElementById("board"), tot=mainList(MAIN).length;
@@ -5626,19 +5895,76 @@ function msgSectionHtml(c){
    +'<div style="font-size:11px;color:var(--mut);margin-top:3px">'+esc(m.when)+'</div></div>'; }).join("");
  h+='</div>'; return h;
 }
+
+/* =====================================================================
+   MESSAGE CARDS, made to work (Monish, 17 Dec)
+   "it's non-clickable, non-responsive, I am clicking on this but no response."
+   He was right - they were plain divs with no handler at all. A card now opens: the whole
+   message, every placeholder it will fill, a copy button, and a line of claims to send it on.
+   Picking a claim fills the placeholders from that claim and copies it, ready to paste into
+   WhatsApp. Nothing is ever sent by the tool.
+   ===================================================================== */
+var MSG_OPEN=0;
+function msgById(n){ return MSGCARDS.filter(function(m){return m.n===n;})[0]; }
+function openMsgCard(n){ MSG_OPEN=(MSG_OPEN===n?0:n); renderCards();
+  if(MSG_OPEN){ var el=document.getElementById("msg-"+n); if(el&&el.scrollIntoView)
+    try{ el.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){} } }
+function msgFill(body,c){
+  if(!c) return body;
+  var v=liveView(c), d=c.d||{};
+  var map={client_name:c.nm,name:c.nm,company:c.ins||"the insurer",claim_id:idOf(c)||"",
+    hospital:d.hosp||"the hospital",veh_reg:d.veh_reg||"",premises:d.premises||"",
+    consignment:d.consign||"",lodged:money(num(d.lodged)||0),settled:money(num(d.settled)||0),
+    deduction:money(num(d.ded)||0),
+    collect_by:(function(){ var dl=(deadlines(v)||[]).filter(function(x){return /Claim Papers/i.test(x.label);})[0];
+      return dl?fmtDate(dl.due):"as soon as you can"; })()};
+  return body.replace(/\{\{(\w+)\}\}/g,function(all,k){ return map[k]!=null&&map[k]!==""?map[k]:all; });
+}
+function msgPlaceholders(body){
+  var out={},m,re=/\{\{(\w+)\}\}/g;
+  while((m=re.exec(body))!==null)out[m[1]]=1;
+  return Object.keys(out);
+}
+function copyMsg(n,uid){
+  var m=msgById(n); if(!m)return;
+  var c=uid?byId(uid):null;
+  var txt=msgFill(m.b,c);
+  function done(){ toast(c?("\u2713 Copied, filled in for "+c.nm):"\u2713 Message copied"); }
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){waFallback(txt);}); return; } }catch(e){}
+  waFallback(txt);
+}
+function msgPanelHtml(m){
+  var ph=msgPlaceholders(m.b);
+  var cands=liveClaims().filter(function(c){ return m.line==="all"||(c.cat||"health")===m.line; }).slice(0,8);
+  return '<div class="msgpanel" id="msg-'+m.n+'">'
+   +'<div class="mph"><div><h3>'+esc(m.t)+'</h3>'
+   +'<p>Sent when: '+esc(m.when)+(m.blank?' \u00b7 this one is deliberately blank, you write it':'')+'</p></div>'
+   +'<button class="btn line sm" onclick="event.stopPropagation();copyMsg('+m.n+')">Copy as written</button></div>'
+   +'<pre class="mpbody">'+esc(m.b)+'</pre>'
+   +(ph.length?('<div class="mpfill"><b>It fills in by itself:</b> '+ph.map(function(k){return '<code>'+esc(k)+'</code>';}).join(" ")+'</div>'):'')
+   +(cands.length?('<div class="mpcl"><b>Send it on a claim</b><div class="mpcls">'
+      +cands.map(function(c){ return '<button class="btn line sm" onclick="event.stopPropagation();copyMsg('+m.n+',\''+esc(c.uid)+'\')">'
+        +esc(c.nm)+'</button>'; }).join("")
+      +'</div><span class="mpnote">Picking a claim fills the names, dates and figures in and copies it. Nothing is ever sent by the tool \u2014 you paste and send it yourself.</span></div>'):'')
+   +'</div>';
+}
+
 function renderCards(){
  var h='<div class="alist"><div class="ahead"><div class="ic">✉</div><div><h2>Message Cards</h2><p>The 15 ready-written messages. Open any claim to send one with its details already filled in.</p></div></div>';
  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">';
  h+=MSGCARDS.map(function(m){ var ic={health:"🏥",motor:"🚗",fire:"🔥",marine:"🚢",all:"◆"}[m.line];
-  return '<div class="stage" style="margin:0"><div class="sbody" style="display:block;padding:13px 14px">'
+  return '<div class="msgcard" onclick="openMsgCard('+m.n+')" title="Read it, copy it, or send it on a claim"><div class="sbody" style="display:block;padding:13px 14px">'
    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><span style="width:24px;height:24px;border-radius:7px;background:var(--acc);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center">'+m.n+'</span>'
    +'<span style="font-size:11px;color:var(--mut)">'+ic+' '+(m.line==="all"?"all lines":m.line)+'</span>'
    +(m.blank?'<span style="margin-left:auto;font-size:9.5px;font-weight:800;background:#fff2b8;color:#8a6410;border-radius:20px;padding:1px 7px">BLANK</span>':'')+'</div>'
    +'<div style="font-weight:800;font-size:13.5px">'+esc(m.t)+'</div>'
    +'<div style="font-size:11.5px;color:var(--mut);margin-top:3px">Sent when: '+esc(m.when)+'</div>'
    +'<div style="font-size:11.5px;color:var(--mut);margin-top:7px;max-height:54px;overflow:hidden">'+esc(m.b.slice(0,150))+'…</div>'
+   +'<div class="msgopen">Read it →</div>'
    +'</div></div>'; }).join("");
- h+='</div></div>'; document.getElementById("actionScreen").innerHTML=h;
+ h+='</div>';
+ var om=MSG_OPEN?msgById(MSG_OPEN):null; if(om)h+=msgPanelHtml(om);
+ h+='</div>'; document.getElementById("actionScreen").innerHTML=h;
 }
 
 /* =====================================================================
@@ -6544,7 +6870,7 @@ function tileClaims(id){
    the front, money on the back - and "Open" takes you to a section of its own holding those
    claims. The old tile unfolded a paragraph underneath itself on the dashboard, which he
    rejected outright: "it opens a paragraph below which is not making any sense". */
-function dTile(id,label,count,amount,sub,color){
+function dTile(id,label,count,amount,sub,color,backLab){
  var flipped=!!TILE_FLIP[id];
  return '<div class="ftile" data-t="'+id+'" onclick="flipTile(\''+id+'\')" title="Click to turn the tile over">'
   +'<div class="ftin'+(flipped?" on":"")+'">'
@@ -7189,7 +7515,7 @@ function showImportConfirm(rep,fname){
 function confirmImport(){ if(!PENDING_IMPORT)return;
  if(!canReplaceAll())return denyReplace();
  safetyBackup("import");
- CLAIMS=PENDING_IMPORT; PENDING_IMPORT=null; save(); closeAll(); SCREEN="board"; MAIN="onboard"; SUB="all"; render(); toast("✓ Imported — "+CLAIMS.length+" cards now loaded"); }
+ CLAIMS=PENDING_IMPORT; PENDING_IMPORT=null; save(); closeAll(); SCREEN="board"; MAIN="main"; SUB="all"; render(); toast("✓ Imported — "+CLAIMS.length+" cards now loaded"); }
 function dlBlob(blob,name){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},200); }
 function ymd(){ var d=new Date(); return d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2); }
 function pickRestoreJSON(){ document.getElementById("jsonFile").click(); }
@@ -7198,7 +7524,7 @@ function onRestoreJSON(input){ var f=input.files&&input.files[0]; input.value=""
    if(!canReplaceAll()){ denyReplace(); return; }
    if(!confirm("Restore "+arr.length+" claims from this backup? This replaces the current list"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" and uploads them to the cloud for everyone.":"."))) return;
    safetyBackup("restore");
-   CLAIMS=arr.map(migrate); if(o.products&&o.products.length){ PRODUCTS=o.products; saveProducts(); } save(); MAIN="onboard"; SUB="all"; render(); toast("↺ Restored "+CLAIMS.length+" claims"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" → syncing to cloud":""));
+   CLAIMS=arr.map(migrate); if(o.products&&o.products.length){ PRODUCTS=o.products; saveProducts(); } save(); MAIN="main"; SUB="all"; render(); toast("↺ Restored "+CLAIMS.length+" claims"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" → syncing to cloud":""));
  }catch(err){ alert("Couldn’t read that backup: "+err.message); } };
  rd.onerror=function(){ alert("Could not read the file."); }; rd.readAsText(f); }
 function downloadBackupJSON(){ var slim=backupClaims();
