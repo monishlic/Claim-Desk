@@ -251,6 +251,42 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 
 
 
+
+.capnote{margin:8px 0 10px;background:var(--okbg);border:1px solid #c6ead4;border-radius:10px;
+ padding:9px 12px;font-size:11.5px;color:#15803d;line-height:1.6}
+.capnote b{font-weight:800}
+.capnote span{display:block;color:var(--mut);font-weight:600;margin-top:3px;font-size:11px}
+/* ---- closing a claim: the gate, the advice, and the stamp ---- */
+.gatemiss{margin:10px 0 2px;background:var(--badbg);border:1px solid #f3d2d2;border-radius:11px;
+ padding:10px 13px;font-size:12px;color:#991b1b;line-height:1.6}
+.gatemiss ul{margin:7px 0 0 18px}
+.gatemiss li{margin-bottom:4px;font-weight:700}
+.gatemiss li i{font-style:normal;font-weight:600;color:#b45309}
+.gatemiss li .btn{margin-left:6px;padding:1px 8px;font-size:10.5px}
+.gateok{margin:10px 0 2px;background:var(--okbg);border:1px solid #c6ead4;border-radius:11px;
+ padding:9px 13px;font-size:12px;color:#15803d;font-weight:700}
+.subadd button.off{background:#e9e9f0;color:#9aa0b0;cursor:not-allowed}
+.advise{margin:10px 0 2px;background:#fff4e2;border:1px solid #f3e0c0;border-radius:11px;
+ padding:11px 13px;font-size:12px;color:#92400e;line-height:1.65}
+.adviseact{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+/* the stamp */
+.stampwrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;
+ border-radius:13px;padding:13px 16px;border:1px solid var(--line);background:var(--card)}
+.stampwrap.ok{background:var(--okbg);border-color:#c6ead4}
+.stampwrap.bad{background:var(--badbg);border-color:#f3d2d2}
+.stampwrap.warn{background:var(--warnbg);border-color:#f3e0c0}
+.stamp{flex:none;font-size:15px;font-weight:900;letter-spacing:2px;padding:7px 16px;border-radius:9px;
+ border:2.5px solid currentColor;transform:rotate(-3deg);opacity:.85}
+.stampwrap.ok .stamp{color:#15803d} .stampwrap.bad .stamp{color:#b91c1c} .stampwrap.warn .stamp{color:#b45309}
+.stamptx{flex:1;min-width:160px;font-size:12.5px;line-height:1.55}
+.stamptx b{display:block;font-weight:800}
+.stamptx span{color:var(--mut);font-size:11.5px}
+.stampact{display:flex;gap:8px;flex-wrap:wrap}
+/* locked: everything below the stamp is read-only until it is reopened */
+.panel.locked .pbody input,.panel.locked .pbody select,.panel.locked .pbody textarea,
+.panel.locked .pbody .subadd button,.panel.locked .pbody .qcard button,
+.panel.locked .pbody .ck,.panel.locked .pbody .mile{pointer-events:none;opacity:.55}
+.panel.locked .pbody .stampwrap,.panel.locked .pbody .stampwrap *{pointer-events:auto;opacity:1}
 /* ---- the C3 claim card face (17 Dec) ---- */
 .card.c3 .routebadge{flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;border-radius:6px;
  padding:3px 8px;white-space:nowrap}
@@ -4314,7 +4350,7 @@ function remarksBarHtml(c){ var cm=c.cm||[]; var list=cm.length?cm.slice().rever
  if(!open) return '<div class="remtog" onclick="toggleRemarks()">💬 Remarks — tap to add</div>';
  return '<div class="remhd" style="cursor:pointer" onclick="toggleRemarks()">💬 Remarks'+(cm.length?' ('+cm.length+')':'')+' <span style="font-weight:600;color:var(--mut);font-size:11px">· tap to fold</span></div><div class="remlist">'+list+'</div><div class="addcmt"><input id="cmin" placeholder="Add a remark…" onkeydown="if(event.key===\'Enter\')addComment()"/><button class="btn sm" onclick="addComment()">Add</button></div>'; }
 var PANEL_STEP="";
-function keyDetailsHtml(c){ return '<div class="stephd">✎ Key details</div><div class="stepsub">Editable — amounts recalculate live</div>'
+function keyDetailsHtml(c){ return '<div class="stephd">✎ Key details</div><div class="stepsub">Editable — amounts recalculate live</div>'+captureNoteHtml(c)
    +editField(c,"nm",c.cat==="motor"?"Insured / Owner Name":"Patient Name","text")+editField(c,"id","Claim & Intimation ID","text")+editField(c,"polLink","Policy Copy link (optional)","text")
    +'<div class="two">'+editField(c,"route","Route","route")+editField(c,"resp","Responsible","staff")+'</div>'
    +'<div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div>'
@@ -4346,7 +4382,81 @@ function claimProduct(c){ return (typeof prodById==="function"&&c.d.productId)?p
 function setClaimProduct(v){ var c=byId(PANEL_UID); if(!c)return; c.d.productId=v||""; var p=claimProduct(c); if(p&&!c.ins)c.ins=p.insurer; save(); drawCoverage(); drawPanel(); scheduleRender(); }
 function setCov(k,v,type){ var c=byId(PANEL_UID); if(!c)return; c.d.cov=c.d.cov||{}; if(type==="num")c.d.cov[k]=(v===""?null:covNum(v)); else c.d.cov[k]=v; save(); drawCoverage(); }
 function covIn(cov,k,label,type){ var v=cov[k]==null?"":cov[k]; return '<div class="fld"><label>'+label+'</label><input '+(type==="num"?'type="number" ':'')+'value="'+esc(v)+'" onchange="setCov(\''+k+'\',this.value,\''+(type||"text")+'\')"/></div>'; }
+/* =====================================================================
+   AUTO-CAPTURE  (Monish, 17 Dec)
+   "डिटेल्स में... बेसिक पॉलिसी डिटेल्स वगैरह सब कैप्चर नहीं हो रही है, और पॉलिसी कवर की डिटेल्स
+    में भी बहुत कुछ कैप्चर नहीं हो रहा है, ऑटोमेटिकली कैप्चर हो जाना चाहिए"
+
+   Three sources, in order of trust, and a value already typed by a person is NEVER overwritten:
+     1. the claim's own tracker row (c.F) - 82 columns the import already read
+     2. the linked policy product and the wording version in force on the admission date
+     3. the product's baseline cover
+   It runs whenever a claim panel is drawn, and reports what it filled so nothing is silent.
+   ===================================================================== */
+var LAST_CAPTURE=[];
+function autoCapture(c){
+  c=realClaim(c); if(!c)return [];
+  var F=c.F||{}, d=c.d=c.d||{}, got=[];
+  /* A placeholder is not a value. The tracker is full of "-", "N/A" and broken formula results,
+     and hydrate() copies the column across before this ever runs - so a dash was arriving as a
+     real hospital name. Scrub them first, then fill. */
+  var JUNK=/^\s*(-|\u2014|n\/?a|nil|none|#ref!|#value!|#n\/a)\s*$/i;
+  ["hosp","diag","doctor","policyNo","d_intimId","d_kyc","d_admDate","d_dchDate",
+   "intimDate","submDate","setlDate"].forEach(function(k){
+    if(typeof d[k]==="string"&&(JUNK.test(d[k])||d[k].trim()===""))delete d[k]; });
+  function set(k,v,label){
+    if(v==null||v==="")return;
+    if(d[k]!=null&&d[k]!=="")return;             /* never overwrite a human */
+    d[k]=v; got.push(label||k); }
+  /* ---- 1. straight from the tracker row ---- */
+  var MAP=[["policyNo","Policy No.","Policy number"],["hosp","Hospital Name","Hospital"],
+    ["diag","Diagnosis","Diagnosis"],["doctor","Treating Doctor","Treating doctor"],
+    ["d_admDate","Admission Date","Admission date"],["d_dchDate","Discharge Date","Discharge date"],
+    ["intimDate","Intimation Date","Intimation date"],["submDate","Submission Date","Submission date"],
+    ["setlDate","Settlement/Rejection Date","Settlement date"],
+    ["d_intimId","Intimation ID","Intimation ID"],["d_kyc","Kyc Status","KYC"]];
+  MAP.forEach(function(m){ var v=F[m[1]]; if(v!=null&&String(v).trim()!==""&&String(v).trim()!=="-")set(m[0],String(v).trim(),m[2]); });
+  if((d.lodged==null)&&F["Amount Lodged"])set("lodged",num(F["Amount Lodged"]),"Amount lodged");
+  if((d.settled==null)&&F["Amount Settled"])set("settled",num(F["Amount Settled"]),"Amount settled");
+  if(!c.pol&&d.policyNo)c.pol=d.policyNo;
+
+  /* ---- 2 + 3. the product, and the wording in force on this claim's admission date ---- */
+  var p=null; try{ p=prodOf(c); }catch(e){}
+  if(p){
+    d.cov=d.cov||{};
+    var cov=null; try{ cov=covForClaim(c)||p.cov; }catch(e){ cov=p.cov; }
+    function setCov(k,v,label){
+      if(v==null||v==="")return;
+      if(d.cov[k]!=null&&d.cov[k]!=="")return;
+      d.cov[k]=v; got.push(label); }
+    if(cov){
+      setCov("copay",covNum(cov.copay),"Co-pay from the wording");
+      setCov("deductible",covNum(cov.deductible),"Deductible from the wording");
+      setCov("roomRent",cov.roomRent,"Room rent rule");
+      setCov("preHosp",cov.preHosp,"Pre-hospitalisation period");
+      setCov("postHosp",cov.postHosp,"Post-hospitalisation period");
+      setCov("waitPED",cov.waitPED,"PED waiting period");
+      setCov("waitInitial",cov.waitInitial,"Initial waiting period");
+    }
+    if(!d.sumInsured&&p.sumInsured)set("sumInsured",p.sumInsured,"Sum insured");
+    /* the sub-limit that applies to THIS diagnosis, if the wording names one */
+    try{ var sl=subLimitFor(p,d.diag); if(sl&&d.cov.subLimit==null){ d.cov.subLimit=sl.amount||sl; got.push("Sub-limit for "+(d.diag||"this treatment")); } }catch(e){}
+  }
+  if(got.length)LAST_CAPTURE=got;
+  return got;
+}
+function captureNoteHtml(c){
+  var got=autoCapture(c);
+  if(!got.length)got=(c&&c._capturedOnce)||[];
+  else c._capturedOnce=got.slice();
+  if(!got.length)return "";
+  return '<div class="capnote">\u2713 Filled in automatically from the tracker and the policy wording: <b>'
+    +got.slice(0,8).map(esc).join("</b>, <b>")+'</b>'
+    +(got.length>8?(" and "+(got.length-8)+" more"):"")
+    +'<span>Anything you type yourself is never overwritten.</span></div>';
+}
 function coverageHtml(c){
+ autoCapture(c);
  var cov=c.d.cov||{}; var p=claimProduct(c);
  var opts='<option value="">— select product —</option>'+(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){return '<option value="'+x.id+'"'+(c.d.productId===x.id?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join("");
  var sel='<div class="fld"><label>Policy product</label><select onchange="setClaimProduct(this.value)">'+opts+'</select></div>';
@@ -4536,7 +4646,11 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
    +sinceListHtml(rc)
    +drawersHtml(rc,c,mode,legOnly);
  var pel=document.getElementById("panel");
- pel.innerHTML=h+ctx+'<div class="pbody">'+remoteBarHtml(c)+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
+ try{ autoCapture(rc); }catch(e){}
+ /* a closed claim carries its stamp at the top and is locked from edits below it */
+ var _lk=claimLocked(rc);
+ pel.className="panel"+(pel.classList.contains("on")?" on":"")+(_lk?" locked":"");
+ pel.innerHTML=h+ctx+'<div class="pbody">'+stampHtml(rc)+remoteBarHtml(c)+body+'</div><div class="premarks'+((REM_OPEN||(c.cm||[]).length)?'':' fold')+'">'+remarksBarHtml(c)+'</div>';
  if(pel.classList)pel.classList.remove("split");   /* one phase at a time now */
  restoreSections();   /* put back whatever sections were open before this redraw */
  try{ noAutofill(pel); }catch(_){}
@@ -4869,12 +4983,37 @@ function odIn(k,label,type,req,opts){ var v=OD[k]==null?"":OD[k];
  if(type==="num")return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="odSet(\''+k+'\',this.value)"/></div>';
  return '<div class="subf"><label>'+esc(label)+(req?' <span class="req">*</span>':'')+'</label><input value="'+esc(v)+'" onchange="odSet(\''+k+'\',this.value)"/></div>'; }
 function outcomeFormHtml(c,kind){ var f="";
- if(kind==="settled")f='<div class="sl">Settled — enter the amounts (mandatory). Deduction = Lodged − Settled.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false);
+ if(kind==="settled"){
+   var _lg=(num(OD.lodged)||0)-(num(OD.settled)||0);
+   f='<div class="sl">Settled \u2014 enter the amounts (mandatory). Deduction = Lodged \u2212 Settled.</div><div class="two">'
+    +odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled","num",true)+'</div>'
+    +odIn("setlDate","Settlement Date","date",true);
+   /* Monish, 17 Dec: the deduction question belongs HERE, at the moment of settling - not after. */
+   if(_lg>0){
+     f+='<div class="sl" style="margin-top:8px"><b>This settlement is '+money(_lg)+' short. Is that deduction legitimate?</b></div>'
+      +odIn("legitQ","Legitimate?","select",true,LEGIT_Q)
+      +odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS);
+     if(OD.advise&&gateAnswered(OD.legitQ)&&!gateYes(OD.legitQ))
+       f+='<div class="advise"><b>\u26a0 This is not a settlement.</b> '+money(_lg)
+        +' is still recoverable and nothing in the policy has been shown to support the cut. '
+        +'A claim closed here stops being chased, stops counting against the insurer, and drops off '
+        +'the escalation ladder.<div class="adviseact">'
+        +'<button class="btn sm" onclick="cancelOutcome();openOutcome(\'partial\')">Record it as partly settled instead</button>'
+        +'<button class="btn line sm" onclick="OD.settleAnyway=true;confirmOutcome(\'settled\')">Close as settled anyway</button>'
+        +'</div></div>';
+   }
+ }
  else if(kind==="partial")f='<div class="sl">Partially settled \u2014 record what the insurer paid, then answer one question about the deduction. There is no \u201cpartly legitimate\u201d: either the whole deduction is fair, or we fight for all of it.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled (received)","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is the whole deduction legitimate?</b></div>'+odIn("legitQ","Legitimate?","select",true,LEGIT_Q)+odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS);
  else if(kind==="reject")f='<div class="sl">Rejected \u2014 record the reason, then decide: accept it, or fight it.</div>'+odIn("rejReason","Rejection reason","select",true,REJ_REASONS)+odIn("rejNote","Details / note","text",false)+odIn("rejDate","Rejection Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is this rejection legitimate?</b></div>'+odIn("rejLegitQ","Legitimate?","select",true,REJ_Q);
  else if(kind==="query")f='<div class="sl">Insurer raised a query / requirement. Reply by their deadline; the claim stays In Process.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qdue","Reply by (insurer deadline)","date",true);
  else if(kind==="initappr")f='<div class="sl"><b>Approved \u2014 and always only in part.</b> An initial approval is never the full amount (usually 50\u201360%). Record both figures; the rest is settled at the final authorisation. This unlocks admission &amp; final authorisation.</div><div class="two">'+odIn("claimAmt","Claim Amount (estimated)","num",true)+odIn("initAmt","Initial approved amount","num",true)+'</div>'+odIn("note","Note","text",false);
- return '<div class="qcard" style="margin-top:4px">'+f+'<div class="subadd"><button onclick="confirmOutcome(\''+kind+'\')">✓ Confirm</button><button onclick="cancelOutcome()" style="background:#eee;color:#444">Cancel</button></div></div>'; }
+ /* everything the claim still needs, in red, above the button that will refuse to work */
+ var _gate=(kind==="query")?"":gateListHtml(realClaim(c),kind);
+ var _blocked=(kind!=="query")&&!outcomeGate(realClaim(c),kind).ok;
+ return '<div class="qcard" style="margin-top:4px">'+f+_gate
+  +'<div class="subadd"><button'+(_blocked?' class="off" title="Fill the missing details first"':'')
+  +' onclick="confirmOutcome(\''+kind+'\')">\u2713 Confirm</button>'
+  +'<button onclick="cancelOutcome()" style="background:#eee;color:#444">Cancel</button></div></div>'; }
 function recordedResponseHtml(c){ var st=curStatus(c);
  if(st==="settled")return '<div class="gatebox" style="background:#eafaf0;border-color:#b7ebcb;color:#166534">Recorded: <b>Settled</b> — '+money(c.d.settled)+' of '+money(c.d.lodged)+(num(c.d.ded)!=null?' (deduction '+money(c.d.ded)+')':'')+'.</div>';
  if(st==="reject")return '<div class="gatebox" style="background:#fdecec;border-color:#f6c9c9;color:#991b1b">Recorded: <b>Rejected</b>'+(c.d.rejReason?' — '+esc(c.d.rejReason):'')+(c.d.rejNote?' ('+esc(c.d.rejNote)+')':'')+'. Escalate below if unjust.</div>';
@@ -4903,10 +5042,173 @@ function cancelOutcome(){ OUTCOME_OPEN=""; OUTCOME_LEG=""; OD={}; drawPanel(); }
 function odSet(k,v){ OD[k]=v; }
 function _d(iso){ return iso?fmtDate(new Date(iso+"T00:00:00")):""; }
 var OD_LAST_Q="";
+/* =====================================================================
+   CLOSING A CLAIM  (Monish, 17 Dec 2026)
+
+   "कोई भी एक्शन हम ले रहे हैं, सेटल, रिजेक्टेड, पार्शली रिजेक्ट... तो वो हमें बोलना चाहिए टूल की
+    ये डिटेल्स पहले आप फिल करो। जो भी रिमेनिंग डिटेल्स है वो फ्लैग होनी चाहिए रेड कलर में...
+    इनकम्प्लीट कार्ड कभी भी सेटल, रिजेक्टेड या फिर कोई भी एक्शन नहीं लेगा।"
+
+   Three rules, in order:
+     1. An incomplete claim takes no outcome at all. Everything missing is listed in red and the
+        button does nothing until it is filled. A Query is exempt - a query is not an outcome.
+     2. A cashless claim cannot be settled before the final authorisation is recorded. He asked
+        for that question BEFORE the settlement, not after it.
+     3. A settlement that leaves money on the table is not a settlement until somebody says the
+        deduction was legitimate. If it was not, the tool says so and will still let you close it
+        on purpose - never by accident.
+   ===================================================================== */
+
+/* every required thing this claim still has no answer for */
+function outcomeMissing(c,kind){
+  c=realClaim(c);
+  var v=liveView(c), out=[];
+  function need(ok,label,why){ if(!ok)out.push({label:label,why:why||""}); }
+
+  /* the identity of the claim */
+  need(!!(c.nm&&c.nm!=="(name not recorded)"),"Patient name");
+  need(!!c.ins,"Insurer");
+  need(!!idOf(c),"Claim / Intimation ID","the insurer's own reference for this claim");
+
+  /* the hospitalisation itself - health only */
+  if(isHealth(c)){
+    need(!!(c.d.d_admDate||c.d.admEst),"Admission date");
+    need(!!(c.d.d_dchDate||c.d.dchEst),"Discharge date","a claim cannot close while the stay is open-ended");
+    need(!!c.d.hosp,"Hospital");
+    need(!!c.d.diag,"Diagnosis");
+  }
+
+  /* money. What is being typed into the outcome form right now counts - the gate must not ask
+     for a figure the user is in the middle of entering. For a cashless pre-auth the estimate is
+     the claim amount until the final authorisation replaces it. */
+  need(num(c.d.lodged)!=null||num(OD.lodged)!=null||num(c.d.estAmt)!=null,"Amount lodged");
+  if(kind==="settled"||kind==="partial"){
+    need(num(OD.settled)!=null||num(c.d.settled)!=null,"Amount settled");
+    need(!!(OD.setlDate||c.d.setlDate),"Settlement date");
+  }
+  if(kind==="reject") need(!!(OD.rejDate||c.d.rejDate||c.d.setlDate),"Rejection date");
+
+  /* every required step the chain still wants, in the stages that are open */
+  try{
+    stagesFor(v).forEach(function(st){
+      if(!stageUnlocked(v,st))return;
+      st.items.forEach(function(it){
+        if(!it.req)return;
+        if(itemDone(v,it))return;
+        out.push({label:it.label,why:"step in “"+st.name+"”",step:"st_"+st.id});
+      });
+    });
+  }catch(e){}
+
+  /* a cashless claim must have its final authorisation before it is called settled */
+  if((kind==="settled"||kind==="partial")&&effRoute(c)==="cashless"){
+    /* c_finalauth is the real item, in the CASHLESS chain's "Final Authorisation" stage */
+    var done=false; try{ var fa=findItem("c_finalauth"); done=!!(fa&&itemDone(v,fa)); }catch(e){}
+    if(!done)
+      out.push({label:"Final authorisation received from the insurer",
+                why:"a cashless claim is settled against the final authorisation, so it is asked before the settlement and not after"});
+  }
+  /* de-duplicate by label */
+  var seen={},uniq=[];
+  out.forEach(function(x){ if(seen[x.label])return; seen[x.label]=1; uniq.push(x); });
+  return uniq;
+}
+function outcomeGate(c,kind){
+  /* Neither of these closes a claim, so neither is gated. A query is the insurer asking for
+     more; an initial approval is a cashless pre-auth part-payment that happens BEFORE the
+     hospital stay is even over. Gating those would stop you recording what actually happened. */
+  if(kind==="query"||kind==="initappr")return {ok:true,missing:[]};
+  var m=outcomeMissing(c,kind);
+  return {ok:m.length===0,missing:m};
+}
+function gateListHtml(c,kind){
+  var m=outcomeMissing(c,kind);
+  if(!m.length)return '<div class="gateok">✓ Everything this claim needs is recorded. You can close it.</div>';
+  return '<div class="gatemiss"><b>⚠ '+m.length+' thing'+(m.length>1?"s":"")+' still missing — fill these before the claim can be closed</b><ul>'
+    +m.map(function(x){ return '<li>'+esc(x.label)+(x.why?' <i>'+esc(x.why)+'</i>':'')
+        +(x.step?' <button class="btn line sm" onclick="event.stopPropagation();goStep(PANEL_LEG||\'A\',\''+x.step+'\')">Go</button>':'')
+        +'</li>'; }).join("")
+    +'</ul></div>';
+}
+/* A closed LEG is locked - not the whole claim. Monish, 17 Dec: settle the main claim and the
+   stamp appears straight away, with Reopen and Open/Skip Pre & Post. Waiting for the WHOLE claim
+   to finish would mean no stamp until the pre/post leg closed too, which is the opposite of what
+   he described. */
+function legStatusOf(r,leg){
+  if(leg==="B")return (r.rb&&r.rb.statusManual)||"";
+  if(leg==="P")return (r.pp&&r.pp.statusManual)||"";
+  return r.statusManual||""; }
+/* A leg is CLOSED when the insurer's answer has been accepted and there is nothing left to do on
+   it: settled, inadmissible, or a rejection with nothing recoverable.
+   A claim in DISPUTE is deliberately NOT locked. Monish asked for partly-settled to be stamped
+   too, but locking it would seal the escalation ladder shut - you could not file the grievance on
+   the claim you just said you were going to fight. A dispute is an open claim, so it stays open. */
+function legClosed(r,leg){
+  var st=legStatusOf(r,leg);
+  if(st==="settled"||st==="inadmissible")return true;
+  if(st==="dispute")return false;
+  if(st==="reject"){ var ct=0; try{ ct=contestedOf(r)||0; }catch(e){} return !(ct>0); }
+  return false; }
+function claimLocked(c){
+  var r=realClaim(c); if(!r||r.unlocked)return false;
+  return legClosed(r,(c&&c._leg)||"A"); }
+function unlockClaim(uid){
+  var c=byId(uid)||byId(PANEL_UID); if(!c)return;
+  c.unlocked=true; audit(c,"outcome","Claim unlocked for editing","","");
+  save(); drawPanel(); scheduleRender(); toast("🔓 Unlocked — reopen it properly if the insurer has reconsidered");
+}
+function stampHtml(c){
+  c=realClaim(c);
+  if(!claimLocked(c))return "";
+  var av=phaseView(c,"A");
+  var st=curStatus(av), lab=(STLAB[dispStatus(av)]||"Closed").toUpperCase();
+  var kind=(st==="settled")?"ok":((st==="reject"||st==="inadmissible")?"bad":"warn");
+  var when=c.d.setlDate||c.d.rejDate||"";
+  var bits='<button class="btn line sm" onclick="unlockClaim(\''+esc(c.uid)+'\')">🔓 Reopen</button>';
+  if(c.pp) bits+='<button class="btn sm" onclick="stageJump(\'pplegs\',\''+esc(c.uid)+'\')">Open the Pre &amp; Post claim card →</button>';
+  else if(!c.ppNone) bits+='<button class="btn line sm" onclick="noPrePost(\''+esc(c.uid)+'\');drawPanel();">Skip Pre &amp; Post</button>'
+                         +'<button class="btn sm" onclick="startPrePost(\''+esc(c.uid)+'\')">Start Pre &amp; Post</button>';
+  if(c.rb) bits+='<button class="btn line sm" onclick="stageJump(\'balance\',\''+esc(c.uid)+'\')">Open the Balance claim card →</button>';
+  return '<div class="stampwrap '+kind+'">'
+   +'<div class="stamp">'+esc(lab)+'</div>'
+   +'<div class="stamptx"><b>Main claim closed'+(when?' · '+esc(fmtDate(when)):'')+'</b>'
+   +'<span>Everything on it is locked. Reopen it to change anything.</span></div>'
+   +'<div class="stampact">'+bits+'</div></div>';
+}
+
 function confirmOutcome(kind){ var c=curLeg(); if(!c)return; OD_LAST_Q="";
  function miss(ks){ for(var i=0;i<ks.length;i++){ var v=OD[ks[i]]; if(v==null||(""+v).trim()==="")return true; } return false; }
+ /* RULE 1 - an incomplete claim takes no outcome. The list is already on screen in red. */
+ var _g=outcomeGate(c,kind);
+ if(!_g.ok){ drawPanel();
+   toast("\u26a0 "+_g.missing.length+" detail"+(_g.missing.length>1?"s":"")+" missing \u2014 fill them before closing this claim");
+   return; }
+ /* RULE 3 - a settlement that leaves money behind is not a settlement until somebody says the
+    deduction was legitimate. Answer "no" and the tool refuses once, then lets you do it on purpose. */
+ if(kind==="settled"){
+   var _gap=(num(OD.lodged)||0)-(num(OD.settled)||0);
+   if(_gap>0){
+     if(!gateAnswered(OD.legitQ)){
+       toast("This settlement is "+money(_gap)+" short \u2014 say whether that deduction is legitimate");
+       drawPanel(); return; }
+     if(!gateYes(OD.legitQ)&&!OD.settleAnyway){
+       OD.advise=true; drawPanel();
+       toast("\u26a0 "+money(_gap)+" is still recoverable \u2014 this is not a settlement");
+       return; }
+   }
+ }
  if(kind==="settled"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
-   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); if(OD.setlDate)c.d.setlDate=_d(OD.setlDate); c.d.outcome="settled"; setLegStatus(c,"settled"); recompute(c); setLegLifecycle(c,"settled"); }
+   c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled); if(OD.setlDate)c.d.setlDate=_d(OD.setlDate);
+   var _sgap=(num(OD.lodged)||0)-(num(OD.settled)||0);
+   if(_sgap>0){
+     if(gateYes(OD.legitQ)){ c.d.legitDed=_sgap; c.d.recoverable=0; c.d.legitWhy=OD.legitWhy||""; }
+     else { /* closed on purpose with money still owed - recorded as exactly that */
+       c.d.legitDed=0; c.d.recoverable=_sgap; c.d.legitWhy="";
+       c.d.closedShort=true;
+       audit(c,"outcome","Closed as settled with "+money(_sgap)+" still recoverable","",
+             "the deduction was not accepted as legitimate"); }
+   } else { c.d.legitDed=null; c.d.recoverable=0; }
+   c.d.outcome="settled"; setLegStatus(c,"settled"); recompute(c); setLegLifecycle(c,"settled"); }
  else if(kind==="partial"){ if(miss(["lodged","settled"])){ toast("Enter Lodged & Settled amounts — claim stays In Process"); return; }
    if(!gateAnswered(OD.legitQ)){ toast("Answer the deduction question — legitimate, or fight for the full amount"); return; }
    c.d.lodged=num(OD.lodged); c.d.settled=num(OD.settled);
