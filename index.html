@@ -250,6 +250,57 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 
 
 
+
+/* ---- the C3 claim card face (17 Dec) ---- */
+.card.c3 .routebadge{flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;border-radius:6px;
+ padding:3px 8px;white-space:nowrap}
+.card.c3 .routebadge.cash{background:#e8f0fe;color:#1d4ed8}
+.card.c3 .routebadge.reimb{background:#e6f2f0;color:#0f766e}
+
+.card.c3{padding:0;overflow:hidden}
+.c3grid{display:grid;grid-template-columns:1.15fr 1.3fr 230px;align-items:stretch}
+.c3who{padding:13px 15px 13px 18px;min-width:0;display:flex;flex-direction:column;gap:9px;justify-content:center}
+.c3top{display:flex;align-items:center;gap:11px}
+.c3id{flex:1;min-width:0}
+.c3id .nm{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c3id .ins{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.c3mid{padding:13px 15px;border-left:1px solid var(--line);min-width:0;
+ display:flex;flex-direction:column;gap:9px;justify-content:center}
+.c3next{background:#fafaff;border-left:1px solid var(--line);padding:13px 15px;min-width:0;
+ display:flex;flex-direction:column;justify-content:center;gap:5px}
+.c3next .lab{font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.55px}
+.c3next .act{font-size:12.5px;font-weight:800;line-height:1.38}
+.c3next .when{font-size:11px;font-weight:800;color:var(--mut)}
+.c3next .when.od{color:var(--bad)} .c3next .when.due{color:var(--warn)} .c3next .when.ok{color:var(--ok)}
+.c3next .dlab{display:block;font-size:10px;font-weight:700;color:var(--mut);margin-top:1px;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.c3 .chips{display:flex;flex-wrap:wrap;gap:5px}
+.card.c3 .chips span{font-size:10.5px;font-weight:700;color:var(--mut);background:#f5f5fa;
+ border:1px solid var(--line);border-radius:7px;padding:2px 7px;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.c3 .chips span.m{color:var(--ink)}
+.card.c3 .chips span.ok{color:var(--ok);background:var(--okbg);border-color:#c6ead4}
+.card.c3 .chips span.bad{color:var(--bad);background:var(--badbg);border-color:#f3d2d2}
+.card.c3 .chips span.warn{color:var(--warn);background:var(--warnbg);border-color:#f3e0c0}
+.card.c3 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+ border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.card.c3 .money .cel{background:var(--card);padding:8px 10px;min-width:0}
+.card.c3 .money .cel b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.c3 .money .cel span{font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.45px}
+.card.c3 .money .cel.ok b{color:var(--ok)}
+.card.c3 .money .cel.bad b{color:var(--bad)}
+.card.c3 .money .cel.mut b{color:var(--mut)}
+.card.c3 .movenote{margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0}
+/* the face folds to stacked on a narrow screen rather than squeezing */
+@media(max-width:1180px){
+ .c3grid{grid-template-columns:1fr}
+ .c3mid{border-left:0;border-top:1px solid var(--line)}
+ .c3next{border-left:0;border-top:1px solid var(--line)}
+}
+/* a single full-width column */
+.bcols{display:block}
+.bcol{width:100%}
 /* ---- Message Cards ---- */
 .msgcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
  cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s}
@@ -269,8 +320,24 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .mpcl{margin-top:14px;font-size:12px}
 .mpcls{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 6px}
 .mpnote{display:block;font-size:11px;color:var(--mut);line-height:1.6}
+.mpmiss{margin-top:10px;font-size:11.5px;line-height:1.6;color:#b91c1c;background:#fdeaea;
+ border:1px solid #f3d2d2;border-radius:9px;padding:8px 11px}
+.mpok{margin-top:10px;font-size:11.5px;color:#15803d;background:#e8f7ee;border:1px solid #c6ead4;
+ border-radius:9px;padding:8px 11px;font-weight:700}
+.mpsearch{display:block;width:100%;margin:9px 0 2px;padding:9px 11px;border:1px solid var(--line);
+ border-radius:10px;font-size:12.5px;background:var(--card);color:var(--ink)}
+.mpsearch:focus{outline:none;border-color:var(--sec);box-shadow:0 0 0 3px color-mix(in srgb,var(--sec) 18%,transparent)}
+.mpcls .btn{display:inline-flex;align-items:center;gap:7px}
+.mpid{font-size:10px;font-weight:700;color:var(--mut);background:#f1f1f6;border-radius:6px;padding:1px 6px}
 /* ---- the seven stages ---- */
-.maintabs{flex-wrap:wrap;max-width:100%}
+/* Monish, 17 Dec: "इन एडमिसेबल की राइट साइड में जो ब्लैंक स्पेस है वो भी हम यूज़ कर सकते हैं".
+   The row was an inline-flex pill that stopped wherever its contents ended. It now spans the
+   width and the seven stages share it evenly, so there is no dead strip on the right. */
+.maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.maintabs::-webkit-scrollbar{height:0}
+.maintabs button{flex:1 1 0;min-width:0;justify-content:center;display:flex;align-items:center;
+ gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 170px} }
 .maintabs button .sic{margin-right:6px;opacity:.85}
 .stagetiles{margin:12px 0 2px}
 /* where a claim moved on to - shown on the CLOSED card, one click to follow it */
@@ -489,12 +556,28 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .card .cbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
 .card .cbin{overflow:hidden;min-height:0}
 .card .cbody .sub{font-size:12px;color:var(--mut);margin:0 0 2px;padding-left:10px}
+/* Monish, 17 Dec: "होवर करने पे जो ऊपर नीचे हो रहा है वो बहुत अनप्रोफेशनल लग रहा है... वो
+   स्टेबल रहे, और क्लिक होने पे ओपन हो जाए". A card no longer changes size under the cursor at all.
+   It lifts a little, nothing moves, and the facts that used to need a hover now sit on its face.
+   .peek is kept only for the Workbench's fixed face card, which is not in the flow. */
 @media(hover:hover){
- .card:hover{border-color:#c9c3ff;box-shadow:0 10px 28px rgba(20,22,40,.14)}
- .card:hover .cbody{grid-template-rows:1fr}
+ .card:hover{border-color:#c9c3ff;box-shadow:0 8px 22px rgba(20,22,40,.12);transform:translateY(-1px)}
 }
+.card{cursor:pointer}
 .card.peek{border-color:#c9c3ff;box-shadow:0 10px 28px rgba(20,22,40,.14)}
 .card.peek .cbody{grid-template-rows:1fr}
+/* the facts row that replaced the hover */
+.cfacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.cfacts span{font-size:10.5px;font-weight:700;color:var(--mut);background:#f5f5fa;
+ border:1px solid var(--line);border-radius:7px;padding:2px 7px;max-width:100%;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cfacts span.m{color:var(--ink)}
+.cfacts span.d{color:var(--bad);background:#fdeaea;border-color:#f3d2d2}
+.cfacts span.due{color:var(--warn);background:#fff4e2;border-color:#f3e0c0}
+.cfacts span.od{color:#fff;background:var(--bad);border-color:var(--bad)}
+.cnext{margin-top:7px;font-size:11px;font-weight:700;color:var(--ink);
+ display:flex;align-items:center;gap:6px}
+.cnext i{font-style:normal;opacity:.6}
 @media(prefers-reduced-motion:reduce){ .card .cbody{transition:none} }
 /* on a touch screen there is no hover, so say that a tap does something */
 @media(hover:none){
@@ -2758,12 +2841,20 @@ function moveNote(c){
       +'<span class="go">Open →</span></div>'; }).join("");
 }
 /* switch the stage AND open the claim there, in one click */
+/* Monish, 17 Dec: "मूव टू प्री एंड पोस्ट पे क्लिक किया... तो वो मेन क्लेम का ही कार्ड ओपन हो गया".
+   Opening the claim always reset the panel to leg A. The jump now lands on the leg that belongs
+   to the stage you jumped to, with that stage's tab already selected. */
+var STAGE_LEG={balance:"B",pplegs:"P"};
 function stageJump(stage,uid){
   MAIN=stage; SUB="all";
   if(SCREEN!=="board"&&SCREEN!=="workbench") SCREEN="board";
   if(SCREEN==="workbench") WB_UID=uid;
   render();
-  try{ openClaim(uid); }catch(e){}
+  try{
+    openClaim(uid);
+    var leg=STAGE_LEG[stage];
+    if(leg){ PANEL_LEG=leg; PANEL_STEPS[leg]=""; drawPanel(); }
+  }catch(e){}
 }
 
 /* ---- the tab row ---- */
@@ -2825,7 +2916,10 @@ function stageTiles(k,L){
        ["reimb","Reimbursement",reim.length,sSum(reim,function(c){return totalLodged(c);}),"lodged","#0d9488"],
        ["closed","Closed",done.length,sSum(done,function(c){return totalSettled(c);}),"settled",OK],
        ["fight","Rejected or disputed",disp.length,sSum(disp,function(c){return totalDed(c);}),"held back",BAD],
-       ["moved","Moved to another leg",moved.length,sSum(moved,function(c){return (c.rb?num(c.rb.lodged)||0:0)+(c.pp?num(c.pp.lodged)||0:0);}),"in those legs",VI]];
+       /* the balance leg is the SAME money being claimed a second way, so it is never added to a
+   total - only the pre/post bills are genuinely extra. Counting both would turn a Rs 50,000
+   claim into Rs 80,000 (Monish, 17 Dec). */
+       ["moved","Moved to another leg",moved.length,sSum(moved,function(c){return c.pp?(num(c.pp.lodged)||0):0;}),"extra pre/post billed",VI]];
   } else if(k==="balance"){
     var bo=L.filter(function(c){return c.rb&&!phaseSettled(c,"B");});
     var bs=L.filter(function(c){return c.rb&&phaseSettled(c,"B");});
@@ -3081,7 +3175,10 @@ function boardColumns(el){
  if(!w){ var b=document.getElementById("board"); if(b&&b.clientWidth)w=b.clientWidth; }
  if(!w){ var m=document.querySelector(".mwrap"); if(m&&m.clientWidth)w=m.clientWidth-44; }
  if(!w)w=1000;
- return Math.max(1,Math.min(4,Math.floor(w/330)));
+ /* Monish, 17 Dec: "full width". The board is a single column of wide cards now - the card's own
+    three-column face does the work that four narrow columns used to. A narrow screen gets the
+    same single column, because the face folds to stacked by itself. */
+ return 1;
 }
 function boardHtml(list,el){
  if(!list||!list.length)return "";
@@ -3090,6 +3187,101 @@ function boardHtml(list,el){
  list.forEach(function(c,ix){ cols[ix%n].push(cardHtml(c)); });
  return '<div class="bcols">'+cols.map(function(x){ return '<div class="bcol">'+x.join("")+'</div>'; }).join("")+'</div>';
 }
+/* The major details, on the face of the card, so nothing has to be hovered to be read.
+   Kept to one wrapping row of short chips: what it is, what it is worth, what is owed, and
+   the single next thing due. */
+function cardFacts(c){
+ var v=liveView(c), out=[];
+ var dg=(c.d.diag||c.diag||"").trim(); if(dg)out.push('<span title="'+esc(dg)+'">'+esc(dg)+'</span>');
+ var hp=(c.d.hosp||"").trim(); if(hp)out.push('<span title="'+esc(hp)+'">\ud83c\udfe5 '+esc(hp)+'</span>');
+ var L=totalLodged(c), S=totalSettled(c), D=totalDed(c);
+ if(L!=null)out.push('<span class="m">Lodged '+money(L)+'</span>');
+ if(S!=null&&S>0)out.push('<span class="m">Settled '+money(S)+'</span>');
+ if(D!=null&&D>0)out.push('<span class="d">Short '+money(D)+'</span>');
+ var dl=null; try{ dl=nextDeadline(v); }catch(e){}
+ if(dl)out.push('<span class="'+(dl.left<0?"od":"due")+'">'+esc(dl.label)+' \u00b7 '
+   +(dl.left<0?((-dl.left)+"d overdue"):(dl.left===0?"due today":"in "+dl.left+"d"))+'</span>');
+ var na=null; try{ na=nextAction(v); }catch(e){}
+ /* NOT stripHtml() - that name is already taken by the phase spine and expects a step list.
+    This only needs the words out of the next-action chip. */
+ var txt=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").trim():"";
+ var nx=txt?('<div class="cnext"><i>\u27a1</i>'+txt+'</div>'):'';
+ return (out.length?('<div class="cfacts">'+out.join("")+'</div>'):'')+nx; }
+/* =====================================================================
+   THE CLAIM CARD FACE  (Monish, 17 Dec - option C3, full width, "info heavy is fine")
+   Three fixed columns: WHO, HOW MUCH, WHAT NEXT. Every claim puts the same thing in the same
+   place, so a board is read in three eye movements down three columns rather than card by card.
+   It never changes size under the cursor; a click opens the panel.
+   ===================================================================== */
+function c3Chip(txt,cls,title){ return '<span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+txt+'</span>'; }
+function c3Face(c){
+ var ds=dispStatus(c), pr=progress(c), idv=idOf(c), d=c.d||{};
+ var v=liveView(c);
+ var pol=d.policyNo||c.pol||(c.F&&c.F["Policy No."])||"";
+ var TL=totalLodged(c), TS=totalSettled(c), TD=totalDed(c);
+ var lg=legitDedOf(c)||0, ct=contestedOf(c)||0;
+ var rec=(TL&&TS!=null)?(Math.round(TS/TL*1000)/10):null;
+ var adm=d.d_admDate||d.admEst, dch=d.d_dchDate||d.dchEst;
+
+ /* ---- who ---- */
+ var who='<div class="c3who">'
+  +'<div class="c3top"><div class="ring" style="--p:'+pr.pct+'"><i>'+pr.dn+'/'+pr.tot+'</i></div>'
+  +'<div class="c3id"><div class="nm">'+esc(c.nm)+(c.polLink?' <span title="Policy copy attached">\ud83d\udcce</span>':'')+'</div>'
+  +'<div class="ins">'+esc(c.ins||"\u2014")+(c.tpa&&c.tpa!=="Others"?" \u00b7 "+esc(c.tpa):"")
+     +(isHealth(c)?"":" \u00b7 "+esc(lineOf(c).label))
+     +' \u00b7 '+(idv?esc(idv):"ID pending")+'</div></div>'
+  /* the route decides which of the nine chains a claim walks, so it stays a badge on the face
+     rather than a word in a sentence - changing it visibly changes the claim */
+  +'<span class="routebadge '+(effRoute(c)==="cashless"?"cash":"reimb")+'">'
+    +(hasBalanceLeg(c)?"CASHLESS + REMAINING":(isReimbBalance(c)?"CASHLESS \u2192 REIMB BALANCE":(effRoute(c)==="cashless"?"CASHLESS":"REIMBURSEMENT")))
+    +'</span>'
+  +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'
+  +'<div class="chips">'
+   +((d.diag||c.diag)?c3Chip(esc(d.diag||c.diag),"",d.diag||c.diag):"")
+   +(d.hosp?c3Chip("\ud83c\udfe5 "+esc(d.hosp),"",d.hosp):"")
+   +(pol?c3Chip("\ud83d\udcc4 "+esc(pol),"","Policy "+pol):"")
+   +((adm||dch)?c3Chip((adm?esc(fmtDate(adm)):"\u2014")+" \u2192 "+(dch?esc(fmtDate(dch)):"\u2014")):"")
+   +(c.resp?c3Chip("\ud83d\udc64 "+esc(c.resp),"m"):"")
+  +'</div></div>';
+
+ /* ---- how much ---- */
+ var cell=function(val,lab,cls){ return '<div class="cel'+(cls?" "+cls:"")+'"><b>'+val+'</b><span>'+lab+'</span></div>'; };
+ var money3='<div class="money">'
+  +cell(TL!=null?money(TL):"\u2014","lodged",TL==null?"mut":"")
+  +cell(TS!=null&&TS>0?money(TS):"\u2014","settled",(TS!=null&&TS>0)?"ok":"mut")
+  +cell(TD!=null&&TD>0?money(TD):"\u2014","shortfall",(TD!=null&&TD>0)?"bad":"mut")
+  +'</div>';
+ var sil=0; try{ sil=silentDays(c); }catch(e){}
+ var qn=0; try{ qn=openQueries(c).length; }catch(e){}
+ var fl=0; try{ fl=(flagsFor(c)||[]).length; }catch(e){}
+ var mid='<div class="c3mid">'+money3+'<div class="chips">'
+   +(lg>0?c3Chip("legit "+money(lg),"ok"):"")
+   +(ct>0?c3Chip("recoverable "+money(ct),"bad"):"")
+   +(rec!=null?c3Chip(rec+"% recovered","m"):"")
+   +c3Chip(pr.dn+" of "+pr.tot+" steps","m")
+   +(c.rb?c3Chip("balance leg "+money(num(c.rb.lodged)||0)):"")
+   +(c.pp?c3Chip("pre/post "+money(num(c.pp.lodged)||0)):"")
+   +(sil>=7?c3Chip("silent "+sil+"d","warn"):"")
+   +(qn?c3Chip(qn+" open query"+(qn>1?"s":""),"warn"):"")
+   +(fl?c3Chip("\u26a0 "+fl+" flag"+(fl>1?"s":""),"bad"):"")
+  +'</div></div>';
+
+ /* ---- what next ---- */
+ var na=null, dl=null;
+ try{ na=nextAction(v); }catch(e){}
+ try{ dl=nextDeadline(v); }catch(e){}
+ var act=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").trim():"";
+ var when="", wcls="";
+ if(dl){ wcls=dl.left<0?"od":(dl.left<=2?"due":"ok");
+   when=(dl.left<0?((-dl.left)+" days overdue"):(dl.left===0?"due today":"due in "+dl.left+" days"))
+        +'<span class="dlab">'+esc(dl.label)+'</span>'; }
+ else if(claimDone(c)){ wcls="ok"; when="closed"+(d.setlDate?'<span class="dlab">'+esc(fmtDate(d.setlDate))+'</span>':''); }
+ var nxt='<div class="c3next"><div class="lab">Next</div>'
+  +'<div class="act">'+(act||(claimDone(c)?"Nothing outstanding":"Open the claim to see what is due"))+'</div>'
+  +(when?'<div class="when '+wcls+'">'+when+'</div>':'')
+  +'</div>';
+ return '<div class="c3grid">'+who+mid+nxt+'</div>'; }
+
 function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  var idv=idOf(c); var polName=c.polLink?(' <span title="Policy copy attached">📎</span>'):"";
  var nameClick=c.polLink?("window.open('"+esc(c.polLink)+"','_blank')"):("openClaim('"+c.uid+"')");
@@ -3132,10 +3324,17 @@ function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  /* Monish, 12 Dec: collapsed by default - the client, who the insurer is, and the claim ID.
     Everything else waits for a hover (desktop) or a tap (phone). The content is still in the
     DOM, so search and filtering are unaffected; only its display changes. */
+ return '<div class="card c3 s-'+ds+'" data-uid="'+esc(c.uid)+'" onclick="openClaim(\''+esc(c.uid)+'\')"><div class="barline"></div>'
+   +c3Face(c)+moveNote(c)
+   +'<div class="cbody"><div class="cbin">'+dates+amts+chips+rel+nb+acts+'</div></div></div>';
+ }
+/* kept for the Workbench peek card and the tests that still read it */
+function cardHtmlOld(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
+ var idv=idOf(c);
  return '<div class="card s-'+ds+'" data-uid="'+esc(c.uid)+'"><div class="barline"></div>'
    +'<div class="chead"><div class="ctop"><div class="ring" style="--p:'+pr.pct+'"><i>'+pr.dn+'/'+pr.tot+'</i></div>'
    +'<div class="cname"><div class="nm" onclick="'+nameClick+'">'+esc(c.nm)+polName+'</div></div>'
-   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'+insrow+idrow+moveNote(c)+'</div>'
+   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'+insrow+idrow+cardFacts(c)+moveNote(c)+'</div>'
    +'<div class="cbody"><div class="cbin">'+((c.d.diag||c.diag)?'<div class="sub">'+esc(c.d.diag||c.diag)+'</div>':'')
    +dates+amts+chips+rel+nb+acts+'</div></div></div>'; }
 /* =====================================================================
@@ -3375,11 +3574,15 @@ function wbRow(c){
   +'<span class="wbmain"><span class="wbnm">'+esc(c.nm)+'</span>'
   +'<span class="wbsub">'+esc(c.ins||"—")+(idv?(' · '+esc(idv)):'')+'</span></span>'
   +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></button>'; }
+/* Monish, 17 Dec: "whenever we open a claim it doesn't show a response... non-responsive".
+   He was right. This only called drawPanel(), which was enough while the panel lived INLINE in
+   the work area and was always on screen. Now that it is a drawer on every screen, drawing into
+   it without opening it meant nothing happened at all. */
 function wbPick(uid){
- WB_UID=uid; PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_SEC={}; PANEL_STEP="";
+ WB_UID=uid;
  var rows=document.querySelectorAll(".wbrow");
  for(var i=0;i<rows.length;i++)rows[i].className="wbrow"+(rows[i].getAttribute("data-uid")===uid?" on":"");
- drawPanel(); }
+ openClaim(uid); }
 /* the face card on hover - the thing he singled out as the best part of the cockpit design.
    It is position:fixed, so nothing in the list can move because of it. */
 var _peekT=null;
@@ -4212,6 +4415,20 @@ function panelSteps(c){
 /* Each leg keeps its own open step and its own open sections, so the two
    columns never fight over which stage is showing. */
 var PANEL_STEPS={A:"",B:"",S:""};
+/* Monish, 17 Dec: "check policy and inform ये हमेशा ओपन रहता है, पता नहीं क्यों... जो भी
+   स्टेज पर हम हैं वो वाला स्टेज ओपन होना चाहिए". It was opening steps[0] - the first stage in the
+   chain - no matter how far along the claim was. It now opens the stage holding the next thing
+   that actually has to be done, and once the insurer has answered, the response itself. */
+function defaultStep(c,steps,ids){
+ try{
+   var cs=currentStep(c);
+   if(cs&&cs.stage&&ids.indexOf("st_"+cs.stage.id)>=0)return "st_"+cs.stage.id;
+   if(hasOutcome(liveView(c))&&ids.indexOf("resp")>=0)return "resp";
+ }catch(e){}
+ for(var i=0;i<steps.length;i++){
+   var st=steps[i];
+   if(String(st.id).indexOf("st_")===0&&!st.locked&&!st.done)return st.id; }
+ return steps[0].id; }
 function focusStep(id){ var l=PANEL_LEG||"A"; if(l!=="A"&&l!=="B")l="A"; PANEL_STEPS[l]=id; if(l==="A")PANEL_STEP=id; }
 /* Files, messages, pre/post, the tracker fields and the history belong to the
    CLAIM, not to one leg of it. Drawn inside both columns they appeared twice
@@ -4237,7 +4454,7 @@ function journeyHtml(c,leg,steps){
  steps=steps||panelSteps(c); var ids=steps.map(function(s){return s.id;});
  var cur=PANEL_STEPS[leg]||"";
  if(!cur||ids.indexOf(cur)<0)cur=defaultPanelStep(c);
- if(ids.indexOf(cur)<0)cur=steps[0].id;
+ if(ids.indexOf(cur)<0)cur=defaultStep(c,steps,ids);
  PANEL_STEPS[leg]=cur; if(leg==="A")PANEL_STEP=cur;
  return '<div class="tline">'+steps.map(function(s){
    var key=leg+":"+s.id;
@@ -5904,7 +6121,7 @@ function msgSectionHtml(c){
    Picking a claim fills the placeholders from that claim and copies it, ready to paste into
    WhatsApp. Nothing is ever sent by the tool.
    ===================================================================== */
-var MSG_OPEN=0;
+var MSG_OPEN=0, MSG_Q="";
 function msgById(n){ return MSGCARDS.filter(function(m){return m.n===n;})[0]; }
 function openMsgCard(n){ MSG_OPEN=(MSG_OPEN===n?0:n); renderCards();
   if(MSG_OPEN){ var el=document.getElementById("msg-"+n); if(el&&el.scrollIntoView)
@@ -5912,13 +6129,35 @@ function openMsgCard(n){ MSG_OPEN=(MSG_OPEN===n?0:n); renderCards();
 function msgFill(body,c){
   if(!c) return body;
   var v=liveView(c), d=c.d||{};
-  var map={client_name:c.nm,name:c.nm,company:c.ins||"the insurer",claim_id:idOf(c)||"",
-    hospital:d.hosp||"the hospital",veh_reg:d.veh_reg||"",premises:d.premises||"",
+  /* Monish, 17 Dec: "वो सारी डिटेल्स कैच नहीं कर रहा है... और पॉलिसी नंबर वगैरह वो रिप्लेस नहीं
+     कर रहा है". Every field the tracker holds is offered here, not just the half dozen. */
+  var pol=d.policyNo||c.pol||(c.F&&c.F["Policy No."])||"";
+  var prod=(typeof prodOf==="function"&&prodOf(c))||null;
+  var map={client_name:c.nm,name:c.nm,patient:c.nm,company:c.ins||"the insurer",
+    insurer:c.ins||"the insurer",tpa:c.tpa||"",claim_id:idOf(c)||"",intimation_id:d.d_intimId||idOf(c)||"",
+    policy_no:pol,policy:pol,policy_number:pol,product:(prod&&prod.name)||"",
+    hospital:d.hosp||"the hospital",doctor:d.doctor||"",diagnosis:d.diag||"",
+    adm_date:d.d_admDate||d.admEst||"",dch_date:d.d_dchDate||d.dchEst||"",
+    subm_date:d.submDate||"",setl_date:d.setlDate||"",
+    veh_reg:d.veh_reg||"",premises:d.premises||"",
     consignment:d.consign||"",lodged:money(num(d.lodged)||0),settled:money(num(d.settled)||0),
-    deduction:money(num(d.ded)||0),
+    deduction:money(num(d.ded)||0),shortfall:money(num(totalDed(c))||0),
+    resp:c.resp||"",adviser:"Monish Shah",
     collect_by:(function(){ var dl=(deadlines(v)||[]).filter(function(x){return /Claim Papers/i.test(x.label);})[0];
       return dl?fmtDate(dl.due):"as soon as you can"; })()};
-  return body.replace(/\{\{(\w+)\}\}/g,function(all,k){ return map[k]!=null&&map[k]!==""?map[k]:all; });
+  /* A raw {{placeholder}} must never reach a client. Anything the claim does not hold becomes
+     an em dash, and msgMissing() tells the user which ones were empty so they can fix the claim
+     rather than send a message with a hole in it. */
+  return body.replace(/\{\{(\w+)\}\}/g,function(all,k){
+    var v=map[k]; return (v!=null&&v!=="")?v:"\u2014"; });
+}
+function msgMissing(body,c){
+  if(!c)return [];
+  var filled=msgFill(body,c), out=[];
+  msgPlaceholders(body).forEach(function(k){
+    var one=msgFill("{{"+k+"}}",c);
+    if(one==="\u2014")out.push(k); });
+  return out;
 }
 function msgPlaceholders(body){
   var out={},m,re=/\{\{(\w+)\}\}/g;
@@ -5929,23 +6168,43 @@ function copyMsg(n,uid){
   var m=msgById(n); if(!m)return;
   var c=uid?byId(uid):null;
   var txt=msgFill(m.b,c);
+  var miss=c?msgMissing(m.b,c):[];
+  var w=document.getElementById("mpwarn");
+  if(w)w.innerHTML=miss.length
+    ? '<div class="mpmiss">\u26a0 This claim has nothing recorded for: <b>'+miss.map(esc).join("</b>, <b>")
+      +'</b>. Those came through as \u2014. Fill them on the claim and copy again.</div>'
+    : (c?'<div class="mpok">\u2713 Every field filled from '+esc(c.nm)+'</div>':'');
   function done(){ toast(c?("\u2713 Copied, filled in for "+c.nm):"\u2713 Message copied"); }
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,function(){waFallback(txt);}); return; } }catch(e){}
   waFallback(txt);
 }
 function msgPanelHtml(m){
   var ph=msgPlaceholders(m.b);
-  var cands=liveClaims().filter(function(c){ return m.line==="all"||(c.cat||"health")===m.line; }).slice(0,8);
+  var all=liveClaims().filter(function(c){ return m.line==="all"||(c.cat||"health")===m.line; });
+  var q=(MSG_Q||"").toLowerCase().trim();
+  var cands=(q?all.filter(function(c){
+      return ((c.nm||"")+" "+(idOf(c)||"")+" "+(c.ins||"")+" "+(c.d.hosp||"")+" "
+             +((c.d.policyNo||c.pol||(c.F&&c.F["Policy No."])||"")) ).toLowerCase().indexOf(q)>=0; })
+    :all).slice(0,q?12:6);
   return '<div class="msgpanel" id="msg-'+m.n+'">'
    +'<div class="mph"><div><h3>'+esc(m.t)+'</h3>'
    +'<p>Sent when: '+esc(m.when)+(m.blank?' \u00b7 this one is deliberately blank, you write it':'')+'</p></div>'
    +'<button class="btn line sm" onclick="event.stopPropagation();copyMsg('+m.n+')">Copy as written</button></div>'
    +'<pre class="mpbody">'+esc(m.b)+'</pre>'
    +(ph.length?('<div class="mpfill"><b>It fills in by itself:</b> '+ph.map(function(k){return '<code>'+esc(k)+'</code>';}).join(" ")+'</div>'):'')
-   +(cands.length?('<div class="mpcl"><b>Send it on a claim</b><div class="mpcls">'
-      +cands.map(function(c){ return '<button class="btn line sm" onclick="event.stopPropagation();copyMsg('+m.n+',\''+esc(c.uid)+'\')">'
-        +esc(c.nm)+'</button>'; }).join("")
-      +'</div><span class="mpnote">Picking a claim fills the names, dates and figures in and copies it. Nothing is ever sent by the tool \u2014 you paste and send it yourself.</span></div>'):'')
+   +'<div id="mpwarn"></div>'
+   +'<div class="mpcl"><b>Send it on a claim</b>'
+      +'<input class="mpsearch" id="msgq" value="'+esc(MSG_Q||"")+'" autocomplete="off"'
+      +' placeholder="Search a patient, claim ID, policy number, insurer or hospital\u2026"'
+      +' oninput="MSG_Q=this.value;renderCards();var e=document.getElementById(\'msgq\');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length);}"/>'
+      +'<div class="mpcls">'
+      +(cands.length?cands.map(function(c){
+          return '<button class="btn line sm" onclick="event.stopPropagation();copyMsg('+m.n+',\''+esc(c.uid)+'\')">'
+            +esc(c.nm)+'<span class="mpid">'+esc(idOf(c)||"no id")+'</span></button>'; }).join("")
+        :'<span class="mpnote">No claim matches that.</span>')
+      +'</div>'
+      +'<span class="mpnote">'+(all.length>cands.length?('Showing '+cands.length+' of '+all.length+' \u2014 search to narrow it. '):'')
+      +'Picking a claim fills in the name, policy number, hospital, dates and figures, and copies it. Nothing is ever sent by the tool \u2014 you paste and send it yourself.</span></div>'
    +'</div>';
 }
 
