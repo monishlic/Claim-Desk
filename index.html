@@ -414,56 +414,208 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .cmdfoot{padding:9px 18px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mut);background:#fafbff}
 /* the tile subtitle */
 .ff .l{min-height:0}
-/* ---- the C3 claim card face (17 Dec) ---- */
-.card.c3 .routebadge{flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;border-radius:6px;
- padding:3px 8px;white-space:nowrap}
-.card.c3 .routebadge.cash{background:#e8f0fe;color:#1d4ed8}
-.card.c3 .routebadge.reimb{background:#e6f2f0;color:#0f766e}
 
-.card.c3{padding:0;overflow:hidden}
-.c3grid{display:grid;grid-template-columns:1.15fr 1.3fr 230px;align-items:stretch}
-.c3who{padding:13px 15px 13px 18px;min-width:0;display:flex;flex-direction:column;gap:9px;justify-content:center}
-.c3top{display:flex;align-items:center;gap:11px}
+/* =====================================================================
+   THE SHELL, built to the 18 Dec mockup
+   The sidebar is light with a navy brand block and stays open - the mockup's own answer, and
+   it replaces the hover-reveal rail. The hero band is gone; a compact title and a live badge
+   sit in its place. Tabs are an underline row, not pills.
+   ===================================================================== */
+/* --- sidebar --- */
+.sidebar{width:230px!important;clip-path:none!important;background:var(--card)!important;
+ border-right:1px solid var(--line)!important;padding:0!important;color:var(--ink)!important;
+ box-shadow:none!important;transition:none!important}
+.sidebar:hover,.sidebar:focus-within{clip-path:none!important;box-shadow:none!important}
+.main{margin-left:230px}
+.sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{opacity:1!important}
+.sbrand{background:linear-gradient(135deg,#0b1120,#1e2749);color:#fff;margin:0!important;
+ padding:14px 14px 13px!important;border-bottom:0!important;display:flex;align-items:center;gap:10px}
+.sbrand div{font-weight:800;font-size:14px;letter-spacing:-.01em}
+.sbrand small{color:#94a3b8;font-size:10px;font-weight:600}
+.sbrand .logo{width:32px;height:32px;flex:0 0 32px}
+.sfoot{order:-1;padding:12px 12px 6px!important;border-top:0!important}
+.sfoot .btn{width:100%;background:var(--acc)!important;color:#fff!important;border:0!important;
+ font-weight:800;font-size:13px;border-radius:10px;padding:10px 0!important}
+.sfoot .btn:hover{filter:brightness(1.07)}
+.snav{padding:4px 10px 10px;overflow-y:auto}
+.snav .sg{font-size:9.5px;letter-spacing:.7px;color:#94a3b8;margin:14px 8px 5px!important}
+.snav button{color:var(--ink)!important;font-size:13px;padding:8px 11px!important;border-radius:9px;gap:11px}
+.snav button:hover{background:#f1f3f9!important}
+.snav button.on{background:color-mix(in srgb,var(--acc) 11%,var(--card))!important;color:var(--acc)!important}
+.snav button.on::before{background:var(--acc)}
+.snav button .bg{background:#eef1f6!important;color:var(--mut)!important;font-size:10.5px}
+.snav button.on .bg{background:var(--acc)!important;color:#fff!important}
+.userchip{margin:6px 10px 10px;background:#f6f7fb;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.userchip .un{color:var(--ink)} .userchip .lo{color:var(--mut)}
+@media(max-width:1000px){ .sidebar{display:none} .main{margin-left:0} }
+
+/* --- top bar --- */
+.mtop{height:56px;gap:14px;background:var(--card);border-bottom:1px solid var(--line)}
+.mtitle{font-size:15px;font-weight:800;letter-spacing:-.01em;flex:none}
+.topsearch{flex:1;max-width:520px;position:relative;display:flex;align-items:center}
+.topsearch input{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8fc;
+ padding:8px 70px 8px 32px;font-size:12.5px;color:var(--ink);outline:none}
+.topsearch input:focus{background:var(--card);border-color:var(--acc);
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
+.topsearch .mag{position:absolute;left:11px;font-size:12px;opacity:.5;pointer-events:none}
+.topsearch kbd{position:absolute;right:9px;font:700 10px/1 ui-monospace,monospace;background:#eef1f6;
+ border:1px solid var(--line);border-radius:5px;padding:3px 6px;color:var(--mut);pointer-events:none}
+.livepills{display:flex;gap:6px;flex:none}
+.livepill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
+ border-radius:20px;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.livepill b{color:var(--ink)}
+.livepill.a{background:var(--okbg);border-color:#c6ead4;color:var(--ok)}
+.livepill.a b{color:var(--ok)}
+@media(max-width:1200px){ .livepills{display:none} }
+@media(max-width:860px){ .topsearch{display:none} }
+
+/* --- compact page head, replacing the hero band --- */
+.phead{margin:16px 0 4px}
+.ptitle{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.ptitle h1{font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0}
+.pbadge{font-size:11px;font-weight:700;color:var(--mut);background:var(--secbg,#eef1f6);
+ border:1px solid color-mix(in srgb,var(--sec) 24%,transparent);border-radius:20px;padding:3px 11px}
+.pbadge b{color:var(--sec);font-weight:800}
+.psub{font-size:12.5px;color:var(--mut);margin:5px 0 0;max-width:110ch;line-height:1.55}
+.main{background:var(--bg)!important}
+
+/* --- stage tabs as an underline row --- */
+.maintabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+ border-radius:0!important;padding:0!important;margin:14px 0 0!important;gap:2px}
+.maintabs button{background:transparent!important;border:0!important;border-radius:0!important;
+ padding:11px 14px!important;color:var(--mut);font-weight:700;font-size:13px;
+ border-bottom:2px solid transparent!important;flex:0 1 auto}
+.maintabs button:hover{color:var(--ink);background:#f7f8fc!important}
+.maintabs button.on{color:var(--acc)!important;background:transparent!important;
+ border-bottom-color:var(--acc)!important;font-weight:800}
+.maintabs button .cnt{background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 7px;
+ font-size:10.5px;font-weight:800;margin-left:6px}
+.maintabs button.on .cnt{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+
+/* --- the filter row --- */
+.subrow{align-items:center;margin:12px 0 2px}
+.subtabs{padding:0!important;gap:7px}
+.subtabs button{border-radius:20px;padding:5px 12px;font-size:12px;background:var(--card);border:1px solid var(--line)}
+.subtabs button.on{background:color-mix(in srgb,var(--acc) 11%,var(--card));color:var(--acc);
+ border-color:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:800}
+
+/* --- the tiles --- */
+.kpis{gap:11px}
+.ftile{min-height:0}
+.ftin{min-height:92px}
+.ff{padding:12px 14px 12px!important;border-radius:12px!important;justify-content:flex-start!important}
+.ff .n{font-size:24px;letter-spacing:-.03em;line-height:1.05}
+.ff .l{font-size:11px;font-weight:700;margin-top:2px;color:var(--ink)}
+.ff .hint{font-size:10.5px;margin-top:2px;opacity:1;color:var(--mut)}
+.ftile .topen{opacity:0;transition:opacity .14s;bottom:7px;right:7px;padding:3px 7px;font-size:10px}
+.ftile:hover .topen{opacity:1}
+.ftile.alert .ff{border-color:#f3e0c0;background:linear-gradient(170deg,#fffbf2 0,var(--card) 70%)}
+.ftile.alert .ff::after{content:"\26a0";position:absolute;top:10px;right:12px;font-size:11px;color:var(--warn)}
+.kpis .kpi{padding:12px 14px;border-radius:12px;min-height:92px}
+/* ---- the claim row, built to the 18 Dec mockup ---- */
+.card.c3{padding:0;overflow:hidden;border-radius:14px}
+.c3grid{display:grid;grid-template-columns:1.45fr 1.25fr 1fr 250px;align-items:stretch}
+@media(max-width:1500px){ .c3grid{grid-template-columns:1.4fr 1.2fr 1fr} .c3next{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)} }
+@media(max-width:1080px){ .c3grid{grid-template-columns:1fr}
+ .c3prog,.c3mid{border-left:0;border-top:1px solid var(--line)} }
+
+/* WHO */
+.c3who{padding:14px 16px 13px 18px;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.c3top{display:flex;align-items:flex-start;gap:11px}
+.c3who .av{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+ font-weight:800;font-size:12.5px;color:#fff;background:var(--rt,var(--acc));letter-spacing:.5px}
 .c3id{flex:1;min-width:0}
-.c3id .nm{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.c3id .ins{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.c3mid{padding:13px 15px;border-left:1px solid var(--line);min-width:0;
- display:flex;flex-direction:column;gap:9px;justify-content:center}
-.c3next{background:#fafaff;border-left:1px solid var(--line);padding:13px 15px;min-width:0;
- display:flex;flex-direction:column;justify-content:center;gap:5px}
-.c3next .lab{font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.55px}
-.c3next .act{font-size:12.5px;font-weight:800;line-height:1.38}
-.c3next .when{font-size:11px;font-weight:800;color:var(--mut)}
-.c3next .when.od{color:var(--bad)} .c3next .when.due{color:var(--warn)} .c3next .when.ok{color:var(--ok)}
-.c3next .dlab{display:block;font-size:10px;font-weight:700;color:var(--mut);margin-top:1px;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nmrow{display:flex;align-items:center;gap:7px;min-width:0}
+.nmrow .nm{font-weight:800;font-size:14.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-tag{flex:none;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+ background:#eef1f6;color:var(--mut);border-radius:5px;padding:2px 6px}
+.nmrow .clip{font-size:11px;opacity:.7}
+.idline{display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap;
+ font-size:11px;color:var(--mut);font-weight:700}
+.idline .routebadge{font-size:8.5px;font-weight:800;letter-spacing:.4px;border-radius:5px;padding:2px 6px}
+.idline .routebadge.cash{background:#e8f0fe;color:#1d4ed8}
+.idline .routebadge.reimb{background:#e6f2f0;color:#0f766e}
+.idmeta{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card.c3 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.card.c3 .chips span{font-size:10.5px;font-weight:700;color:var(--mut);background:#f5f5fa;
- border:1px solid var(--line);border-radius:7px;padding:2px 7px;max-width:100%;
+.card.c3 .chips span{font-size:10.5px;font-weight:700;color:var(--mut);background:#f5f6fa;
+ border:1px solid var(--line);border-radius:7px;padding:2px 8px;max-width:100%;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card.c3 .chips span.m{color:var(--ink)}
-.card.c3 .chips span.ok{color:var(--ok);background:var(--okbg);border-color:#c6ead4}
-.card.c3 .chips span.bad{color:var(--bad);background:var(--badbg);border-color:#f3d2d2}
-.card.c3 .chips span.warn{color:var(--warn);background:var(--warnbg);border-color:#f3e0c0}
+
+/* PROGRESS */
+.c3prog{padding:14px 16px;border-left:1px solid var(--line);min-width:0;
+ display:flex;flex-direction:column;gap:7px;justify-content:center}
+.pgtop{display:flex;align-items:baseline;gap:6px;font-size:12.5px;min-width:0}
+.pgtop b{font-weight:800}
+.pgtop span{color:var(--mut);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgbar{height:7px;border-radius:20px;background:#e9edf5;overflow:hidden}
+.pgbar i{display:block;height:100%;border-radius:20px;background:var(--grad);transition:width .4s ease}
+.pgsub{font-size:10.5px;color:var(--mut);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spills{display:flex;flex-wrap:wrap;gap:4px;margin-top:1px}
+.spills .sp{font-size:9.5px;font-weight:700;color:var(--mut);background:#f5f6fa;border:1px solid var(--line);
+ border-radius:20px;padding:2px 8px;white-space:nowrap}
+.spills .sp.ok{background:var(--okbg);color:var(--ok);border-color:#c6ead4}
+.spills .sp.now{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);
+ border-color:color-mix(in srgb,var(--acc) 34%,transparent);font-weight:800}
+.spills .sp.now i{font-style:normal;opacity:.75}
+.spills .sp.more{background:transparent;border-style:dashed}
+
+/* MONEY */
+.c3mid{padding:14px 16px;border-left:1px solid var(--line);min-width:0;
+ display:flex;flex-direction:column;gap:8px;justify-content:center}
 .card.c3 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
  border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.card.c3 .money .cel{background:var(--card);padding:8px 10px;min-width:0}
+.card.c3 .money .cel{background:var(--card);padding:9px 10px;min-width:0}
 .card.c3 .money .cel b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.c3 .money .cel span{font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.45px}
+.card.c3 .money .cel span i{font-style:normal;color:var(--ok);margin-left:3px}
 .card.c3 .money .cel.ok b{color:var(--ok)}
 .card.c3 .money .cel.bad b{color:var(--bad)}
 .card.c3 .money .cel.mut b{color:var(--mut)}
-.card.c3 .movenote{margin:0;border-radius:0;border-left:0;border-right:0;border-bottom:0}
-/* the face folds to stacked on a narrow screen rather than squeezing */
-@media(max-width:1180px){
- .c3grid{grid-template-columns:1fr}
- .c3mid{border-left:0;border-top:1px solid var(--line)}
- .c3next{border-left:0;border-top:1px solid var(--line)}
-}
-/* a single full-width column */
-.bcols{display:block}
-.bcol{width:100%}
+.xrows{display:flex;flex-direction:column;gap:3px}
+.xrow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--mut);font-weight:700}
+.xrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow b{font-weight:800;color:var(--ink)}
+.xrow b.ok{color:var(--ok)} .xrow b.bad{color:var(--bad)}
+
+/* NEXT */
+.c3next{background:#fafbff;border-left:1px solid var(--line);padding:13px 15px;min-width:0;
+ display:flex;flex-direction:column;justify-content:center;gap:6px}
+.duebadge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:10.5px;
+ font-weight:800;border-radius:7px;padding:3px 9px;white-space:nowrap}
+.duebadge.od{background:var(--badbg);color:var(--bad)}
+.duebadge.soon{background:var(--warnbg);color:var(--warn)}
+.duebadge.ok{background:var(--pendbg);color:var(--pend)}
+.c3next .act{font-size:12.5px;font-weight:800;line-height:1.38}
+.c3next .actsub{font-size:10.5px;color:var(--mut);font-weight:700;
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c3next .actsub.warn{color:var(--warn)}
+.rowacts{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.rowacts button{border-radius:8px;font-weight:800;font-size:11px;padding:6px 10px;cursor:pointer;
+ border:1px solid var(--line);background:var(--card);color:var(--mut);transition:.14s}
+.rowacts .wa:hover{border-color:#16a34a;color:#15803d;background:var(--okbg)}
+.rowacts .op{background:var(--acc);border-color:var(--acc);color:#fff}
+.rowacts .op:hover{filter:brightness(1.08)}
+
+/* colour by line of business, on the avatar and the left edge */
+.card.rt-cash   { --rt:#2563eb; } .card.rt-reimb  { --rt:#0d9488; }
+.card.rt-motor  { --rt:#ea580c; } .card.rt-fire   { --rt:#dc2626; }
+.card.rt-marine { --rt:#0369a1; } .card.rt-benefit{ --rt:#7c3aed; }
+.card.rt-travel { --rt:#0891b2; } .card.rt-pa     { --rt:#b45309; }
+.card.rt-ci     { --rt:#be123c; } .card.rt-group  { --rt:#4f46e5; }
+.card.rt-other  { --rt:#64748b; }
+.card[class*="rt-"] .barline{background:var(--rt)}
+.card[class*="rt-"] .c3who{background:linear-gradient(100deg,color-mix(in srgb,var(--rt) 7%,var(--card)) 0,var(--card) 68%)}
+
+/* one active copy, mirrors elsewhere */
+.card.mirror{opacity:.78;background:#fbfbfe;border-style:dashed}
+.card.mirror:hover{opacity:1}
+.card.mirror .c3next{background:#f4f4f8}
+.mirrorbar{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 18px;font-size:10.5px;
+ font-weight:700;color:var(--mut);background:#f1f0f7;border-bottom:1px solid var(--line)}
+.mirrorbar b{color:var(--sec)}
+.mirrorbar .go{margin-left:auto;color:var(--sec);font-weight:800}
 /* ---- Message Cards ---- */
 .msgcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
  cursor:pointer;transition:transform .14s,box-shadow .14s,border-color .14s}
@@ -1426,11 +1578,111 @@ body {
 .maintabs button .sic{flex:0 0 auto;font-size:13px;line-height:1;opacity:.9}
 .maintabs button .lbt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1250px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 190px} }
-/* the rail is dark now, so the one light-on-light thing in it has to flip */
 .sidebar .snav::-webkit-scrollbar{width:0;height:0}
-.sidebar{color:#e2e8f0}
-.sidebar .sfoot .btn{background:rgba(255,255,255,.08);color:#e2e8f0;border-color:rgba(255,255,255,.12)}
-.sidebar .sfoot .btn:hover{background:rgba(255,255,255,.14)}
+
+/* =====================================================================
+   18 Dec, second pass - the mockup treatment applied to the REST of the tool
+   The Board got the four-column claim row and the compact tiles. Everything below is what the
+   other fourteen screens needed to look like they belong to the same tool: a worklist grid
+   instead of a dropdown, launcher cards for the intelligence, a tools row on the claim, and one
+   card shell that every section uses.
+   ===================================================================== */
+
+/* ---- the tools row on the claim card: summaries and checks, on the face ---- */
+.ptools{display:flex;flex-direction:column;gap:7px;margin:0 0 11px}
+.ptg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ptl{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);
+ flex:0 0 72px}
+.ptb{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+ font:600 11.5px/1 inherit;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap;
+ display:inline-flex;align-items:center;gap:5px;transition:background .12s,border-color .12s,transform .12s}
+.ptb:hover{background:#f4f6fb;border-color:#cfd5e6;transform:translateY(-1px)}
+.ptb.ok{background:#eafaf0;border-color:#b7ebcb;color:#166534}
+.ptb.warn{background:#fff4e2;border-color:#fcd9a3;color:#9a3412}
+.ptb.bad{background:#fdecec;border-color:#f6c9c9;color:#991b1b}
+@media(max-width:620px){ .ptl{flex:0 0 100%} }
+
+/* ---- Insights: the seven launchers ---- */
+.intelgrid{display:grid;gap:10px;margin:2px 0 14px;
+ grid-template-columns:repeat(auto-fill,minmax(228px,1fr))}
+.intel{text-align:left;appearance:none;cursor:pointer;border:1px solid var(--line);
+ border-radius:13px;padding:13px 14px 12px;display:flex;flex-direction:column;gap:3px;
+ background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 9%,var(--card)) 0,var(--card) 64%);
+ box-shadow:0 1px 2px rgba(26,33,64,.04);transition:transform .14s,box-shadow .14s,border-color .14s}
+.intel:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(26,33,64,.09);
+ border-color:color-mix(in srgb,var(--sec) 32%,var(--line))}
+.intel .ii{font-size:17px;line-height:1}
+.intel .it{font-weight:800;font-size:13px;letter-spacing:-.01em;color:var(--ink)}
+.intel .iq{font-size:11.5px;color:var(--mut);line-height:1.45}
+.intel .iv{margin-top:6px;font-size:11px;color:var(--mut)}
+.intel .iv b{font-size:17px;font-weight:800;color:var(--sec);margin-right:4px;letter-spacing:-.02em}
+
+/* ---- a headline strip any section can use ---- */
+.concsum{display:grid;gap:9px;margin:10px 0 4px;
+ grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.concsum .cs{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:var(--card);
+ display:flex;flex-direction:column;gap:2px}
+.concsum .cs b{font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.concsum .cs span{font-size:11px;color:var(--mut);line-height:1.35}
+.concsum .cs.ok{background:#eafaf0;border-color:#b7ebcb} .concsum .cs.ok b{color:#166534}
+.concsum .cs.warn{background:#fff4e2;border-color:#fcd9a3} .concsum .cs.warn b{color:#9a3412}
+.concsum .cs.bad{background:#fdecec;border-color:#f6c9c9} .concsum .cs.bad b{color:#991b1b}
+
+/* a block nested inside a card, so Concession can live under How each insurer behaves */
+.subcard{margin:14px -2px 0;padding:12px 0 0;border-top:1px dashed var(--line)}
+
+/* jump-to highlight, so a launcher lands somewhere you can see */
+.flash{animation:cdflash 1.4s ease-out}
+@keyframes cdflash{
+ 0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sec) 55%,transparent)}
+ 35%{box-shadow:0 0 0 5px color-mix(in srgb,var(--sec) 24%,transparent)}
+ 100%{box-shadow:0 0 0 0 transparent} }
+
+/* ---- Action Center: worklists as a grid, not a dropdown ---- */
+.wlgrid{display:grid;gap:9px;margin:4px 0 14px;
+ grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}
+.wltile{text-align:left;appearance:none;cursor:pointer;border:1px solid var(--line);border-radius:12px;
+ padding:11px 12px;background:var(--card);display:flex;align-items:flex-start;gap:9px;
+ transition:transform .13s,box-shadow .13s,border-color .13s}
+.wltile:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(26,33,64,.09)}
+.wltile .wi{font-size:15px;line-height:1.1;flex:none}
+.wltile .wt{font-weight:700;font-size:12.5px;color:var(--ink);line-height:1.3}
+.wltile .wn{margin-left:auto;font-weight:800;font-size:15px;letter-spacing:-.02em;color:var(--mut)}
+.wltile.zero{opacity:.5}
+.wltile.on{border-color:var(--sec);background:color-mix(in srgb,var(--sec) 9%,var(--card));
+ box-shadow:0 0 0 1px var(--sec) inset}
+.wltile.on .wn{color:var(--sec)}
+.wltile.bad .wn{color:#b91c1c} .wltile.bad.on{border-color:#b91c1c;box-shadow:0 0 0 1px #b91c1c inset}
+.wltile.warn .wn{color:#b45309}
+.wlnow{display:flex;align-items:center;gap:10px;margin:0 0 9px;padding:11px 13px;border-radius:12px;
+ border:1px solid var(--line);background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 9%,var(--card)) 0,var(--card) 64%)}
+.wlnow .wi{font-size:19px}
+.wlnow h3{margin:0;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.wlnow p{margin:1px 0 0;font-size:11.5px;color:var(--mut);line-height:1.4}
+.wlnow .ct{margin-left:auto;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--sec)}
+
+/* =====================================================================
+   THE SECTION HEAD IS NOT THE CLAIM PANEL'S HEAD
+   Both are called .phead. The claim panel's rules - a white card, a bottom border, 14px of
+   padding and display:flex - were written long before the section head existed and were
+   matching it too, which is why every screen still opened with a white slab and the guidance
+   sentence sat in a second column beside a title squeezed onto two lines. The mockup's answer
+   is a plain title with a badge beside it and the sentence under it, so the panel's rules are
+   scoped away from the three places a section head is drawn.
+   ===================================================================== */
+.alist>.phead,#boardBand>.phead,#actionScreen>.phead{
+ background:transparent!important;border:0!important;border-bottom:0!important;
+ padding:0!important;display:block!important;box-shadow:none!important;margin:14px 0 8px!important}
+.alist>.phead .ptitle,#boardBand>.phead .ptitle,#actionScreen>.phead .ptitle{
+ display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alist>.phead h1,#boardBand>.phead h1,#actionScreen>.phead h1{
+ font-size:22px;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.15}
+.pbadge{white-space:nowrap}
+.alist>.phead .psub,#boardBand>.phead .psub,#actionScreen>.phead .psub{
+ margin:6px 0 0;max-width:96ch}
+@media(max-width:760px){
+ .alist>.phead h1,#boardBand>.phead h1,#actionScreen>.phead h1{font-size:19px}
+ .pbadge{white-space:normal} }
 </style>
 </head>
 <script>var APP_LOGO="data:image/png;base64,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";var APP_LOCKUP="data:image/png;base64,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";</script>
@@ -1456,7 +1708,12 @@ body {
  </aside>
  <main class="main">
   <header class="mtop"><div class="mtitle" id="screenTitle">Board</div>
-   <div id="crumb"></div><div class="sp"></div>
+   <div id="crumb"></div>
+   <div class="topsearch"><span class="mag">⌕</span>
+     <input id="topq" placeholder="Search patients, claim IDs, insurers, hospitals…"
+       onfocus="openCmd()" readonly/><kbd>⌘K</kbd></div>
+   <div class="livepills" id="livepills"></div>
+   <div class="sp"></div>
    <div id="quickact"></div><div id="whois"></div><button class="instbtn" id="instBtn" onclick="installApp()" title="Install Claims Desk as an app">&#11015; Install app</button><div class="bell" id="bell" onclick="toggleNotif()">&#128276;<span class="dot"></span></div></header>
   <div class="mwrap">
    <div id="boardScreen">
@@ -1525,11 +1782,21 @@ var SETTLE={id:"setl",name:"Settlement",ico:"₹",hint:"Final bill & deductions 
 
 /* REIMBURSEMENT */
 var REIMB=[
- {id:"intim",name:"Claim Intimation",ico:"📣",hint:"Intimate; send Form A & B; brief PED — within 24 hrs",items:[
+ {id:"intim",name:"Claim Intimation",ico:"📣",
+  hint:"Intimate; send Form A & B; brief PED — within 24 hrs. The pre-admission checks at the "
+      +"bottom are what stop a claim being rejected for something that was knowable on day one.",
+  items:[
    {k:"m_intimate",label:"Intimate: Claim",type:"milestone",col:"Intimate: Claim",req:true,sub:INTIM_SUB},
    CK("s_formab","Send: Claim Form Part A & B","Send: Claim Form",true),
    CK("c_inform","Inform: Room-rent, Co-pay & Capping","Inform: Room Rent Category",true),
-   CK("c_pedbrief","Brief client on PED declaration","Check: PED/Specific Illness",false)
+   CK("c_pedbrief","Brief client on PED declaration","Check: PED/Specific Illness",false),
+   /* ---- pre-admission checks (18 Dec) ---- the four things that decide whether this claim is
+      payable at all, asked before the patient is admitted rather than discovered at rejection.
+      Each one is a root cause the post-mortem on the Insights screen keeps showing. */
+   CK("p_inforce","Pre-admission: policy in force, premium paid, no break in cover","",false),
+   CK("p_waiting","Pre-admission: waiting periods cleared for this diagnosis (30-day, PED, specific illness)","",false),
+   CK("p_silimit","Pre-admission: sum insured and any sub-limit available for this treatment","",false),
+   CK("p_network","Pre-admission: hospital is not blacklisted / is in the network","",false)
  ]},
  {id:"adm",name:"Admission",ico:"🏥",hint:"Record admission date",items:[
    {k:"d_admDate",label:"Admission Date",type:"date",col:"Admission Date",req:true}
@@ -1571,11 +1838,19 @@ REIMB[4].items[1].admin=true;
 
 /* CASHLESS */
 var CASHLESS=[
- {id:"policy",name:"Check Policy & Inform",ico:"✔",hint:"Policy & PED, blacklist check, inform, send docs",items:[
+ {id:"policy",name:"Check Policy & Inform",ico:"✔",
+  hint:"Policy & PED, blacklist check, inform, send docs — plus the pre-admission checks that "
+      +"decide whether this admission is payable at all.",
+  items:[
    CK("c_proposal","Check: Policy & PED","Check: PED/Specific Illness",true),
    CK("c_network","Confirm: Hospital not blacklisted (network)","Inform: Network Hospital",true),
    CK("c_roomrent","Inform: Room-rent, Co-pay & Disposables","Inform: Room Rent Category",true),
-   CK("s_policy","Send: Policy Copy + Do's & Don'ts","Send: Policy Copy",true)
+   CK("s_policy","Send: Policy Copy + Do's & Don'ts","Send: Policy Copy",true),
+   /* ---- pre-admission checks (18 Dec) ---- cashless already checks the policy, the PED and the
+      network above; these are the three it never asked. */
+   CK("p_inforce","Pre-admission: policy in force, premium paid, no break in cover","",false),
+   CK("p_waiting","Pre-admission: waiting periods cleared for this diagnosis (30-day, PED, specific illness)","",false),
+   CK("p_silimit","Pre-admission: sum insured and any sub-limit available for this treatment","",false)
  ]},
  {id:"preauth",name:"Pre-Auth Form + Docs",ico:"📝",hint:"Fill pre-auth form, attach docs, Monish approval",items:[
    {k:"m_preauthform",label:"Fill: Pre-Auth Form + attach docs",type:"milestone",col:"Intimate: Claim",req:true,sub:[
@@ -1828,18 +2103,61 @@ function escReminders(c){
  return out; }
 /* ---------- every path point records the same four outcomes ---------- */
 var ESC_OUTCOMES=["Settled","Partially Settled","Rejected","Query"];
+/* Monish, 18 Dec: "there should be the questions of the outcome of the escalation at every
+   rung — approved or rejected, how much was claimed at that level, how much was received, and
+   how much of it goes to a legit deduction." Every rung now answers those four, and because the
+   log finally holds a BEFORE and an AFTER figure, the concession rate the Insights screen said
+   it could not compute becomes computable. Nothing is guessed: a rung with no answer stays blank. */
+function escRungKind(id){
+ /* the rungs where somebody ANSWERS us, as against the rungs where we file something */
+ return ["recon","grievance","irdai","ombudsman"].indexOf(id)>=0?"decision":"filing"; }
 function escRecord(c,outcome,data){
  c=realClaim(c); var e=escOf(c); if(!e)return null;
  data=data||{};
  var rec={stage:e.stage,on:fmtDate(TODAY),outcome:outcome,
-   lodged:num(data.lodged),settled:num(data.settled),reason:data.reason||"",ref:data.ref||""};
+   lodged:num(data.lodged),settled:num(data.settled),
+   legit:num(data.legit),reason:data.reason||"",ref:data.ref||""};
+ /* what the insurer was holding when we walked into this rung — the "before" half of a
+    concession rate. Falls back to the claim's own shortfall when the rung was not told. */
+ if(rec.lodged==null){ var sf=(totalLodged(c)!=null&&totalSettled(c)!=null)?(totalLodged(c)-totalSettled(c)):null;
+   if(sf!=null&&sf>0)rec.lodged=sf; }
+ rec.gained=(rec.settled!=null)?rec.settled:null;
  e.log.push(rec);
  if(outcome==="Settled"||outcome==="Partially Settled"){
    var got=num(data.settled); if(got!=null){ c.d.recovered=(num(c.d.recovered)||0)+got; }
  }
+ /* a shortfall the firm itself accepts is a legitimate deduction, not an open fight */
+ if(rec.legit!=null&&rec.legit>0){
+   c.d.legitDed=(num(c.d.legitDed)||0)+rec.legit;
+   if(!c.d.legitWhy)c.d.legitWhy="Accepted at "+(ladderStage(e.stage)?ladderStage(e.stage).name:e.stage);
+ }
  audit(c,"escalation",ladderStage(e.stage).name+" — "+outcome,"",
-   (data.settled!=null?money(num(data.settled)):"")+(data.reason?" · "+data.reason:""));
+   (data.settled!=null?money(num(data.settled)):"")
+   +(rec.legit!=null&&rec.legit>0?(" · "+money(rec.legit)+" accepted as correct"):"")
+   +(data.reason?" · "+data.reason:""));
  return rec; }
+/* ---- the concession rate, at last ----
+   Of the rungs where this insurer was challenged and has answered, how often did any money come
+   back, and how much. Rungs still waiting are counted as open, not as a loss. */
+function escConcession(){
+ var by={};
+ CLAIMS.filter(function(c){ return c.kind!=="prepost"; }).forEach(function(c){
+   var e=c.esc; if(!e||!e.log||!e.log.length)return;
+   var k=c.ins||"(not recorded)";
+   var b=by[k]||(by[k]={ins:k,rungs:0,answered:0,reversed:0,recovered:0,accepted:0});
+   e.log.forEach(function(l){
+     if(!l.outcome)return;                        /* a filing rung records no outcome */
+     b.rungs++;
+     if(l.outcome==="Query")return;               /* still open */
+     b.answered++;
+     if(num(l.settled)!=null&&num(l.settled)>0){ b.reversed++; b.recovered+=num(l.settled); }
+     if(num(l.legit)!=null)b.accepted+=num(l.legit);
+   }); });
+ return Object.keys(by).map(function(k){ var b=by[k];
+   b.pct=b.answered?Math.round((b.reversed/b.answered)*1000)/10:null; return b; }); }
+function concessionFor(ins){
+ var rows=escConcession(); for(var i=0;i<rows.length;i++)if(rows[i].ins===ins)return rows[i];
+ return null; }
 
 /* DISPUTE ESCALATION LADDER (runs in the Disputed tab) */
 var DISPUTE_ITEMS=[
@@ -4081,6 +4399,16 @@ function quickActionsHtml(){
 }
 
 /* ---------- 4. breadcrumb, and who else is here ---------- */
+/* the live counts the mockup carries in its header - what is open, and what needs a person */
+function livePillsHtml(){
+  var L=liveClaims();
+  var act=L.filter(function(c){ return !claimDone(c); }).length;
+  var att=0; try{ att=attentionBadge()||0; }catch(e){}
+  var od=L.filter(function(c){ var d=null; try{ d=nextDeadline(liveView(c)); }catch(e){} return d&&d.left<0; }).length;
+  return '<span class="livepill a"><b>'+act+'</b> open</span>'
+   +(od?'<span class="livepill" style="background:var(--badbg);border-color:#f3d2d2;color:var(--bad)"><b style="color:var(--bad)">'+od+'</b> overdue</span>':'')
+   +(att?'<span class="livepill" style="background:var(--warnbg);border-color:#f3e0c0;color:var(--warn)"><b style="color:var(--warn)">'+att+'</b> need attention</span>':'');
+}
 function crumbHtml(){
   var where=[["desk","Desk"],["board","Board"],["workbench","Workbench"],["actions","Action Center"],
     ["cards","Message Cards"],["auths","Insurer Directory"],["insights","Insights"],["dash","Dashboard"],
@@ -4136,79 +4464,143 @@ function cardFacts(c){
  var nx=txt?('<div class="cnext"><i>\u27a1</i>'+txt+'</div>'):'';
  return (out.length?('<div class="cfacts">'+out.join("")+'</div>'):'')+nx; }
 /* =====================================================================
-   THE CLAIM CARD FACE  (Monish, 17 Dec - option C3, full width, "info heavy is fine")
-   Three fixed columns: WHO, HOW MUCH, WHAT NEXT. Every claim puts the same thing in the same
-   place, so a board is read in three eye movements down three columns rather than card by card.
-   It never changes size under the cursor; a click opens the panel.
+   THE CLAIM ROW  (Monish, 18 Dec - built to the mockup)
+
+   "all of the information are showing in the claim card, the row of the claim... the tool has
+    the design has done excellent work for that, as it looks smooth."
+
+   Four columns, each with one job:
+     WHO       who it is, which policy, which hospital, who is handling it
+     PROGRESS  how far along, which stage, and the stages themselves
+     MONEY     lodged, settled with its percentage, shortfall, and the deductible
+     NEXT      when it is due, what to do, and the two buttons that do it
    ===================================================================== */
-function c3Chip(txt,cls,title){ return '<span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+txt+'</span>'; }
+
+function initialsOf(nm){
+  var p=String(nm||"").trim().split(/\s+/).filter(Boolean);
+  if(!p.length)return "?";
+  return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();
+}
+/* "Due in 2h 15m" / "Today 6:00 PM" / "Overdue - 2 days" - the mockup's own wording */
+function dueBadge(dl){
+  if(!dl)return {cls:"ok",ico:"\u2713",txt:"Nothing scheduled"};
+  var hrs=(dl.due-new Date())/36e5;
+  if(dl.left<0)return {cls:"od",ico:"\u26a0",txt:"Overdue \u00b7 "+(-dl.left)+" day"+(-dl.left>1?"s":"")};
+  if(hrs<=0)return {cls:"od",ico:"\u26a0",txt:"Due now"};
+  if(hrs<24){
+    var h=Math.floor(hrs), m=Math.round((hrs-h)*60);
+    return {cls:"od",ico:"\u23f0",txt:"Due in "+(h?h+"h ":"")+m+"m"};
+  }
+  if(dl.left===0)return {cls:"soon",ico:"\ud83d\udcc5",txt:"Today"};
+  if(dl.left===1)return {cls:"soon",ico:"\ud83d\udcc5",txt:"Tomorrow"};
+  if(dl.left<=5)return {cls:"soon",ico:"\ud83d\udcc5",txt:"In "+dl.left+" days"};
+  return {cls:"ok",ico:"\ud83d\udcc5",txt:"In "+dl.left+" days"};
+}
+/* the stage pills - done, the one being worked, and what is still ahead */
+function stagePillsHtml(c){
+  var v=liveView(c), sts=[];
+  try{ sts=stagesFor(v)||[]; }catch(e){ return ""; }
+  var cur=null; try{ cur=currentStep(v); }catch(e){}
+  var curId=cur&&cur.stage?cur.stage.id:null;
+  var out=sts.map(function(st){
+    var done=false; try{ done=stageDone(v,st); }catch(e){}
+    var active=(st.id===curId);
+    return '<span class="sp'+(done?" ok":(active?" now":""))+'" title="'+esc(st.hint||st.name)+'">'
+      +esc(st.name)+(done?' \u2713':(active?' <i>active</i>':''))+'</span>';
+  });
+  /* a long chain would wrap three deep - show what matters: the last done, the active, the next two */
+  if(out.length>5){
+    var ai=sts.findIndex?sts.findIndex(function(st){return st.id===curId;}):-1;
+    if(ai>0){ var from=Math.max(0,ai-1); out=out.slice(from,from+4);
+      if(from>0)out.unshift('<span class="sp more">+'+from+'</span>'); }
+    else out=out.slice(0,5);
+  }
+  return '<div class="spills">'+out.join("")+'</div>';
+}
 function c3Face(c){
- var ds=dispStatus(c), pr=progress(c), idv=idOf(c), d=c.d||{};
- var v=liveView(c);
- var pol=d.policyNo||c.pol||(c.F&&c.F["Policy No."])||"";
- var TL=totalLodged(c), TS=totalSettled(c), TD=totalDed(c);
- var lg=legitDedOf(c)||0, ct=contestedOf(c)||0;
- var rec=(TL&&TS!=null)?(Math.round(TS/TL*1000)/10):null;
- var adm=d.d_admDate||d.admEst, dch=d.d_dchDate||d.dchEst;
+  var ds=dispStatus(c), pr=progress(c), idv=idOf(c), d=c.d||{};
+  var v=liveView(c);
+  var pol=d.policyNo||c.pol||(c.F&&c.F["Policy No."])||"";
+  var TL=totalLodged(c), TS=totalSettled(c), TD=totalDed(c);
+  var pct=(TL&&TS!=null&&TL>0)?Math.round(TS/TL*100):null;
+  var ded=null; try{ ded=(d.cov&&d.cov.deductible!=null)?d.cov.deductible:null; }catch(e){}
+  var adm=d.d_admDate||d.admEst, dch=d.d_dchDate||d.dchEst;
+  var cur=null; try{ cur=currentStep(v); }catch(e){}
+  var stName=cur&&cur.stage?cur.stage.name:(claimDone(c)?"Closed":"\u2014");
+  var stItem=cur&&cur.item?cur.item.label:"";
 
- /* ---- who ---- */
- var who='<div class="c3who">'
-  +'<div class="c3top"><div class="ring" style="--p:'+pr.pct+'"><i>'+pr.dn+'/'+pr.tot+'</i></div>'
-  +'<div class="c3id"><div class="nm">'+esc(c.nm)+(c.polLink?' <span title="Policy copy attached">\ud83d\udcce</span>':'')+'</div>'
-  +'<div class="ins">'+esc(c.ins||"\u2014")+(c.tpa&&c.tpa!=="Others"?" \u00b7 "+esc(c.tpa):"")
-     +(isHealth(c)?"":" \u00b7 "+esc(lineOf(c).label))
-     +' \u00b7 '+(idv?esc(idv):"ID pending")+'</div></div>'
-  /* the route decides which of the nine chains a claim walks, so it stays a badge on the face
-     rather than a word in a sentence - changing it visibly changes the claim */
-  +'<span class="routebadge '+(effRoute(c)==="cashless"?"cash":"reimb")+'">'
-    +(hasBalanceLeg(c)?"CASHLESS + REMAINING":(isReimbBalance(c)?"CASHLESS \u2192 REIMB BALANCE":(effRoute(c)==="cashless"?"CASHLESS":"REIMBURSEMENT")))
-    +'</span>'
-  +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'
-  +'<div class="chips">'
-   +((d.diag||c.diag)?c3Chip(esc(d.diag||c.diag),"",d.diag||c.diag):"")
-   +(d.hosp?c3Chip("\ud83c\udfe5 "+esc(d.hosp),"",d.hosp):"")
-   +(pol?c3Chip("\ud83d\udcc4 "+esc(pol),"","Policy "+pol):"")
-   +((adm||dch)?c3Chip((adm?esc(fmtDate(adm)):"\u2014")+" \u2192 "+(dch?esc(fmtDate(dch)):"\u2014")):"")
-   +(c.resp?c3Chip("\ud83d\udc64 "+esc(c.resp),"m"):"")
-  +'</div></div>';
+  /* ---------- WHO ---------- */
+  var who='<div class="c3who">'
+   +'<div class="c3top">'
+     +'<span class="av">'+esc(initialsOf(c.nm))+'</span>'
+     +'<div class="c3id">'
+       +'<div class="nmrow"><span class="nm">'+esc(c.nm)+'</span>'
+         +'<span class="who-tag">'+(isHealth(c)?"Patient":"Insured")+'</span>'
+         +(c.polLink?'<span class="clip" title="Policy copy attached">\ud83d\udcce</span>':'')+'</div>'
+       +'<div class="idline">'+(idv?esc(idv):"ID pending")
+         +'<span class="routebadge '+(effRoute(c)==="cashless"?"cash":"reimb")+'">'
+         +(hasBalanceLeg(c)?"CASHLESS + REMAINING":(isReimbBalance(c)?"CASHLESS \u2192 REIMB BALANCE":(effRoute(c)==="cashless"?"CASHLESS":"REIMBURSEMENT")))
+         +'</span>'
+         +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'
+     +'</div></div>'
+   +'<div class="idmeta">'+esc(c.ins||"\u2014")
+     +(pol?' \u00b7 Policy '+esc(pol):'')
+     +((adm||dch)?(' \u00b7 '+(adm?esc(fmtDate(adm)):"\u2014")+' \u2192 '+(dch?esc(fmtDate(dch)):"\u2014")):'')
+     +(isHealth(c)?'':' \u00b7 '+esc(lineOf(c).label))+'</div>'
+   +'<div class="chips">'
+     +(d.hosp?'<span>\ud83c\udfe5 '+esc(d.hosp)+'</span>':'')
+     +((d.diag||c.diag)?'<span>'+esc(d.diag||c.diag)+'</span>':'')
+     +(c.resp?'<span class="m">\ud83d\udc64 '+esc(c.resp)+'</span>':'')
+     +(c.tpa&&c.tpa!=="Others"?'<span>TPA \u00b7 '+esc(c.tpa)+'</span>':'')
+   +'</div></div>';
 
- /* ---- how much ---- */
- var cell=function(val,lab,cls){ return '<div class="cel'+(cls?" "+cls:"")+'"><b>'+val+'</b><span>'+lab+'</span></div>'; };
- var money3='<div class="money">'
-  +cell(TL!=null?money(TL):"\u2014","lodged",TL==null?"mut":"")
-  +cell(TS!=null&&TS>0?money(TS):"\u2014","settled",(TS!=null&&TS>0)?"ok":"mut")
-  +cell(TD!=null&&TD>0?money(TD):"\u2014","shortfall",(TD!=null&&TD>0)?"bad":"mut")
-  +'</div>';
- var sil=0; try{ sil=silentDays(c); }catch(e){}
- var qn=0; try{ qn=openQueries(c).length; }catch(e){}
- var fl=0; try{ fl=(flagsFor(c)||[]).length; }catch(e){}
- var mid='<div class="c3mid">'+money3+'<div class="chips">'
-   +(lg>0?c3Chip("legit "+money(lg),"ok"):"")
-   +(ct>0?c3Chip("recoverable "+money(ct),"bad"):"")
-   +(rec!=null?c3Chip(rec+"% recovered","m"):"")
-   +c3Chip(pr.dn+" of "+pr.tot+" steps","m")
-   +(c.rb?c3Chip("balance leg "+money(num(c.rb.lodged)||0)):"")
-   +(c.pp?c3Chip("pre/post "+money(num(c.pp.lodged)||0)):"")
-   +(sil>=7?c3Chip("silent "+sil+"d","warn"):"")
-   +(qn?c3Chip(qn+" open query"+(qn>1?"s":""),"warn"):"")
-   +(fl?c3Chip("\u26a0 "+fl+" flag"+(fl>1?"s":""),"bad"):"")
-  +'</div></div>';
+  /* ---------- PROGRESS ---------- */
+  var prog='<div class="c3prog">'
+   +'<div class="pgtop"><b>'+pr.pct+'% complete</b><span>\u00b7 '+esc(stName)+'</span></div>'
+   +'<div class="pgbar"><i style="width:'+Math.max(2,pr.pct)+'%"></i></div>'
+   +'<div class="pgsub">Stage '+pr.dn+' of '+pr.tot+(stItem?' \u00b7 '+esc(stItem):'')+'</div>'
+   +stagePillsHtml(c)
+   +'</div>';
 
- /* ---- what next ---- */
- var na=null, dl=null;
- try{ na=nextAction(v); }catch(e){}
- try{ dl=nextDeadline(v); }catch(e){}
- var act=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").trim():"";
- var when="", wcls="";
- if(dl){ wcls=dl.left<0?"od":(dl.left<=2?"due":"ok");
-   when=(dl.left<0?((-dl.left)+" days overdue"):(dl.left===0?"due today":"due in "+dl.left+" days"))
-        +'<span class="dlab">'+esc(dl.label)+'</span>'; }
- else if(claimDone(c)){ wcls="ok"; when="closed"+(d.setlDate?'<span class="dlab">'+esc(fmtDate(d.setlDate))+'</span>':''); }
- var nxt='<div class="c3next"><div class="lab">Next</div>'
-  +'<div class="act">'+(act||(claimDone(c)?"Nothing outstanding":"Open the claim to see what is due"))+'</div>'
-  +(when?'<div class="when '+wcls+'">'+when+'</div>':'')
-  +'</div>';
- return '<div class="c3grid">'+who+mid+nxt+'</div>'; }
+  /* ---------- MONEY ---------- */
+  var cell=function(val,lab,cls,extra){ return '<div class="cel'+(cls?" "+cls:"")+'"><b>'+val+'</b>'
+    +'<span>'+lab+(extra?' <i>'+extra+'</i>':'')+'</span></div>'; };
+  var money3='<div class="money">'
+   +cell(TL!=null?money(TL):"\u2014","lodged",TL==null?"mut":"")
+   +cell(TS!=null&&TS>0?money(TS):"\u2014","settled",(TS!=null&&TS>0)?"ok":"mut",(pct!=null&&TS>0)?(pct+"%"):"")
+   +cell(TD!=null&&TD>0?money(TD):"\u2014","shortfall",(TD!=null&&TD>0)?"bad":"mut")
+   +'</div>';
+  var lg=legitDedOf(c)||0, ct=contestedOf(c)||0;
+  var extras=[];
+  if(ded!=null&&ded>0)extras.push(["Deductible",money(ded),""]);
+  if(lg>0)extras.push(["Accepted as correct",money(lg),"ok"]);
+  if(ct>0)extras.push(["Still recoverable",money(ct),"bad"]);
+  if(c.rb)extras.push(["Balance leg",money(num(c.rb.lodged)||0),""]);
+  if(c.pp)extras.push(["Pre &amp; post",money(num(c.pp.lodged)||0),""]);
+  var mid='<div class="c3mid">'+money3
+   +(extras.length?('<div class="xrows">'+extras.slice(0,3).map(function(x){
+      return '<div class="xrow"><span>'+x[0]+'</span><b class="'+x[2]+'">'+x[1]+'</b></div>'; }).join("")+'</div>'):'')
+   +'</div>';
+
+  /* ---------- NEXT ---------- */
+  var na=null, dl=null;
+  try{ na=nextAction(v); }catch(e){}
+  try{ dl=nextDeadline(v); }catch(e){}
+  var act=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").trim():"";
+  var b=dueBadge(dl);
+  var sil=0; try{ sil=silentDays(c); }catch(e){}
+  var nxt='<div class="c3next">'
+   +'<div class="duebadge '+b.cls+'"><span>'+b.ico+'</span>'+esc(b.txt)+'</div>'
+   +'<div class="act">'+(act||(claimDone(c)?"Nothing outstanding":"Open the claim to see what is due"))+'</div>'
+   +(dl?'<div class="actsub">'+esc(dl.label)+'</div>':'')
+   +(sil>=7?'<div class="actsub warn">No reply in '+sil+' days</div>':'')
+   +'<div class="rowacts">'
+     +'<button class="wa" onclick="event.stopPropagation();copyWa(\''+esc(c.uid)+'\')" title="Copy a plain-words update for WhatsApp">\ud83d\udcac WhatsApp</button>'
+     +'<button class="op" onclick="event.stopPropagation();openClaim(\''+esc(c.uid)+'\')">Open claim \u2192</button>'
+   +'</div></div>';
+
+  return '<div class="c3grid">'+who+prog+mid+nxt+'</div>';
+}
 
 function cardHtml(c){ var ds=dispStatus(c), pr=progress(c), na=nextAction(c);
  var idv=idOf(c); var polName=c.polLink?(' <span title="Policy copy attached">📎</span>'):"";
@@ -4485,9 +4877,14 @@ function paintSection(){
  m.style.setProperty("--sec",h[0]); m.style.setProperty("--secbg",h[1]);
  m.style.setProperty("--sec2",SEC2[SCREEN]||h[0]); }
 /* one band per screen: what this is, what to do, and the single figure that matters */
+/* Monish, 18 Dec: the mockup has no hero slab - a compact title with a live badge beside it,
+   and the sentence of guidance tucked under it where it does not cost 100px of screen. */
 function bandHtml(title,guide,fig,figLabel){
- return '<div class="band"><h1>'+esc(title)+'</h1><p>'+guide+'</p>'
-  +(fig!=null?('<div class="fig"><b>'+fig+'</b><span>'+esc(figLabel||"")+'</span></div>'):'')
+ return '<div class="phead">'
+  +'<div class="ptitle"><h1>'+esc(title)+'</h1>'
+  +(fig!=null?('<span class="pbadge"><b>'+fig+'</b> '+esc(figLabel||"")+'</span>'):'')
+  +'</div>'
+  +(guide?('<p class="psub">'+guide+'</p>'):'')
   +'</div>'; }
 /* =====================================================================
    WORKBENCH (Monish, 15 Dec 2026)
@@ -4841,6 +5238,69 @@ function precedentSearch(){
    if(PREC_GROUND&&g!==PREC_GROUND)return false;
    return (contestedOf(c)||0)>0||(legitDedOf(c)||0)>0;
  }).sort(function(a,b){ return (contestedOf(b)||0)-(contestedOf(a)||0); }).slice(0,40); }
+/* ---- the same verdict, run over the whole book ----
+   Monish, 18 Dec: the policy test was only ever visible once you had opened a claim, so nobody
+   used it. Run over every open shortfall it answers the question the firm actually asks at the
+   start of a week: which of these fights is worth having, and which is already lost on the wording. */
+function fightBook(){
+ var out=[];
+ liveClaims().filter(function(c){ return c.kind!=="prepost"; }).forEach(function(c){
+   var TL=totalLodged(c), TS=totalSettled(c);
+   if(TL==null||TS==null||TL-TS<=0)return;
+   if(activeStageOf(c)==="inadmissible")return;
+   var w=worthTheFight(c);
+   if(w.verdict==="nogap")return;
+   out.push({c:c,w:w,gap:TL-TS}); });
+ var rank={contest:0,partly:1,unknown:2,legitimate:3};
+ out.sort(function(a,b){ var r=(rank[a.w.verdict]||9)-(rank[b.w.verdict]||9); return r||(b.gap-a.gap); });
+ return out; }
+/* claims that are on the escalation ladder right now — the ones a simulation is for */
+function ladderBook(){
+ return liveClaims().filter(function(c){ c=realClaim(c);
+   return !!(c&&c.esc)||c.lifecycle==="ombudsman"; })
+  .sort(function(a,b){ var da=escDue(a), db=escDue(b);
+    return ((da?da.days:9999)-(db?db.days:9999)); }); }
+/* ---- the six launchers ----
+   Everything on this screen used to be a table you had to scroll past to find. These say what
+   each piece of intelligence answers, carry its headline number, and jump to it. */
+function intelGridHtml(d){
+ var items=[
+  {k:"behaviour",ic:"\ud83c\udfe2",t:"How each insurer behaves",
+   q:"Who deducts the most, and who ends up in a fight?",
+   v:d.ins.length,u:(d.ins.length===1?"insurer":"insurers")},
+  {k:"concession",ic:"\u2696",t:"Concession rate",
+   q:"How often does this insurer back down once challenged?",
+   v:(d.conc.answered?d.conc.pct+"%":"\u2014"),u:(d.conc.answered?("of "+d.conc.answered+" answered rungs"):"no rungs answered yet")},
+  {k:"grounds",ic:"\u2702",t:"Why deductions happen",
+   q:"Which grounds keep costing us money?",
+   v:d.gr.length,u:(d.gr.length===1?"ground on record":"grounds on record")},
+  {k:"causes",ic:"\u26d4",t:"Rejection post-mortem",
+   q:"What keeps getting claims thrown out?",
+   v:d.causes.length,u:(d.causes.length===1?"root cause tagged":"root causes tagged")},
+  (function(){ var con=d.fight.filter(function(x){return x.w.verdict==="contest";}).length;
+    var unk=d.fight.filter(function(x){return x.w.verdict==="unknown";}).length;
+    return {k:"fight",ic:"\ud83e\udd4a",t:"Worth the fight",
+     q:"Which shortfalls does the wording actually support?",
+     v:(con?con:d.fight.length),
+     u:(con?"worth contesting"
+        :(d.fight.length?("open shortfalls"+(unk===d.fight.length
+            ?" \u2014 none has a policy linked yet":" to test")):"open shortfalls"))}; })(),
+  {k:"precedent",ic:"\ud83d\udd0e",t:"Precedent",
+   q:"What happened last time we argued this with them?",
+   v:d.prec.length,u:(d.prec.length===1?"matching claim":"matching claims")},
+  {k:"ladder",ic:"\u23f1",t:"Deadline simulation",
+   q:"If I file today, when does each window close?",
+   v:d.ladder.length,u:(d.ladder.length===1?"claim on the ladder":"claims on the ladder")}];
+ return '<div class="intelgrid">'+items.map(function(x){
+   return '<button class="intel" onclick="intelGo(\''+x.k+'\')">'
+     +'<span class="ii">'+x.ic+'</span>'
+     +'<span class="it">'+esc(x.t)+'</span>'
+     +'<span class="iq">'+esc(x.q)+'</span>'
+     +'<span class="iv"><b>'+x.v+'</b> '+esc(x.u)+'</span></button>'; }).join("")+'</div>'; }
+function intelGo(k){
+ var el=document.getElementById("intel-"+k); if(!el)return;
+ try{ el.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){ el.scrollIntoView(); }
+ el.classList.add("flash"); setTimeout(function(){ el.classList.remove("flash"); },1400); }
 function renderInsights(){
  var ins=insurerBehaviour(), gr=deductionGrounds(), prec=precedentSearch();
  var h='<div class="alist">'
@@ -4848,21 +5308,48 @@ function renderInsights(){
     "What your own book can tell you. Everything here is counted from your claims — nothing is "
    +"estimated, and where the record cannot answer a question it says so.",
     ins.length,"insurers on the book");
+ /* the whole-book figures the launchers quote */
+ var causes0=rejectCauses(), fight0=fightBook(), lad0=ladderBook(), conc0=escConcession();
+ var cTot={answered:0,reversed:0,recovered:0,accepted:0,rungs:0};
+ conc0.forEach(function(b){ cTot.answered+=b.answered; cTot.reversed+=b.reversed;
+   cTot.recovered+=b.recovered; cTot.accepted+=b.accepted; cTot.rungs+=b.rungs; });
+ cTot.pct=cTot.answered?Math.round((cTot.reversed/cTot.answered)*1000)/10:null;
+ h+=intelGridHtml({ins:ins,gr:gr,prec:prec,causes:causes0,fight:fight0,ladder:lad0,conc:cTot});
  /* how each insurer behaves */
- h+='<div class="dkcard"><div class="dkhead"><b>How each insurer behaves</b>'
-  +'<span class="dksub">deduction as a share of what was claimed, and how often it ends in dispute</span></div>'
-  +'<table class="itab"><tr><th>Insurer</th><th>Claims</th><th>Claimed</th><th>Deducted</th><th>Deduction</th><th>Disputed</th></tr>'
+ h+='<div class="dkcard" id="intel-behaviour"><div class="dkhead"><b>How each insurer behaves</b>'
+  +'<span class="dksub">deduction as a share of what was claimed, how often it ends in dispute, and how often they back down</span></div>'
+  +'<table class="itab"><tr><th>Insurer</th><th>Claims</th><th>Claimed</th><th>Deducted</th><th>Deduction</th><th>Disputed</th><th>Backs down</th></tr>'
   +ins.slice(0,12).map(function(b){
+    var cn=concessionFor(b.ins);
     return '<tr><td><b>'+esc(b.ins)+'</b></td><td>'+b.n+'</td><td>'+money(b.lodged)+'</td>'
       +'<td>'+money(b.lodged-b.settled)+'</td>'
       +'<td class="'+(b.dedPct>25?"bad":(b.dedPct>12?"warn":""))+'">'+(b.dedPct==null?"—":b.dedPct+"%")+'</td>'
-      +'<td>'+b.disputed+(b.dispPct!=null?(' <span class="mut">'+b.dispPct+'%</span>'):'')+'</td></tr>'; }).join("")
-  +'</table>'
-  +'<div class="note">A concession rate — how often an insurer reverses a deduction once challenged — '
-  +'needs the settled figure before and after the challenge. The old tracker never recorded that, so it is not '
-  +'shown rather than guessed. From now on the escalation log captures it, and this table will gain the column.</div></div>';
+      +'<td>'+b.disputed+(b.dispPct!=null?(' <span class="mut">'+b.dispPct+'%</span>'):'')+'</td>'
+      +'<td>'+((cn&&cn.answered)?('<b>'+cn.pct+'%</b> <span class="mut">'+cn.reversed+'/'+cn.answered+'</span>'
+         +(cn.recovered?('<br/><span class="mut">'+money(cn.recovered)+' back</span>'):''))
+        :'<span class="mut">—</span>')+'</td></tr>'; }).join("")
+  +'</table>';
+ /* ---- the concession rate itself, now that it can be computed ---- */
+ h+='<div id="intel-concession" class="subcard"><div class="dkhead"><b>Concession rate</b>'
+  +'<span class="dksub">of the escalation rungs that have been answered, how often money came back</span></div>';
+ if(!cTot.answered)
+   h+='<div class="dkempty">Nothing to count yet. This used to be impossible — a concession rate needs the '
+    +'figure before the challenge and the figure after it, and the old tracker held neither. The escalation '
+    +'ladder now asks both at every rung, so the first few answers fill this in. '
+    +'Open a disputed claim → Escalation → <b>Record what happened here</b>.</div>';
+ else {
+   h+='<div class="concsum"><div class="cs"><b>'+cTot.pct+'%</b><span>of answered rungs got money back</span></div>'
+    +'<div class="cs"><b>'+money(cTot.recovered)+'</b><span>recovered by escalating</span></div>'
+    +'<div class="cs"><b>'+money(cTot.accepted)+'</b><span>accepted as a correct deduction</span></div>'
+    +'<div class="cs"><b>'+cTot.rungs+'</b><span>rungs logged</span></div></div>'
+   +'<table class="itab"><tr><th>Insurer</th><th>Rungs answered</th><th>Backed down</th><th>Rate</th><th>Recovered</th><th>Accepted as correct</th></tr>'
+   +conc0.sort(function(a,b){return b.answered-a.answered;}).map(function(b){
+     return '<tr><td><b>'+esc(b.ins)+'</b></td><td>'+b.answered+'</td><td>'+b.reversed+'</td>'
+       +'<td class="'+(b.pct>=50?"":(b.pct>=20?"warn":"bad"))+'">'+(b.pct==null?"—":b.pct+"%")+'</td>'
+       +'<td>'+money(b.recovered)+'</td><td>'+money(b.accepted)+'</td></tr>'; }).join("")+'</table>'; }
+ h+='</div></div>';
  /* grounds */
- h+='<div class="dkcard"><div class="dkhead"><b>Why deductions happen</b>'
+ h+='<div class="dkcard" id="intel-grounds"><div class="dkhead"><b>Why deductions happen</b>'
   +'<span class="dksub">every ground your team has accepted as legitimate, and what it cost</span></div>';
  if(!gr.length)h+='<div class="dkempty">Nothing yet. The 259 historic claims carry only the import tag, not a reason. '
    +'Every time the gate is answered from now on, the ground is recorded and this builds itself.</div>';
@@ -4871,16 +5358,53 @@ function renderInsights(){
  h+='</div>';
  /* why claims get rejected */
  var rc2=rejectCauses();
- h+='<div class="dkcard"><div class="dkhead"><b>Why claims get rejected</b>'
+ h+='<div class="dkcard" id="intel-causes"><div class="dkhead"><b>Why claims get rejected</b>'
   +'<span class="dksub">tagged on each rejection — this is what the intake checklist should be stopping</span></div>';
  if(!rc2.length)h+='<div class="dkempty">Nothing tagged yet. Open a rejected claim and set the root cause; '
    +'after a few the pattern shows, and the pre-admission check can be tightened against it.</div>';
  else h+='<table class="itab"><tr><th>Root cause</th><th>Claims</th><th>Amount involved</th></tr>'
    +rc2.map(function(r){ return '<tr><td><b>'+esc(r.cause)+'</b></td><td>'+r.n+'</td><td>'+money(r.amount)+'</td></tr>'; }).join("")+'</table>';
  h+='</div>';
+ /* ---- worth the fight, over the whole book ---- */
+ h+='<div class="dkcard" id="intel-fight"><div class="dkhead"><b>Worth the fight</b>'
+  +'<span class="dksub">every open shortfall, tested against the policy wording in force when the treatment happened</span></div>';
+ if(!fight0.length)h+='<div class="dkempty">No open shortfalls — nothing to test.</div>';
+ else {
+  var fv={contest:0,partly:0,legitimate:0,unknown:0};
+  fight0.forEach(function(x){ fv[x.w.verdict]=(fv[x.w.verdict]||0)+1; });
+  h+='<div class="concsum">'
+   +'<div class="cs bad"><b>'+fv.contest+'</b><span>the wording does not explain</span></div>'
+   +'<div class="cs warn"><b>'+fv.partly+'</b><span>partly explained</span></div>'
+   +'<div class="cs ok"><b>'+fv.legitimate+'</b><span>fully explained — close these</span></div>'
+   +'<div class="cs"><b>'+fv.unknown+'</b><span>no policy linked yet</span></div></div>';
+  h+='<table class="itab"><tr><th>Patient</th><th>Insurer</th><th>Shortfall</th><th>Verdict</th><th></th></tr>'
+   +fight0.slice(0,20).map(function(x){
+     var tone={legitimate:"",partly:"warn",contest:"bad",unknown:"mut"}[x.w.verdict]||"";
+     var lab={legitimate:"Policy explains it — close as settled",partly:"Partly explained",
+       contest:"Not explained — contest it",unknown:"Link the product to find out"}[x.w.verdict];
+     return '<tr><td><b>'+esc(x.c.nm)+'</b></td><td>'+esc(x.c.ins||"—")+'</td>'
+       +'<td>'+money(x.gap)+'</td><td class="'+tone+'">'+esc(lab)+'</td>'
+       +'<td><button class="btn line sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></td></tr>'; }).join("")
+   +'</table>'
+   +(fight0.length>20?('<div class="note">Showing the 20 largest of '+fight0.length+'.</div>'):'');
+ }
+ h+='</div>';
+ /* ---- deadline simulation, launchable from here ---- */
+ h+='<div class="dkcard" id="intel-ladder"><div class="dkhead"><b>Deadline simulation</b>'
+  +'<span class="dksub">run the real ladder forward from any date — same working-day maths as the live clocks</span></div>';
+ if(!lad0.length)h+='<div class="dkempty">No claim is on the escalation ladder right now.</div>';
+ else lad0.slice(0,12).forEach(function(c){
+   var e=escOf(c), st=e?ladderStage(e.stage):null, d=escDue(c);
+   h+='<div class="dkline"><b>'+esc(c.nm)+'</b> · '+esc(c.ins||"")
+     +(st?(' · at <b>'+esc(st.name)+'</b>'):'')
+     +(d?(d.overdue?(' · <span class="od">'+Math.abs(d.calDays)+' days overdue</span>')
+          :(' · '+d.days+(d.working?" working":"")+' days left')):'')
+     +' <button class="btn line sm" onclick="showSimulation(\''+esc(c.uid)+'\')">⏱ Simulate</button>'
+     +' <button class="btn line sm" onclick="openClaim(\''+esc(c.uid)+'\')">Open</button></div>'; });
+ h+='</div>';
  /* precedent */
  var insList={}; CLAIMS.forEach(function(c){ if(c.ins)insList[c.ins]=1; });
- h+='<div class="dkcard"><div class="dkhead"><b>Precedent</b>'
+ h+='<div class="dkcard" id="intel-precedent"><div class="dkhead"><b>Precedent</b>'
   +'<span class="dksub">what happened last time you argued this with this insurer</span></div>'
   +'<div class="prow"><select onchange="PREC_INS=this.value;renderInsights()">'
   +'<option value="">Any insurer</option>'
@@ -5046,12 +5570,48 @@ function renderSidebar(){
  h+='<button '+navStyle("feedback")+' class="'+(SCREEN==="feedback"?"on":"")+'" onclick="setScreen(\'feedback\')"><span class="ic">\ud83d\udcac</span><span class="lb">Feedback</span>'+(FEEDBACK.filter(function(f){return !f.done;}).length?'<span class="bg bad">'+FEEDBACK.filter(function(f){return !f.done;}).length+'</span>':'')+'</button>';
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ var un=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"User"; h+='<div class="userchip"><div class="av">'+esc(un.charAt(0).toUpperCase())+'</div><div class="un">'+esc(un)+'</div><div class="lo" onclick="logout()">Log out</div></div>'; }
  document.getElementById("snav").innerHTML=h; }
+/* =====================================================================
+   ACTION CENTRE, rebuilt to the 18 Dec mockup
+   It was a dropdown. Twenty worklists hidden inside a <select> means nobody ever learns that
+   nineteen of them exist, and the one number that matters — how many claims are in each — was
+   only visible one at a time. They are now a grid of tiles with their counts on the face, the
+   urgent ones coloured, and the empty ones faded rather than hidden, so the list of things the
+   desk CAN watch is as visible as the things it is watching today. Nothing was removed.
+   ===================================================================== */
+function wlCounts(){
+ var live=liveClaims(), out=[];
+ WORKLISTS.forEach(function(w){
+   var n=0; for(var i=0;i<live.length;i++){ try{ if(w.fn(live[i]))n++; }catch(e){} }
+   out.push({w:w,n:n}); });
+ return out; }
+function wlGridHtml(rows){
+ return '<div class="wlgrid">'+rows.map(function(r){
+   var cls="wltile"+(r.w.k===ACTIVEWL?" on":"")+(r.n?"":" zero")
+     +(r.n&&r.w.urgent==="bad"?" bad":(r.n&&r.w.urgent==="warn"?" warn":""));
+   return '<button class="'+cls+'" onclick="setScreen(\'actions\',\''+r.w.k+'\')" title="'+esc(r.w.desc)+'">'
+     +'<span class="wi">'+r.w.ico+'</span>'
+     +'<span class="wt">'+esc(r.w.name)+'</span>'
+     +'<span class="wn">'+r.n+'</span></button>'; }).join("")+'</div>'; }
 function renderAction(){ var wl=null; WORKLISTS.forEach(function(w){if(w.k===ACTIVEWL)wl=w;}); if(!wl){wl=WORKLISTS[0];ACTIVEWL=wl.k;}
  var list=liveClaims().filter(wl.fn);
- var h='<div class="alist"><div class="ahead"><div class="ic">⚡</div><div><h2>Action Center</h2><p>Your worklists — what needs attention across every claim. Pick a list:</p></div></div>';
- h+='<div class="fld" style="max-width:380px;margin:6px 0 2px"><label>Choose a worklist</label><select onchange="setScreen(\'actions\',this.value)">'+WORKLISTS.map(function(w){ var n=liveClaims().filter(w.fn).length; return '<option value="'+w.k+'"'+(ACTIVEWL===w.k?" selected":"")+'>'+esc(w.name)+' ('+n+')</option>'; }).join("")+'</select></div>';
- h+='<div class="ahead" style="margin-top:6px"><div class="ic">'+wl.ico+'</div><div><h2 style="font-size:16px">'+esc(wl.name)+'</h2><p>'+esc(wl.desc)+'</p></div><div class="ct">'+list.length+'</div></div>';
- h+='<div class="board">'+(list.length?boardHtml(list):'<div class="empty"><div class="big">✓</div><div>Nothing here right now — all clear.</div></div>')+'</div></div>';
+ var rows=wlCounts();
+ var busy=rows.filter(function(r){ return r.n>0; });
+ var urgent=rows.filter(function(r){ return r.n>0&&r.w.urgent==="bad"; })
+   .reduce(function(a,r){ return a+r.n; },0);
+ var h='<div class="alist">'
+  +bandHtml("Action Center",
+    "Every worklist the desk can watch, with its count on the face. Red is a list that should be "
+   +"empty today; a faded tile is a list with nothing in it right now, kept on screen so you know "
+   +"it is being watched."+(urgent?(" <b>"+urgent+"</b> claim"+(urgent===1?"":"s")+" sit in a list that should be empty."):""),
+    busy.length,"active lists")
+  +wlGridHtml(rows);
+ h+='<div class="wlnow"><div class="wi">'+wl.ico+'</div>'
+  +'<div style="min-width:0"><h3>'+esc(wl.name)+'</h3><p>'+esc(wl.desc)+'</p></div>'
+  +'<div class="ct">'+list.length+'</div></div>';
+ h+='<div class="board">'+(list.length?boardHtml(list)
+   :'<div class="empty"><div class="big">✓</div><div>Nothing in this list right now — all clear.'
+    +'<br/><span style="font-size:12px;color:var(--mut)">Pick another tile above to work a different list.</span></div></div>')
+  +'</div></div>';
  document.getElementById("actionScreen").innerHTML=h; }
 function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  var bs=document.getElementById("boardScreen"), asc=document.getElementById("actionScreen");
@@ -5060,6 +5620,7 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  /* the four pieces from the 18 Dec mockup: breadcrumb, quick actions, who is here, view switcher */
  (function(){ function put(id,h){ var e=document.getElementById(id); if(e)e.innerHTML=h; }
    put("crumb",crumbHtml()); put("quickact",quickActionsHtml()); put("whois",whoHtml());
+   put("livepills",livePillsHtml());
    put("viewsw",(SCREEN==="board"&&isStage(MAIN))?viewSwitchHtml():"");
  })();
    (function(){ var bd=document.getElementById("boardBand"); if(!bd)return;
@@ -5133,6 +5694,60 @@ var LEGVIEW="both";
    ===================================================================== */
 var DRAWER="chain";                /* the chain is what you land on */
 function setDrawer(k){ DRAWER=(DRAWER===k)?"":k; drawPanel(); }
+
+/* =====================================================================
+   THE TOOLS ROW  (Monish, 18 Dec 2026)
+   "there was the announcement which we had before, which includes the summary for the senior,
+    summary for the client... I can't find it in the tool."
+   He could not find them because they were four buttons at the bottom of a drawer that starts
+   shut. The summaries and the per-claim intelligence now sit on the face of the claim, directly
+   under the money, where nothing has to be opened to see that they exist. The drawer keeps its
+   copies — nothing was moved away from where anyone already knew to look.
+   ===================================================================== */
+function panelToolsHtml(rc){
+ rc=realClaim(rc); if(!rc)return "";
+ var uid=esc(rc.uid);
+ var st=curStatus(rc), onLadder=!!(rc.esc)||rc.lifecycle==="ombudsman";
+ var canEsc=onLadder||["reject","dispute","ombudsman"].indexOf(st)>=0;
+ var w=null; try{ w=worthTheFight(rc); }catch(e){}
+ var gap=(totalLodged(rc)!=null&&totalSettled(rc)!=null)?(totalLodged(rc)-totalSettled(rc)):null;
+ var h='<div class="ptools">';
+ h+='<div class="ptg"><span class="ptl">Summaries</span>'
+  +'<button class="ptb" onclick="downloadClaimDoc(\''+uid+'\',\'brief\')" '
+  +'title="Where it stands and what happens next — one page for Monish or a senior">✉ For the senior</button>'
+  +'<button class="ptb" onclick="downloadClaimDoc(\''+uid+'\',\'client\')" '
+  +'title="Plain language, no internal detail — safe to send to the client">\ud83d\udc64 For the client</button>'
+  +'<button class="ptb" onclick="copyWa(\''+uid+'\')" '
+  +'title="The same update as a short message you can paste into WhatsApp">\ud83d\udcac WhatsApp line</button>'
+  +'<button class="ptb" onclick="downloadClaimDoc(\''+uid+'\',\'handover\')" '
+  +'title="Everything the next person needs to pick this claim up">↪ Handover</button>'
+  +'<button class="ptb" onclick="downloadClaimDoc(\''+uid+'\',\'audit\')" '
+  +'title="Every date, document and communication — Ombudsman ready">⚖ Full record</button>'
+  +'</div>';
+ h+='<div class="ptg"><span class="ptl">Check</span>';
+ if(gap!=null&&gap>0&&w){
+   var tone={legitimate:"ok",partly:"warn",contest:"bad",unknown:""}[w.verdict]||"";
+   var lab={legitimate:"Policy explains the shortfall",partly:"Partly explained",
+     contest:"Wording does not explain it",unknown:"Cannot tell — link the product"}[w.verdict]||"Worth the fight";
+   h+='<button class="ptb '+tone+'" onclick="intelJump(\'fight\')" title="'+esc(w.why||"")+'">\ud83e\udd4a '+esc(lab)+'</button>';
+ }
+ h+='<button class="ptb" onclick="precedentFor(\''+uid+'\')" '
+  +'title="What happened last time you argued this with this insurer">\ud83d\udd0e Precedent</button>';
+ if(canEsc)h+='<button class="ptb" onclick="showSimulation(\''+uid+'\')" '
+  +'title="If I file today, when does each window close?">⏱ Simulate the ladder</button>';
+ if(onLadder)h+='<button class="ptb" onclick="escOutcomeUI(\''+uid+'\')" '
+  +'title="Approved or rejected, claimed, received, and what you accept as correct">✎ Rung outcome</button>';
+ h+='</div></div>';
+ return h; }
+/* open Insights with the precedent filter already set to this claim's insurer */
+function precedentFor(uid){
+ var c=byId(uid); if(!c)return; c=realClaim(c);
+ PREC_INS=c.ins||""; PREC_GROUND="";
+ closeAll(); setScreen("insights");
+ setTimeout(function(){ try{ intelGo("precedent"); }catch(e){} },60); }
+/* jump to a block on Insights from anywhere */
+function intelJump(k){ closeAll(); setScreen("insights");
+ setTimeout(function(){ try{ intelGo(k); }catch(e){} },60); }
 
 /* ---- 1. the phases of this hospitalisation ---- */
 function phaseSpineHtml(rc){
@@ -5570,7 +6185,8 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
    +'<div class="pills">'+(pleg?'':'<span class="pz">'+STLAB[ds]+'</span><span class="pz">'+pr.dn+'/'+pr.tot+' steps</span>')+'<span class="pz">👤 '+esc(c.resp||"—")+'</span>'+(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')+'</div></div>';
  /* ---- the card: phases, the next action, the stages, then the drawers ---- */
  var legOnly=legSteps(c).filter(function(st){ return st.id!=="ov"; });
- var body=phaseSpineHtml(rc)
+ var body=panelToolsHtml(rc)
+   +phaseSpineHtml(rc)
    +pivotBannerHtml(c)
    +nextBigHtml(rc,c)
    +worthHtml(rc)
@@ -6254,7 +6870,18 @@ function escLadderHtml(c){
      +'font-size:10px;font-weight:800;color:#fff;background:'+(i<=at?cl:'#d8dae6')+'">'+mark+'</div>'
      +'<div style="flex:1"><div style="font-weight:'+(i===at?800:600)+';font-size:12.5px;color:'+(i<=at?'var(--ink)':'var(--mut)')+'">'
      +esc(s.name)+(s.wd?' <span style="font-weight:600;color:var(--mut)">· '+s.wd+' working days</span>':(s.cal?' <span style="font-weight:600;color:var(--mut)">· '+s.cal+' days</span>':''))+'</div>'
-     +(i===at?'<div style="font-size:11.5px;color:var(--mut);margin-top:1px">'+esc(s.act)+'</div>':'')+'</div></div>'; }).join("");
+     +(i===at?'<div style="font-size:11.5px;color:var(--mut);margin-top:1px">'+esc(s.act)+'</div>':'')
+     +(function(){ /* what this rung actually produced, under the rung itself */
+        var ls=(e.log||[]).filter(function(l){ return l.stage===s.id&&l.outcome; });
+        if(!ls.length)return (i<at&&escRungKind(s.id)==="decision")
+          ? '<div style="font-size:11px;color:#9a3412;margin-top:1px">outcome not recorded — <span style="text-decoration:underline;cursor:pointer" onclick="escOutcomeUI(\''+rc.uid+'\')">add it</span></div>' : '';
+        return ls.map(function(l){
+          return '<div style="font-size:11px;color:var(--mut);margin-top:1px"><b>'+esc(l.outcome)+'</b>'
+            +(num(l.lodged)!=null?(' · asked '+money(num(l.lodged))):'')
+            +(num(l.settled)!=null?(' · got '+money(num(l.settled))):'')
+            +(num(l.legit)!=null&&num(l.legit)>0?(' · '+money(num(l.legit))+' accepted as correct'):'')
+            +'</div>'; }).join(""); })()
+     +'</div></div>'; }).join("");
  var warn="";
  if(escDrifting(rc)) warn+='<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">'
    +'<b>'+(e.extensions||0)+((e.extensions||0)===1?"st":((e.extensions||0)===2?"nd":"rd"))+' extension · '+escAge(rc)+' days since the insurer’s decision</b> — on Monish’s review list.</div>';
@@ -6262,6 +6889,8 @@ function escLadderHtml(c){
  if(ow&&ow.warn) warn+='<div class="gatebox" style="background:#fdecec;border-color:#f6c9c9;color:#991b1b">'
    +'The Ombudsman window closes about a year after the insurer’s final reply — roughly '+ow.daysLeft+' days left.</div>';
  var acts='<div class="subadd">';
+ /* the outcome can be recorded at ANY rung, whether or not it is time to move on */
+ acts+='<button onclick="escOutcomeUI(\''+rc.uid+'\')">✎ Record what happened here</button>';
  if(e.stage!=="ombudsman") acts+='<button onclick="escAdvanceUI(\''+rc.uid+'\')">→ Done — move to the next step</button>';
  if(e.stage==="recon") acts+='<button onclick="escReopenUI(\''+rc.uid+'\')" style="background:#eee;color:#444">⏸ Insurer responded — set my own timer</button>';
  if(isAdmin()&&e.stage!=="ombudsman") acts+='<button onclick="escSkipUI(\''+rc.uid+'\')" style="background:#eee;color:#444">⏭ Skip this step</button>';
@@ -6274,10 +6903,76 @@ function escStartUI(uid){ var c=byId(uid); if(!c)return;
  var on=c.d.setlDate||c.d.rejDate||fmtDate(TODAY);
  if(!confirm("Start the escalation clock?\n\nFive working days from the next working day after "+on+" to get the claim re-opened, then two working days to file the grievance."))return;
  escStart(c,on,"started from the card"); save(); drawPanel(); render(); toast("⚡ Escalation clock started"); }
+/* Monish, 18 Dec: moving on without saying what happened is how a fight becomes untraceable.
+   A DECISION rung (reconsideration, grievance, IRDAI, Ombudsman) now asks the four questions
+   before it will move. A FILING rung just files, so it still moves on a plain confirmation. */
 function escAdvanceUI(uid){ var c=byId(uid); if(!c)return;
- var e=escOf(c), st=ladderStage(e.stage);
+ var e=escOf(c), st=ladderStage(e.stage); if(!st)return;
+ if(escRungKind(e.stage)==="decision"){ escOutcomeUI(uid,true); return; }
  if(!confirm("Mark “"+st.name+"” done and move on?"))return;
  escAdvance(c,""); save(); drawPanel(); render(); toast("→ "+ladderStage(escOf(c).stage).name); }
+/* the four questions. advanceAfter=true when this was reached by "done, move on". */
+var ESC_ADV_AFTER=false;
+function escOutcomeUI(uid,advanceAfter){
+ var c=byId(uid)||byId(PANEL_UID); if(!c)return; c=realClaim(c);
+ var e=escOf(c); if(!e){ toast("Start the escalation clock first"); return; }
+ var st=ladderStage(e.stage), m=document.getElementById("modal");
+ ESC_ADV_AFTER=!!advanceAfter;
+ var sf=(totalLodged(c)!=null&&totalSettled(c)!=null)?(totalLodged(c)-totalSettled(c)):null;
+ m.innerHTML='<div class="mh"><h3>What happened at '+esc(st?st.name:e.stage)+'?</h3>'
+  +'<p>Recorded against this rung, so the next person can see exactly where the money went '
+  +'— and so the tool can finally tell you how often this insurer backs down.</p></div>'
+  +'<div class="mbody">'
+  +'<div class="fld"><label>Their answer</label><select id="eoOut">'
+  +'<option value="Settled">Approved in full — the whole amount released</option>'
+  +'<option value="Partially Settled" selected>Partly approved — some money released</option>'
+  +'<option value="Rejected">Rejected — nothing released</option>'
+  +'<option value="Query">No answer yet — still waiting</option>'
+  +'</select></div>'
+  +'<div class="fld"><label>Amount claimed at this level</label>'
+  +'<input id="eoLodged" type="text" inputmode="numeric" value="'+(sf!=null&&sf>0?sf:"")+'" '
+  +'placeholder="what you were asking for at this rung"/>'
+  +'<div class="hint">Pre-filled with the shortfall still outstanding. Change it if you asked for a different figure.</div></div>'
+  +'<div class="fld"><label>Amount received</label>'
+  +'<input id="eoSettled" type="text" inputmode="numeric" placeholder="0 if nothing came back"/></div>'
+  +'<div class="fld"><label>Of the rest, how much do you accept as a legitimate deduction?</label>'
+  +'<input id="eoLegit" type="text" inputmode="numeric" placeholder="leave blank if you accept none of it"/>'
+  +'<div class="hint">This is the part you agree the policy allows — it stops being a fight and is logged '
+  +'as correct. Whatever is left over stays on the claim as still contested.</div></div>'
+  +'<div class="fld"><label>In their words (optional)</label>'
+  +'<input id="eoReason" type="text" placeholder="the reason they gave, or your reference number"/></div>'
+  +'<div id="eoSum" class="gatebox"></div></div>'
+  +'<div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button>'
+  +'<button class="btn" onclick="escOutcomeSave(\''+esc(c.uid)+'\')">Record it</button></div>';
+ document.getElementById("scrim").classList.add("on");
+ m.classList.add("on"); document.body.style.overflow="hidden";
+ ["eoOut","eoLodged","eoSettled","eoLegit"].forEach(function(id){
+   var el=document.getElementById(id); if(el)el.oninput=el.onchange=escOutcomeSum; });
+ escOutcomeSum(); }
+function escOutcomeSum(){
+ var box=document.getElementById("eoSum"); if(!box)return;
+ var g=function(id){ var e=document.getElementById(id); return e?num(e.value):null; };
+ var out=(document.getElementById("eoOut")||{}).value||"";
+ var L=g("eoLodged"), S=g("eoSettled")||0, A=g("eoLegit")||0;
+ if(L==null){ box.innerHTML="Enter what was claimed at this level and the arithmetic appears here."; return; }
+ var left=L-S-A;
+ box.innerHTML='Claimed <b>'+money(L)+'</b> · received <b>'+money(S)+'</b> · accepted as correct <b>'
+  +money(A)+'</b> → <b>'+money(left>0?left:0)+'</b> still contested'
+  +(left<0?' <span style="color:#991b1b">— that is more than was claimed, check the figures</span>':'')
+  +(out==="Query"?' <span style="color:#9a3412">· logged as still waiting, the clock keeps running</span>':''); }
+function escOutcomeSave(uid){
+ var c=byId(uid); if(!c)return; c=realClaim(c);
+ var g=function(id){ var e=document.getElementById(id); return e?num(e.value):null; };
+ var out=(document.getElementById("eoOut")||{}).value||"Partially Settled";
+ var L=g("eoLodged"), S=g("eoSettled"), A=g("eoLegit");
+ if(L!=null&&(S||0)+(A||0)>L+1){ alert("Received plus accepted is more than what was claimed at this level. Check the figures."); return; }
+ undoPush(c,"escalation outcome");
+ escRecord(c,out,{lodged:L,settled:S,legit:A,
+   reason:((document.getElementById("eoReason")||{}).value||"")});
+ if(ESC_ADV_AFTER&&out!=="Query"&&escOf(c)&&escOf(c).stage!=="ombudsman")escAdvance(c,out);
+ ESC_ADV_AFTER=false;
+ recompute(c); save(); closeAll(); drawPanel(); render();
+ toast("✓ Recorded at "+(ladderStage(escOf(c).stage)?ladderStage(escOf(c).stage).name:"this rung")); }
 function escReopenUI(uid){ var c=byId(uid); if(!c)return;
  var d=prompt("The insurer has come back. How many days do you need?\n\n(The 5-working-day clock stands down and yours runs instead. Every extension is counted and shown.)","7");
  if(!d)return;
@@ -6797,7 +7492,11 @@ var COVFIELDS=COVALL;
 function renderProducts(){
  if((!PROD_SEL||!prodById(PROD_SEL))&&PRODUCTS.length)PROD_SEL=PRODUCTS[0].id;
  var p=prodById(PROD_SEL);
- var h='<div class="alist"><div class="ahead"><div class="ic">📘</div><div><h2>Policies &amp; Products</h2><p>Keep each insurer product’s coverage on file. Import the policy wording / brochure / prospectus, or type the key benefits. A claim’s Claim-Coverage view will read this.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Policies &amp; Products",
+   "Keep each insurer product’s coverage on file — import the policy wording, brochure or "
+  +"prospectus, or type the key benefits. Every claim reads its cover from here, and it is what "
+  +"lets the tool say whether a shortfall is the wording or a deduction worth fighting.",
+   (typeof PRODUCTS!=="undefined"?PRODUCTS.length:0),"products on file");
  h+='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:4px 0 12px">';
  h+='<div class="fld" style="min-width:280px;margin:0"><label>Product</label><select onchange="selectProduct(this.value)">'+PRODUCTS.map(function(x){return '<option value="'+x.id+'"'+(x.id===PROD_SEL?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join("")+'</select></div>';
  h+='<button class="btn line" onclick="addProduct()">＋ Add new product</button>';
@@ -7053,7 +7752,10 @@ function applyExtract(){
 function removeProductDoc(id,i){ var p=prodById(id); if(!p)return; (p.docs||[]).splice(i,1); saveProducts(); renderProducts(); }
 
 function renderSettings(){
- var h='<div class="alist"><div class="ahead"><div class="ic">⚙</div><div><h2>Settings &amp; Import</h2><p>Replace the tool’s data from your Excel tracker, and back up what’s in the tool.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Settings &amp; Import",
+   "Bring claims in from your Excel tracker, back up what is in the tool, and set who the desk "
+  +"belongs to. A backup is a single file you can keep anywhere — take one before any import.",
+   CLAIMS.length,"claims in the tool");
  /* the trash — a deleted claim is recoverable for 30 days */
  var tr=trashList();
  if(tr.length||isAdmin()){
@@ -7211,7 +7913,10 @@ function adminRemove(uid){
  toast("✓ "+esc(u.name)+" removed"); renderAdmin();
 }
 function renderAdmin(){
- var h='<div class="alist"><div class="ahead"><div class="ic">👥</div><div><h2>Users &amp; Access</h2><p>Who can sign in, who is an admin, and resetting a forgotten passkey.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Users &amp; Access",
+   "Who can sign in, who is an admin, and resetting a forgotten passkey. Every change a person "
+  +"makes is stamped with their name, which is why each handler signs in as themselves.",
+   USERS.length,"people with access");
  /* my own passkey — available to everyone */
  h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
   +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">🔑 Change my access key</div>'
@@ -7273,7 +7978,10 @@ function saveAuths(){ try{ localStorage.setItem("cd_auths",JSON.stringify(AUTHS)
 function setAuth(co,k,v){ AUTHS[co]=AUTHS[co]||authBlank(); AUTHS[co][k]=v; saveAuths(); }
 function authOf(c){ return AUTHS[c.ins]||authBlank(); }
 function renderAuths(){
- var h='<div class="alist"><div class="ahead"><div class="ic">🏢</div><div><h2>Insurer Directory</h2><p>Claims and grievance contacts. Escalation letters address themselves from here, so a grievance reaches the grievance officer and not a general inbox.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Insurer Directory",
+   "Claims and grievance contacts. Escalation letters address themselves from here, so a "
+  +"grievance reaches the grievance officer and not a general inbox.",
+   LOOKUPS["Companies"].length,"insurers on file");
  h+='<div style="background:#fff4e2;border:1px solid #f3dca0;border-radius:11px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;color:#8a6410">Fill these in once — they are blank in your tracker. Everything saves as you type and is shared with the whole team.</div>';
  LOOKUPS["Companies"].forEach(function(co){
   var a=AUTHS[co]||authBlank();
@@ -7504,7 +8212,10 @@ function msgPanelHtml(m){
 }
 
 function renderCards(){
- var h='<div class="alist"><div class="ahead"><div class="ic">✉</div><div><h2>Message Cards</h2><p>The 15 ready-written messages. Open any claim to send one with its details already filled in.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Message Cards",
+   "Ready-written messages for the things this desk says over and over. Open any claim and the "
+  +"card fills itself in with that claim’s details — nothing is ever sent for you.",
+   MSGCARDS.length,"cards ready");
  h+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px">';
  h+=MSGCARDS.map(function(m){ var ic={health:"🏥",motor:"🚗",fire:"🔥",marine:"🚢",all:"◆"}[m.line];
   return '<div class="msgcard" onclick="openMsgCard('+m.n+')" title="Read it, copy it, or send it on a claim"><div class="sbody" style="display:block;padding:13px 14px">'
@@ -8430,18 +9141,21 @@ function tileSub(sub,amount){
   if(sub)return sub;
   return (amount!=null&&amount!==0)?(crore(amount)+" in play"):"";
 }
+/* which tile deserves the amber ring - the one with money still at stake */
+function tileAlert(id){ return /open|stake|recover|reject|dispute|late|overdue/i.test(String(id||"")); }
 function dTile(id,label,count,amount,sub,color,backLab){ sub=tileSub(sub,amount);
  var flipped=!!TILE_FLIP[id];
- return '<div class="ftile" data-t="'+id+'" onclick="flipTile(\''+id+'\')" title="Click to turn the tile over">'
+ return '<div class="ftile'+(tileAlert(id)?" alert":"")+'" data-t="'+id+'" onclick="flipTile(\''+id+'\')" title="Click to turn it over and see the money">'
   +'<div class="ftin'+(flipped?" on":"")+'">'
    +'<div class="ff">'
     +'<div class="n" style="color:'+(color||"var(--ink)")+'">'+count+'</div>'
-    +'<div class="l">'+label+(sub?' · <span style="color:var(--mut)">'+sub+'</span>':'')+'</div>'
-    +'<div class="hint">click to see the amount</div></div>'
+    +'<div class="l">'+label+'</div>'
+    +(sub?('<div class="hint">'+sub+'</div>'):'')
+    +'</div>'
    +'<div class="ff back">'
     +'<div class="n" style="color:'+(color||"var(--ink)")+'">'+crore(amount)+'</div>'
-    +'<div class="l">'+label+' · <span style="color:var(--mut)">amount</span></div>'
-    +'<div class="hint">click to see the count</div></div>'
+    +'<div class="l">'+label+'</div><div class="hint">'+(backLab||"amount")+'</div>'
+    +'</div>'
   +'</div>'
   +'<button class="topen" onclick="event.stopPropagation();openTileScreen(\''+id+'\')" '
   +'title="Open a section holding only these claims">Open →</button></div>'; }
@@ -8458,11 +9172,11 @@ function tileStats(rows){
 function renderTileScreen(){
  var d=TILE_DEFS[TILE_SCREEN]; if(!d){ closeTileScreen(); return; }
  var all=tileClaims(TILE_SCREEN), K=tileStats(all);
- var h='<div class="alist" style="overflow-x:hidden"><div class="ahead">'
-  +'<div class="ic">'+d.ico+'</div>'
-  +'<div style="flex:1 1 200px;min-width:0"><h2>'+esc(d.label)+'</h2>'
-  +'<p>'+K.n+' claim'+(K.n===1?'':'s')+' · every figure below is for these claims only.</p></div>'
-  +'<button class="chip" style="cursor:pointer;white-space:nowrap;flex:0 0 auto" onclick="closeTileScreen()">← Back</button></div>';
+ var h='<div class="alist" style="overflow-x:hidden">'
+  +bandHtml(d.ico+" "+esc(d.label),
+    "Every figure below is for these claims only. "
+   +'<span style="cursor:pointer;text-decoration:underline" onclick="closeTileScreen()">← back to where you were</span>',
+    K.n,"claim"+(K.n===1?"":"s"));
  h+='<div class="kpis" data-min="145" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:10px 0 12px">'
   +dKpi("Claims",K.n,"","var(--acc)")
   +dKpi("Lodged",crore(K.L),"","var(--ink)")
@@ -8510,7 +9224,10 @@ function dashFilterBar(){
 }
 function renderDash(){
  var tabs=[["overview","Overview"],["financial","Financial"],["operational","Operational"],["trends","Trends"],["insights","Insights"],["explorer","Claims Explorer"]];
- var h='<div class="alist"><div class="ahead"><div class="ic">📊</div><div><h2>Dashboard</h2><p>Live numbers from every claim in the tool — recovery, deductions, delays and rejections.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Dashboard",
+   "Live numbers from every claim in the tool — recovery, deductions, delays and rejections. "
+  +"Counted from the claims themselves, so it can never disagree with the Board.",
+   mainClaimCount(),"claims counted");
  h+='<div class="subtabs">'+tabs.map(function(t){ return '<button class="'+(DASHTAB===t[0]?"on":"")+'" onclick="DASHTAB=\''+t[0]+'\';renderDash()">'+t[1]+'</button>'; }).join("")+'</div>';
  h+=dashFilterBar();
  var R=dashRows();
@@ -8701,10 +9418,14 @@ function ruleRow(k,label,hint,suffix){
 var PROC_KEY="reimb";
 function setProcKey(k){ PROC_KEY=k; render(); }
 function renderProcs(){
- if(!isAdmin()){ document.getElementById("actionScreen").innerHTML='<div class="alist"><div class="ahead"><div class="ic">🧱</div><div><h2>Processes</h2><p>Only an admin can change a process.</p></div></div></div>'; return; }
+ if(!isAdmin()){ document.getElementById("actionScreen").innerHTML='<div class="alist">'
+   +bandHtml("Processes","Only an admin can change a process. Ask Monish if a step needs to move.",null,"")
+   +'</div>'; return; }
  var keys=Object.keys(CHAIN_LABEL);
- var h='<div class="alist"><div class="ahead"><div class="ic">🧱</div><div><h2>Processes</h2>'
-  +'<p>The steps the tool asks for, on every claim. Change them here — no code, no waiting.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Processes",
+   "The steps the tool asks for, on every claim, for every line of business. Change them here — "
+  +"no code, no waiting. An edit only ever runs forward.",
+   keys.length,"lines of business");
  h+='<div class="gatebox" style="margin-bottom:10px"><b>An edit only runs forward.</b> A step you add appears on claims that have not reached that point yet, never on one already past it. A step you remove stays on claims that already answered it, because that answer is history. <b>Nothing recorded is ever deleted.</b></div>';
  h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">'+keys.map(function(k){
    return '<button class="chip" style="cursor:pointer;'+(PROC_KEY===k?'background:var(--acc);color:#fff;':'')+'" onclick="setProcKey(\''+k+'\')">'
@@ -8828,7 +9549,10 @@ function procResetUI(key){
 
 function renderRules(){
  var order=(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays);
- var h='<div class="alist"><div class="ahead"><div class="ic">⏱</div><div><h2>Rules &amp; Timers</h2><p>The numbers the whole tool obeys. Change one here and every deadline, reminder and letter follows.</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Rules &amp; Timers",
+   "The numbers the whole tool obeys — intimation, collection, submission, the escalation clock "
+  +"and the reminder hours. Change one here and every deadline, reminder and letter follows it.",
+   null,"");
  h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
    +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">🚨 Escalation clock</div>'
    +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">Days counted from the date the claim became Rejected / Inappropriate Settlement / Dispute Escalated.</div>'
@@ -9499,6 +10223,60 @@ function tutSvg(k){
       +'<text x="40" y="112" font-size="10.5" fill="'+M+'">test that fails the build if any ever is.</text>'
       +'<text x="40" y="136" font-size="10.5" fill="'+M+'">You can see every report, and tick the ones that are done.</text>',166);
   }
+  if(k==="summaries"){
+    var cols=[["\u2709","For the senior","where it stands, one page"],
+              ["\ud83d\udc64","For the client","plain words, nothing internal"],
+              ["\u21aa","Handover","so the next person starts warm"],
+              ["\u2696","Full record","every date, Ombudsman ready"]];
+    var b='<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">Four documents, on the face of every claim. The tool writes them; you decide who sees them.</text>';
+    cols.forEach(function(c,i){ var x=22+i*184;
+      b+='<rect x="'+x+'" y="46" width="166" height="98" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+        +'<rect x="'+x+'" y="46" width="166" height="4" rx="2" fill="'+A+'" opacity="'+(1-i*0.2)+'"/>'
+        +'<text x="'+(x+16)+'" y="74" font-size="16">'+c[0]+'</text>'
+        +'<text x="'+(x+16)+'" y="100" font-size="11" font-weight="800" fill="var(--ink)">'+c[1]+'</text>'
+        +'<text x="'+(x+16)+'" y="120" font-size="10" fill="'+M+'">'+c[2]+'</text>'; });
+    b+='<text x="22" y="164" font-size="10.5" fill="'+M+'">Nothing is ever sent for you. Every one of them downloads, and you send it yourself.</text>';
+    return s(b,178);
+  }
+
+  if(k==="escalation"){
+    var rungs=[["Reconsideration","asked 1,28,000","got 0"],
+               ["Grievance","asked 1,28,000","got 46,000"],
+               ["IRDAI","\u2014","waiting"]];
+    var b2='<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">Every rung is asked the same four questions, so the fight leaves a trail instead of a memory.</text>';
+    rungs.forEach(function(r,i){ var y=46+i*40;
+      b2+='<circle cx="36" cy="'+(y+14)+'" r="10" fill="'+(i<2?A:L)+'"/>'
+        +'<text x="36" y="'+(y+18)+'" text-anchor="middle" font-size="9" font-weight="800" fill="'+(i<2?"#fff":M)+'">'+(i<2?"\u2713":"\u2022")+'</text>'
+        +'<text x="58" y="'+(y+11)+'" font-size="11" font-weight="800" fill="var(--ink)">'+r[0]+'</text>'
+        +'<text x="58" y="'+(y+27)+'" font-size="10" fill="'+M+'">'+r[1]+' \u00b7 '+r[2]+'</text>'; });
+    b2+='<rect x="430" y="46" width="308" height="120" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="450" y="72" font-size="11" font-weight="800" fill="var(--ink)">Concession rate</text>'
+      +'<text x="450" y="104" font-size="26" font-weight="800" fill="'+A+'">50%</text>'
+      +'<text x="450" y="126" font-size="10" fill="'+M+'">of the rungs this insurer has answered,</text>'
+      +'<text x="450" y="142" font-size="10" fill="'+M+'">money came back half the time.</text>'
+      +'<text x="450" y="158" font-size="10" fill="'+M+'">This could not be counted before.</text>';
+    return s(b2,180);
+  }
+
+  if(k==="preadm"){
+    var qs=["Policy in force, premium paid, no break",
+            "Waiting periods cleared for this diagnosis",
+            "Sum insured and sub-limit available",
+            "Hospital not blacklisted / in the network"];
+    var b3='<text x="22" y="24" font-size="12" font-weight="800" fill="var(--ink)">Four questions asked before the patient is admitted, not discovered at rejection.</text>';
+    qs.forEach(function(q,i){ var y=46+i*30;
+      b3+='<rect x="22" y="'+y+'" width="440" height="24" rx="7" fill="'+W+'" stroke="'+L+'"/>'
+        +'<rect x="32" y="'+(y+7)+'" width="11" height="11" rx="3" fill="none" stroke="'+A+'" stroke-width="1.6"/>'
+        +'<text x="54" y="'+(y+16)+'" font-size="10.5" fill="var(--ink)">'+q+'</text>'; });
+    b3+='<rect x="482" y="46" width="256" height="114" rx="12" fill="'+W+'" stroke="'+L+'"/>'
+      +'<text x="500" y="72" font-size="11" font-weight="800" fill="var(--ink)">They sit in stage one</text>'
+      +'<text x="500" y="94" font-size="10" fill="'+M+'">beside the PED and room-rent</text>'
+      +'<text x="500" y="110" font-size="10" fill="'+M+'">questions that were always there.</text>'
+      +'<text x="500" y="134" font-size="10" fill="'+M+'">No new stage. Nothing already</text>'
+      +'<text x="500" y="150" font-size="10" fill="'+M+'">settled is sent backwards.</text>';
+    return s(b3,176);
+  }
+
   return "";
 }
 
@@ -9534,7 +10312,7 @@ var TUTORIAL=[
          "Then the insurer's grievance cell, then IRDAI through Bima Bharosa, then the Ombudsman.",
          "If the insurer replies, the clock stops and the next rung opens by itself.",
          "You can simulate the whole ladder from today and see the Ombudsman deadline before you start."]},
- {k:"attention",ico:"⚡",title:"Needs Attention and the Action Center",one:"29 things watched, 18 lists",go:"actions",
+ {k:"attention",ico:"⚡",title:"Needs Attention and the Action Center",one:"Every worklist, with its count on the face",go:"actions",
   why:"The things that cost money are the things nobody noticed: a claim that has gone quiet, papers never collected, a deduction never challenged, a pre/post window closing. The desk watches for all of them.",
   steps:["29 flags are checked against every claim, every time the tool opens.",
          "Flagged claims are sorted into 18 worklists so nobody has to go hunting.",
@@ -9575,7 +10353,32 @@ var TUTORIAL=[
   steps:["Tap the ball from any screen.",
          "It records the screen, the claim and the filters you had set.",
          "A picture is optional.",
-         "No diagnosis or medical detail is ever attached — a test fails the build if any ever is."]}
+         "No diagnosis or medical detail is ever attached — a test fails the build if any ever is."]},
+ /* ---- 18 Dec: the three things he said he could not find or did not have ---- */
+ {k:"summaries",ico:"\u2709",title:"The four summaries",one:"For the senior, for the client, and the record",go:"board",
+  why:"Three of these existed from the start and nobody could find them, because they were buttons at the bottom of a drawer that opens shut. The fourth — a summary written for the client rather than for us — did not exist at all. All four now sit on the face of the claim, under the money.",
+  steps:["For the senior: where it stands, what has been done, what happens next. One page.",
+         "For the client: the same facts in plain words, with none of our internal log, none of our document links, and nothing about what we are arguing over.",
+         "Handover: everything the next person needs to pick the claim up without starting cold.",
+         "Full record: every date, document and communication in order — what you attach to an Ombudsman filing.",
+         "The WhatsApp line is still there beside them for a two-line update.",
+         "Nothing is ever sent for you. Each one downloads and you send it yourself."]},
+ {k:"escalation",ico:"\u2696",title:"What happened at each rung",one:"Four questions, and the concession rate they unlock",go:"board",
+  why:"Moving up the ladder used to be one button that said “done”. Nobody recorded what the insurer actually said, so the firm could never answer the question that decides whether escalating is worth it: how often does this insurer back down? That answer needs the figure before the challenge and the figure after it. Now both are captured.",
+  steps:["At a rung where somebody answers us — reconsideration, grievance, IRDAI, Ombudsman — the tool asks before it will move on.",
+         "Their answer: approved in full, partly approved, rejected, or still waiting.",
+         "How much was claimed at that level, and how much actually came back.",
+         "Of the rest, how much you accept as a legitimate deduction — that part stops being a fight and is logged as correct.",
+         "Each rung then shows what it produced, under the rung itself.",
+         "Insights adds it up per insurer: how often they back down, how much came back, and how much the firm itself conceded."]},
+ {k:"preadm",ico:"\u2714",title:"The pre-admission checks",one:"Four questions before the patient is admitted",go:"board",
+  why:"The rejection post-mortem keeps showing the same causes, and almost all of them were knowable on day one — a policy in a break, a waiting period not served, a sub-limit already exhausted, a hospital off the network. The checks sit inside the first stage of the chain, beside the PED and room-rent questions that were always there.",
+  steps:["Policy in force, premium paid, no break in cover.",
+         "Waiting periods cleared for this diagnosis — 30-day, PED, specific illness.",
+         "Sum insured and any sub-limit available for this treatment.",
+         "Hospital not blacklisted, or in the network for cashless.",
+         "They are advisory, not blocking — so the claims already on the book are not knocked back to stage one.",
+         "Processes → the line → the step turns any of them into a hard requirement when you want that."]}
 ];
 
 function renderTutorial(){
@@ -9604,10 +10407,10 @@ function renderTutorial(){
 
 function renderFeedback(){
  var open=FEEDBACK.filter(function(f){return !f.done;}), done=FEEDBACK.filter(function(f){return f.done;});
- var h='<div class="alist"><div class="ahead"><div class="ic">💬</div>'
-  +'<div style="flex:1 1 220px;min-width:0"><h2>Feedback</h2>'
-  +'<p>What the team has reported, each stamped with the screen it came from. '
-  +(open.length?('<b>'+open.length+'</b> still open.'):'Nothing open right now.')+'</p></div></div>';
+ var h='<div class="alist">'+bandHtml("Feedback",
+   "What the team has reported, each stamped with the screen it came from and the claim they "
+  +"were on. No diagnosis or medical detail is ever captured with it.",
+   open.length,"still open");
  if(!FEEDBACK.length){
    h+='<div class="empty"><div class="big">💬</div><div>No feedback yet.<br/>'
      +'<span style="font-size:12px;color:var(--mut)">Anyone can press the round button at the '
@@ -9676,11 +10479,18 @@ function claimDoc(c,kind){
  var hv=liveView(c), ds=dispStatus(hv), na=nextAction(hv), dl=nextDeadline(hv);
  var TL=totalLodged(c),TS=totalSettled(c),TD=totalDed(c);
  var e=escOf(c), st=e?ladderStage(e.stage):null, due=e?escDue(c):null;
- var titles={handover:"Claim handover pack",brief:"Claim status brief",audit:"Claim record"};
+ var titles={handover:"Claim handover pack",brief:"Claim status brief",audit:"Claim record",
+   client:"Your claim — where it stands"};
  var leads={
   handover:"Everything the next person needs to pick this claim up without starting cold.",
   brief:"Where this claim stands today, what has been done, and what happens next.",
-  audit:"The complete record of this claim — every date, document and communication, in order."};
+  audit:"The complete record of this claim — every date, document and communication, in order.",
+  client:"A plain-language summary of your claim, prepared by your advisers."};
+ /* Monish, 18 Dec: "there was the announcement which we had before, which includes the summary
+    for the senior, summary for the client." The senior's summary was the status brief; the
+    client never had one of their own, only a WhatsApp line. This is it — same facts, none of
+    the internal log, no document links, and no mention of what we are arguing about internally. */
+ var forClient=(kind==="client"), full=(kind!=="brief"&&!forClient);
  var body=''
   +'<h2>The claim</h2><table>'+docRows([
      ["Patient",esc(c.nm)],["Claim &amp; Intimation ID",esc(idOf(c)||"not set")],
@@ -9690,7 +10500,9 @@ function claimDoc(c,kind){
      ["Admitted",c.d.d_admDate?esc(fmtDate(parseDate(c.d.d_admDate))):""],
      ["Discharged",c.d.d_dchDate?esc(fmtDate(parseDate(c.d.d_dchDate))):""],
      ["Owner",esc(c.resp||"not assigned")],["Status",esc(STLAB[ds]||ds)]])+'</table>'
-  +'<h2>The money</h2><table>'+docRows([
+  +'<h2>The money</h2><table>'+docRows(forClient?[
+     ["Claimed",TL?money(TL):""],["Received",TS!=null?money(TS):""],
+     ["Not paid by the insurer",TD!=null?money(TD):""]]:[
      ["Claimed",TL?money(TL):""],["Settled",TS!=null?money(TS):""],
      ["Deduction",TD!=null?money(TD):""],
      ["Legitimate (policy allows it)",legitDedOf(c)?money(legitDedOf(c)):""],
@@ -9699,9 +10511,17 @@ function claimDoc(c,kind){
   +'<p class="next"><b>'+(na&&na.html?na.html.replace(/<[^>]+>/g,""):"Nothing outstanding")+'</b></p>'
   +(dl?('<p>Due '+esc(fmtDate(dl.due))+(dl.left<0?(' — <b>overdue by '+(-dl.left)+' days</b>'):(' — '+dl.left+' days left'))+'</p>'):'')
   +(st?('<p>Escalation: <b>'+esc(st.name)+'</b>'+(due&&due.due?(' · due '+esc(fmtDate(due.due))):'')+'</p>'):'');
- if(kind!=="brief") body+='<h2>Where it stands</h2>'+claimChainRows(c);
- body+='<h2>Documents</h2>'+claimDocsList(c);
- if(kind!=="brief") body+='<h2>Everything that happened</h2>'+claimLogRows(c);
+ if(full) body+='<h2>Where it stands</h2>'+claimChainRows(c);
+ if(!forClient) body+='<h2>Documents</h2>'+claimDocsList(c);
+ if(full) body+='<h2>Everything that happened</h2>'+claimLogRows(c);
+ if(forClient) body+='<h2>What we are doing about it</h2>'
+   +'<p>'+(contestedOf(c)>0
+     ? ('We do not accept '+money(contestedOf(c))+' of the amount the insurer has held back and are '
+       +'pursuing it on your behalf. You do not need to do anything for that — we will tell you '
+       +'as soon as there is an answer.')
+     : 'Nothing is outstanding from your side. We will tell you as soon as anything changes.')+'</p>'
+   +'<p style="color:#6b7285;font-size:12.5px">If anything above does not match your own records, '
+   +'tell us and we will check it before we go back to the insurer.</p>';
  if(kind==="handover") body+='<h2>For the person taking this over</h2><ul class="hand">'
    +'<li>Anything ticked above is done — do not redo it.</li>'
    +'<li>The one thing to do next is in "What happens next".</li>'
@@ -9726,11 +10546,11 @@ function claimDoc(c,kind){
   +body+'</body></html>'; }
 function downloadClaimDoc(uid,kind){
  var c=byId(uid)||byId(PANEL_UID); if(!c){ toast("Open a claim first"); return; }
- var names={handover:"Handover_Pack",brief:"Status_Brief",audit:"Claim_Record"};
+ var names={handover:"Handover_Pack",brief:"Status_Brief",audit:"Claim_Record",client:"Client_Summary"};
  try{
    dlBlob(new Blob([claimDoc(c,kind)],{type:"text/html"}),
      "MSFPS_"+names[kind]+"_"+String(idOf(c)||c.uid).replace(/[^A-Za-z0-9]+/g,"-")+"_"+String(c.nm).replace(/[^A-Za-z0-9]+/g,"-")+".html");
-   toast("✓ "+({handover:"Handover pack",brief:"Status brief",audit:"Claim record"}[kind])+" downloaded");
+   toast("✓ "+({handover:"Handover pack",brief:"Brief for the senior",audit:"Claim record",client:"Summary for the client"}[kind])+" downloaded");
  }catch(e){ alert("Could not build the document: "+e.message); } }
 
 function toast(msg){ var t=document.getElementById("toast"); t.innerHTML=msg; t.classList.add("on"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("on");},2600); }
