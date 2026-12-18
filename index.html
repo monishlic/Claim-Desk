@@ -421,38 +421,51 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    it replaces the hover-reveal rail. The hero band is gone; a compact title and a live badge
    sit in its place. Tabs are an underline row, not pills.
    ===================================================================== */
-/* --- sidebar --- */
-.sidebar{width:230px!important;clip-path:none!important;background:var(--card)!important;
- border-right:1px solid var(--line)!important;padding:0!important;color:var(--ink)!important;
- box-shadow:none!important;transition:none!important}
+/* --- sidebar: dark, as the mockup has it --- */
+.sidebar{width:230px!important;clip-path:none!important;
+ background:#0f172a!important;border-right:1px solid #1e293b!important;
+ padding:0!important;color:#cbd5e1!important;box-shadow:none!important;transition:none!important;
+ display:flex;flex-direction:column}
 .sidebar:hover,.sidebar:focus-within{clip-path:none!important;box-shadow:none!important}
 .main{margin-left:230px}
 .sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{opacity:1!important}
-.sbrand{background:linear-gradient(135deg,#0b1120,#1e2749);color:#fff;margin:0!important;
- padding:14px 14px 13px!important;border-bottom:0!important;display:flex;align-items:center;gap:10px}
-.sbrand div{font-weight:800;font-size:14px;letter-spacing:-.01em}
-.sbrand small{color:#94a3b8;font-size:10px;font-weight:600}
-.sbrand .logo{width:32px;height:32px;flex:0 0 32px}
-.sfoot{order:-1;padding:12px 12px 6px!important;border-top:0!important}
-.sfoot .btn{width:100%;background:var(--acc)!important;color:#fff!important;border:0!important;
- font-weight:800;font-size:13px;border-radius:10px;padding:10px 0!important}
-.sfoot .btn:hover{filter:brightness(1.07)}
-.snav{padding:4px 10px 10px;overflow-y:auto}
-.snav .sg{font-size:9.5px;letter-spacing:.7px;color:#94a3b8;margin:14px 8px 5px!important}
-.snav button{color:var(--ink)!important;font-size:13px;padding:8px 11px!important;border-radius:9px;gap:11px}
-.snav button:hover{background:#f1f3f9!important}
-.snav button.on{background:color-mix(in srgb,var(--acc) 11%,var(--card))!important;color:var(--acc)!important}
+.sbrand{order:-2;background:transparent;color:#fff;margin:0!important;
+ padding:15px 14px 13px!important;border-bottom:1px solid #1e293b!important;
+ display:flex;align-items:center;gap:10px}
+.sbrand div{font-weight:800;font-size:13.5px;letter-spacing:-.01em;line-height:1.25}
+.sbrand small{display:block;color:#7c8aa5;font-size:9.5px;font-weight:600;margin-top:1px}
+.sbrand .logo{width:30px;height:30px;flex:0 0 30px;border-radius:8px;overflow:hidden}
+.sfoot{order:-1;padding:12px 12px 4px!important;border-top:0!important}
+.sfoot .btn{width:100%;background:rgba(255,255,255,.09)!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.12)!important;
+ font-weight:700;font-size:12.5px;border-radius:9px;padding:9px 0!important}
+.sfoot .btn:hover{background:rgba(255,255,255,.16)!important}
+.snav{padding:2px 9px 10px;overflow-y:auto;flex:1 1 auto}
+.snav .sg{font-size:9px;letter-spacing:.8px;color:#5b6880!important;margin:13px 9px 4px!important}
+.snav button{color:#c3cddd!important;font-size:12.5px;padding:7px 10px!important;
+ border-radius:8px;gap:11px;font-weight:600}
+.snav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
+.snav button.on{background:rgba(255,255,255,.12)!important;color:#fff!important;font-weight:700}
 .snav button.on::before{background:var(--acc)}
-.snav button .bg{background:#eef1f6!important;color:var(--mut)!important;font-size:10.5px}
-.snav button.on .bg{background:var(--acc)!important;color:#fff!important}
-.userchip{margin:6px 10px 10px;background:#f6f7fb;border:1px solid var(--line);border-radius:10px;padding:9px 11px}
-.userchip .un{color:var(--ink)} .userchip .lo{color:var(--mut)}
+.snav button .ic{opacity:.92}
+/* the mockup shows plain counts on the rail, not filled pills */
+.snav button .bg{background:transparent!important;color:#64748b!important;font-size:11px;
+ font-weight:700;padding:0!important;min-width:0}
+.snav button.on .bg{background:transparent!important;color:#cbd5e1!important}
+.snav button .bg.bad{color:#f87171!important}
+.userchip{margin:4px 10px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+ border-radius:10px;padding:9px 11px}
+.userchip .av{background:var(--acc);color:#fff}
+.userchip .un{color:#e2e8f0} .userchip .lo{color:#8b98b0;cursor:pointer}
+.userchip .lo:hover{color:#e2e8f0}
 @media(max-width:1000px){ .sidebar{display:none} .main{margin-left:0} }
 
 /* --- top bar --- */
 .mtop{height:56px;gap:14px;background:var(--card);border-bottom:1px solid var(--line)}
 .mtitle{font-size:15px;font-weight:800;letter-spacing:-.01em;flex:none}
-.topsearch{flex:1;max-width:520px;position:relative;display:flex;align-items:center}
+/* the search is the main thing in this bar. Without a floor it collapsed to sixty pixels the
+   moment the live pills had anything to say. */
+.topsearch{flex:1 1 380px;min-width:240px;max-width:560px;position:relative;display:flex;align-items:center}
 .topsearch input{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8fc;
  padding:8px 70px 8px 32px;font-size:12.5px;color:var(--ink);outline:none}
 .topsearch input:focus{background:var(--card);border-color:var(--acc);
@@ -460,7 +473,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .topsearch .mag{position:absolute;left:11px;font-size:12px;opacity:.5;pointer-events:none}
 .topsearch kbd{position:absolute;right:9px;font:700 10px/1 ui-monospace,monospace;background:#eef1f6;
  border:1px solid var(--line);border-radius:5px;padding:3px 6px;color:var(--mut);pointer-events:none}
-.livepills{display:flex;gap:6px;flex:none}
+.livepills{display:flex;gap:6px;flex:0 1 auto;min-width:0;overflow:hidden}
+@media(max-width:1280px){ .livepills{display:none} }
+/* the breadcrumb already names the screen - the mockup has no second copy of it beside */
+@media(min-width:1001px){ .mtop .mtitle{display:none} }
 .livepill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;
  border-radius:20px;padding:4px 10px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
 .livepill b{color:var(--ink)}
@@ -514,10 +530,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .kpis .kpi{padding:12px 14px;border-radius:12px;min-height:92px}
 /* ---- the claim row, built to the 18 Dec mockup ---- */
 .card.c3{padding:0;overflow:hidden;border-radius:14px}
-.c3grid{display:grid;grid-template-columns:1.45fr 1.25fr 1fr 250px;align-items:stretch}
-@media(max-width:1500px){ .c3grid{grid-template-columns:1.4fr 1.2fr 1fr} .c3next{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)} }
-@media(max-width:1080px){ .c3grid{grid-template-columns:1fr}
- .c3prog,.c3mid{border-left:0;border-top:1px solid var(--line)} }
+.c3grid{display:grid;align-items:stretch}
+/* the columns and their breakpoints are set once, at the very end of the stylesheet, after the
+   theme - see "the claim row's grid, re-asserted after the theme". Putting them here does not
+   work: the theme block sits between here and the end and has overridden them before. */
 
 /* WHO */
 .c3who{padding:14px 16px 13px 18px;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
@@ -552,7 +568,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .pgbar i{display:block;height:100%;border-radius:20px;background:var(--grad);transition:width .4s ease}
 .pgsub{font-size:10.5px;color:var(--mut);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spills{display:flex;flex-wrap:wrap;gap:4px;margin-top:1px}
-.spills .sp{font-size:9.5px;font-weight:700;color:var(--mut);background:#f5f6fa;border:1px solid var(--line);
+/* a stage pill sizes to its own text. Without this it inherits flex:1 1 150px from the phase
+   spine, which shares the class name, and every pill stretches across the row. */
+.spills .sp{flex:0 0 auto;
+ font-size:9.5px;font-weight:700;color:var(--mut);background:#f5f6fa;border:1px solid var(--line);
  border-radius:20px;padding:2px 8px;white-space:nowrap}
 .spills .sp.ok{background:var(--okbg);color:var(--ok);border-color:#c6ead4}
 .spills .sp.now{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);
@@ -568,8 +587,12 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .card.c3 .money .cel{background:var(--card);padding:9px 10px;min-width:0}
 .card.c3 .money .cel b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em;
  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card.c3 .money .cel span{font-size:9px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.45px}
-.card.c3 .money .cel span i{font-style:normal;color:var(--ok);margin-left:3px}
+/* label on top, figure under it, the recovery share on its own line - the mockup's order */
+.card.c3 .money .cel span{display:block;font-size:9.5px;font-weight:700;color:var(--mut);
+ letter-spacing:.2px;margin-bottom:2px}
+.card.c3 .money .cel i{display:block;font-style:normal;font-size:10px;font-weight:800;
+ color:var(--ok);margin-top:1px}
+.card.c3 .money .cel.bad i{color:var(--bad)}
 .card.c3 .money .cel.ok b{color:var(--ok)}
 .card.c3 .money .cel.bad b{color:var(--bad)}
 .card.c3 .money .cel.mut b{color:var(--mut)}
@@ -587,7 +610,11 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .duebadge.od{background:var(--badbg);color:var(--bad)}
 .duebadge.soon{background:var(--warnbg);color:var(--warn)}
 .duebadge.ok{background:var(--pendbg);color:var(--pend)}
-.c3next .act{font-size:12.5px;font-weight:800;line-height:1.38}
+/* the mockup's next-action is one short line. A four-line case-filed sentence pushed the whole
+   row taller than anything else on it, so it is clamped and the rest is on the claim. */
+.c3next .act{font-size:12.5px;font-weight:800;line-height:1.38;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body.dens-compact .c3next .act{-webkit-line-clamp:2}
 .c3next .actsub{font-size:10.5px;color:var(--mut);font-weight:700;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c3next .actsub.warn{color:var(--warn)}
@@ -724,9 +751,60 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
  transform:none;box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r);
  overflow:hidden;z-index:auto}
 /* the hover face card - fixed, so the list can never move because of it */
-#wbpeek{position:fixed;z-index:115;width:360px;max-width:42vw;display:none;pointer-events:none;
+#wbpeek{position:fixed;z-index:115;width:440px;max-width:42vw;display:none;pointer-events:none;
  filter:drop-shadow(0 18px 40px rgba(26,33,64,.22))}
 #wbpeek.on{display:block}
+/* the claim row is built for the full width of the board. Inside a 440px hover box its four
+   columns have to become one, and a media query cannot do that because the viewport is wide. */
+#wbpeek .card{margin:0}
+#wbpeek .c3grid{grid-template-columns:1fr!important}
+#wbpeek .c3prog,#wbpeek .c3mid,#wbpeek .c3next{
+ border-left:0!important;border-top:1px solid var(--line)!important;grid-column:auto!important}
+#wbpeek .c3who,#wbpeek .c3prog,#wbpeek .c3mid,#wbpeek .c3next{padding:11px 14px}
+#wbpeek .c3who{padding-left:15px}
+/* the buttons cannot be clicked through a pointer-events:none box, so they are only clutter */
+#wbpeek .rowacts{display:none}
+/* ---------- board density (18 Dec) ---------- */
+/* COMPACT - the default. Four columns, about 110px a claim. */
+/* the buttons stay on every row at every density - in the mockup they are the only thing on a
+   row you can click, and hiding them was the one change that took something away */
+body.dens-compact .card.c3 .chips,
+body.dens-compact .card.c3 .spills{display:none}
+body.dens-compact .rowacts button{font-size:10.5px;padding:5px 9px}
+body.dens-compact .c3who{padding:9px 12px 9px 14px;gap:5px}
+body.dens-compact .c3prog,
+body.dens-compact .c3mid,
+body.dens-compact .c3next{padding:9px 12px;gap:5px}
+body.dens-compact .c3who .av{width:30px;height:30px;border-radius:9px;font-size:11px}
+body.dens-compact .c3top{gap:9px}
+body.dens-compact .nmrow .nm{font-size:13.5px}
+body.dens-compact .card.c3 .money .cel{padding:7px 9px}
+body.dens-compact .card.c3 .money .cel b{font-size:13px}
+body.dens-compact .c3next .act{font-size:12px;line-height:1.35}
+body.dens-compact .xrow{font-size:10.5px}
+body.dens-compact .card{margin-bottom:8px}
+/* STANDARD - the chips and the buttons come back, the stage pills stay off */
+body.dens-standard .card.c3 .spills{display:none}
+body.dens-standard .c3who,
+body.dens-standard .c3prog,
+body.dens-standard .c3mid,
+body.dens-standard .c3next{padding:11px 14px}
+/* FULL - everything, as it was */
+
+/* the switch itself, beside the view switcher */
+.densw{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;
+ padding:2px;background:var(--card)}
+.densw .dl{font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+ color:var(--mut);padding:0 7px 0 6px}
+.densw button{appearance:none;border:0;background:transparent;cursor:pointer;border-radius:8px;
+ font:800 11.5px/1 inherit;color:var(--mut);padding:7px 11px;white-space:nowrap;transition:.13s}
+.densw button:hover{background:#f2f4f9;color:var(--ink)}
+.densw button.on{background:var(--acc);color:#fff}
+
+#wbpeek .card.c3 .money .cel{padding:8px 9px}
+#wbpeek .card.c3 .money .cel b{font-size:12.5px;letter-spacing:-.03em}
+#wbpeek .card.c3 .money .cel span{font-size:8.5px;letter-spacing:.3px}
+#wbpeek .spills .sp{font-size:9px;padding:2px 7px}
 @media(max-width:980px){ .wb{flex-direction:column} .wblist{flex:1 1 auto;width:100%;max-height:300px} #wbpeek{display:none!important} }
 .produce{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .produce .pl{width:100%;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
@@ -1488,9 +1566,10 @@ body {
   top: 0; bottom: 0; left: 0;
   border-radius: 14px 0 0 14px;
 }
-.c3grid {
-  grid-template-columns: 1.25fr 1.2fr 250px;
-}
+/* .c3grid was here with three hard-coded columns at every width. It is in the reconcile block
+   at the end of this file now, with its breakpoints, because a fixed three-column grid is what
+   forced the NEXT block onto a row of its own and made every claim row twice as tall as it
+   needed to be. Changing it here would be undone by the cascade; changing it there is not. */
 .card[class*="rt-"] .c3who {
   background: linear-gradient(95deg, color-mix(in srgb, var(--rt) 5.5%, #ffffff) 0%, #ffffff 55%);
 }
@@ -1578,6 +1657,156 @@ body {
 .maintabs button .sic{flex:0 0 auto;font-size:13px;line-height:1;opacity:.9}
 .maintabs button .lbt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1250px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 190px} }
+/* ---------- the claim row's grid, re-asserted after the theme ----------
+   Four columns: who / progress / money / what is next. The fourth is a fixed width because it
+   holds a badge and a sentence, and it holds down to 1150px. Below that it becomes a single
+   band ACROSS the row rather than a column stacked down it. */
+.c3grid{grid-template-columns:1.3fr 1.05fr .92fr 250px}
+@media(max-width:1150px){
+ .c3grid{grid-template-columns:1.3fr 1.1fr 1fr}
+ .c3next{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);
+  flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-top:9px;padding-bottom:9px}
+ .c3next .act{flex:1 1 300px}
+ .c3next .duebadge{align-self:center}
+ .c3next .rowacts{margin-top:0;margin-left:auto} }
+@media(max-width:880px){
+ .c3grid{grid-template-columns:1fr}
+ .c3prog,.c3mid{border-left:0;border-top:1px solid var(--line)} }
+
+/* =====================================================================
+   REMARKS, SNOOZE AND THE ADMIN ASK  (18 Dec)
+   The rule throughout: a remark is quiet until it changes what somebody should do.
+   ===================================================================== */
+/* ---- the one line a remark earns on the claim row ---- */
+.rowrem{display:flex;align-items:center;gap:7px;margin:4px 0 2px;padding:5px 9px;border-radius:8px;
+ font-size:11px;font-weight:700;line-height:1.35;min-width:0;
+ background:#f4f6fb;border:1px solid var(--line);color:var(--mut)}
+.rowrem .ri{flex:none;font-size:11.5px}
+.rowrem .rt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.rowrem .rw{flex:none;font-weight:700;opacity:.75;font-size:10px}
+.rowrem.k-hold{background:#fdecec;border-color:#f6c9c9;color:#991b1b}
+.rowrem.k-hold .rt{color:#991b1b}
+.rowrem.k-watch{background:#fff4e2;border-color:#fcd9a3;color:#9a3412}
+.rowrem.k-watch .rt{color:#9a3412}
+.rowrem.k-ask{background:#eef2ff;border-color:#cfd6ff;color:#3730a3}
+.rowrem.k-ask .rt{color:#3730a3}
+.rowrem.k-admin{background:linear-gradient(95deg,#ede9fe,#f5f3ff);border-color:#c4b5fd;color:#5b21b6}
+.rowrem.k-admin .rt{color:#5b21b6;white-space:normal}
+.rowrem.k-snooze{background:#eef1f6;border-color:#d8dde8}
+/* compact rows keep the remark - it is the reason the feature exists */
+body.dens-compact .rowrem{margin:3px 0 0;padding:4px 8px;font-size:10.5px}
+
+/* ---- the Remark button on the row ---- */
+.rowacts .rm{border-color:var(--line)}
+.rowacts .rm:hover{border-color:var(--acc);color:var(--acc);background:#f5f3ff}
+
+/* ---- picking what kind of remark it is ---- */
+.remkinds{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 6px}
+.remkinds .rk{appearance:none;cursor:pointer;border:1px solid var(--line);background:var(--card);
+ color:var(--mut);border-radius:8px;font:700 11px/1 inherit;padding:6px 9px;transition:.13s}
+.remkinds .rk:hover{background:#f3f5fa;color:var(--ink)}
+.remkinds .rk.on{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ---- the remark list inside a claim ---- */
+.remlist .cmt{border-left:2px solid var(--line);padding:6px 0 6px 9px;margin:6px 0}
+.remlist .cmt .who{font-size:10.5px;color:var(--mut);font-weight:700;display:flex;
+ align-items:center;gap:6px;flex-wrap:wrap}
+.remlist .cmt .who .rk{font-weight:800;color:var(--ink)}
+.remlist .cmt .who .adm{background:#ede9fe;color:#5b21b6;border-radius:5px;padding:1px 5px;font-size:9px}
+.remlist .cmt .tx{font-size:12.5px;line-height:1.45;margin-top:2px}
+.remlist .cmt.k-hold{border-left-color:#dc2626}
+.remlist .cmt.k-watch{border-left-color:#d97706}
+.remlist .cmt.k-ask{border-left-color:var(--acc)}
+.remlist .cmt.done{opacity:.55}
+.remlist .cmt.done .tx{text-decoration:line-through;text-decoration-color:#cbd5e1}
+.rclr{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--mut);
+ border-radius:6px;font:700 9.5px/1 inherit;padding:3px 7px;cursor:pointer;margin-left:auto}
+.rclr:hover{border-color:#16a34a;color:#15803d;background:var(--okbg)}
+.remhd .rbadge{background:#fdecec;color:#991b1b;border-radius:20px;padding:2px 8px;
+ font-size:10px;font-weight:800;margin-left:6px}
+
+/* ---- the Desk feed ---- */
+.dkrem{display:flex;align-items:flex-start;gap:9px;padding:8px 2px;border-top:1px solid var(--line)}
+.dkrem:first-child{border-top:0}
+.dkrem .rk{flex:none;font-size:13px;line-height:1.3}
+.dkrem .rbody{flex:1 1 auto;min-width:0}
+.dkrem .rtx{display:block;font-size:12.5px;font-weight:700;line-height:1.4;color:var(--ink)}
+.dkrem .rmeta{display:block;font-size:10.5px;color:var(--mut);margin-top:2px}
+.dkrem .rmeta .adm{background:#ede9fe;color:#5b21b6;border-radius:5px;padding:1px 5px;font-size:9px;font-weight:800}
+.dkrem.fresh{background:color-mix(in srgb,var(--acc) 5%,transparent);
+ box-shadow:inset 3px 0 0 var(--acc);border-radius:0 8px 8px 0;padding-left:9px}
+.dkrem.done{opacity:.55}
+.dkrem.k-hold .rk{color:#dc2626}
+.dknew{background:var(--acc);color:#fff;border-radius:20px;padding:1px 7px;font-size:10px;font-weight:800;margin-right:4px}
+.dkcard.remdue{border-color:#fcd9a3;background:linear-gradient(170deg,#fffaf2,var(--card) 60%)}
+.askpill{background:#ede9fe;color:#5b21b6;border-radius:20px;padding:1px 8px;font-size:10px;font-weight:800}
+
+/* ---- the admin group on the claim's tools row ---- */
+.ptg.adm{border-top:1px dashed var(--line);padding-top:7px;margin-top:1px}
+.ptg.adm .ptl{color:#5b21b6}
+
+/* ---- a locked door on the rail ---- */
+.snav button .bg.lock{opacity:.65;font-size:10px;cursor:help}
+
+/* =====================================================================
+   THE ESCALATION LADDER, IN THREE BANDS
+   Behind you, where you are, and what is ahead. Only the middle one is open.
+   ===================================================================== */
+.lad{display:flex;flex-direction:column;gap:12px;margin:4px 0 2px}
+.ladband{border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--card)}
+.ladband.done{background:#f8faf9;border-color:#dce7e1}
+.ladband.ahead{background:#f7f8fb;opacity:.85}
+.ladband.now{border-color:color-mix(in srgb,var(--acc) 40%,var(--line));
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent),0 8px 22px -12px rgba(26,33,64,.3);
+ background:linear-gradient(170deg,color-mix(in srgb,var(--acc) 5%,var(--card)),var(--card) 58%)}
+.ladlb{font-size:9.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+ color:var(--mut);margin:0 0 7px 2px}
+.ladband.now .ladlb{color:var(--acc)}
+
+/* a finished or locked rung: one line */
+.ladrow{display:flex;align-items:center;gap:9px;width:100%;text-align:left;appearance:none;
+ border:0;background:transparent;padding:6px 6px;border-radius:8px;font:inherit;min-width:0}
+button.ladrow{cursor:pointer}
+button.ladrow:hover{background:#eef2f7}
+.ladrow .lm{flex:none;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+ font-size:9px;font-weight:800;color:#fff;background:#1f6f43}
+.ladrow.lock .lm{background:#cbd2df;color:#6b7285}
+.ladrow .ln{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap}
+.ladrow.lock .ln{color:var(--mut);font-weight:700}
+.ladrow .lo{flex:1 1 auto;min-width:0;font-size:11px;color:var(--mut);
+ overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ladrow .lc{flex:none;color:var(--mut);font-size:11px}
+.ladrow .lw{flex:none;font-size:10px;font-weight:800;color:var(--mut);
+ background:#eef1f6;border-radius:6px;padding:2px 7px}
+.ladrow.open{background:#eef2f7}
+.ladopen{margin:2px 0 8px 32px;padding:8px 11px;border-left:2px solid var(--line);
+ background:var(--card);border-radius:0 8px 8px 0}
+.ladopen .k{font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
+ color:var(--mut);margin-top:7px}
+.ladopen .k:first-child{margin-top:0}
+.ladopen .v{font-size:12px;line-height:1.5;margin-top:2px}
+.ladopen .lnk{color:var(--acc);font-weight:800;cursor:pointer;text-decoration:underline}
+
+/* the rung you are on */
+.ladnow{padding:3px 4px 2px}
+.lnh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lnh b{font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.lnh .lw{font-size:10px;font-weight:800;color:var(--mut);background:#eef1f6;border-radius:6px;padding:2px 8px}
+.lnh .lhard{font-size:10px;font-weight:800;color:#991b1b;background:#fdecec;border:1px solid #f6c9c9;
+ border-radius:6px;padding:2px 8px}
+.lnact{font-size:12.5px;color:var(--ink);margin:5px 0 0;line-height:1.45}
+.lnclock{margin:8px 0 0;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;
+ background:#eafaf0;border:1px solid #b7ebcb;color:#1f6f43}
+.lnclock.soon{background:#fff4e2;border-color:#fcd9a3;color:#9a3412}
+.lnclock.od{background:#fdecec;border-color:#f6c9c9;color:#991b1b}
+.lnclock .lnd{font-weight:600;opacity:.85}
+.lnhad{margin:7px 0 0;font-size:11.5px;color:var(--mut);font-weight:700}
+.lnwarn{margin:7px 0 0;border-radius:9px;padding:7px 11px;font-size:11.5px;line-height:1.45;
+ background:#fff4e2;border:1px solid #fcd9a3;color:#9a3412}
+.lnwarn.bad{background:#fdecec;border-color:#f6c9c9;color:#991b1b}
+.lnbtns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+
 .sidebar .snav::-webkit-scrollbar{width:0;height:0}
 
 /* =====================================================================
@@ -3073,6 +3302,9 @@ function hydrate(s,uid){
     if(D.disputedAmt)c.d.disputedAmt=num(D.disputedAmt);
     if(D.dtype&&!c.statusManual){ c.statusManual=(/partial|inappropriate/i.test(D.dtype)?"dispute":"reject"); }
   }
+  if(c.F&&c.F.__lossy){
+    try{ c.bigNums=JSON.parse(c.F.__lossy); }catch(e){}
+    delete c.F.__lossy; }
   stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ seedItem(c,it); if(it.sub)it.sub.forEach(function(sf){ seedItem(c,sf); }); });});
  /* SETTLE is a shared stage, not part of any chain, so stagesFor never reaches it - which left
     setlDate empty on every imported claim even where the tracker recorded it. */
@@ -3099,11 +3331,29 @@ function hydrate(s,uid){
   if(s.hosp&&!c.d.hosp)c.d.hosp=s.hosp; if(s.diag&&!c.d.diag)c.d.diag=s.diag;
   recompute(c); return c;
 }
-function buildFromSeed(){ var seed=JSON.parse(document.getElementById("seed").textContent); CLAIMS=seed.map(function(s,ix){ return hydrate(s,"k"+ix); }); }
+/* Monish, 18 Dec: "this excel won't be continued from now, as we would be working on the claim
+   tool only." So the book now ships FULLY BUILT - every claim with its chain, its pre/post leg
+   and its escalation already assembled - rather than as tracker rows to be hydrated on load.
+   An older slim entry (tracker row + top-level amounts) still goes through hydrate, so nothing
+   that was built before stops working. */
+function buildFromSeed(){ var seed=JSON.parse(document.getElementById("seed").textContent);
+ CLAIMS=seed.map(function(s,ix){
+   if(s&&s.d&&typeof s.d==="object"&&!Array.isArray(s.d)){
+     if(!s.uid)s.uid="k"+ix;
+     return migrate(s); }
+   return hydrate(s,"k"+ix); }); }
 function seedItem(c,it){ if(!it.col)return; var raw=c.F[it.col]; if(raw==null||raw==="")return;
  if(it.type==="check"){ var n=normCheck(raw); c.d[it.k]=n?n:raw; }
  else if(it.type==="num"){ var x=num(raw); if(x!=null)c.d[it.k]=x; }
  else if(it.type==="milestone"){ var nn=normCheck(raw); c.d[it.k]=(nn==="Yes"||(""+raw).trim()!=="")?"Yes":""; }
+ else if(it.type==="date"){
+   if(impossibleDate(raw)){
+     /* Excel counts days from 30 Dec 1899, so a plain 25 in a date column reads as 24-Jan-1900.
+        The tool will not repeat that as a date. The cell is kept exactly as it was. */
+     c.badDates=c.badDates||{};
+     c.badDates[it.k]={col:it.col,raw:(raw instanceof Date)?fmtDate(raw):(""+raw)};
+     return; }
+   c.d[it.k]=""+raw; }
  else c.d[it.k]=""+raw; }
 function recompute(c){ var L=num(c.d.lodged),S=num(c.d.settled);
  /* CD-010: an insurer paying more than was claimed (interest on a delayed
@@ -3228,10 +3478,13 @@ function agoWord(d){
  if(n>0)return n>60?(n+" days ago (about "+Math.round(n/30)+" months)"):(n+" days ago");
  var f=-n; return f===1?"tomorrow":("in "+f+" days");
 }
+var CLOCK_SANE=1825;        /* five years - beyond this a deadline is a broken date */
+function clockSane(n){ return n!=null&&isFinite(n)&&Math.abs(n)<=CLOCK_SANE; }
 function leftWord(due,working){
  if(!due)return "";
  var n=working?workingDaysBetween(new Date(),due):daysBetween(due,TODAY);
  if(working&&due<new Date())n=-daysBetween(TODAY,due);
+ if(!clockSane(n))return "the date behind this clock looks wrong — check it";
  if(n<0)return Math.abs(n)+" day"+(Math.abs(n)===1?"":"s")+" overdue";
  if(n===0)return "due today";
  return n+(working?" working":"")+" day"+(n===1?"":"s")+" left";
@@ -3393,36 +3646,36 @@ function sinceListHtml(c){
 }
 /* the single next action for a claim, in plain words + timing */
 function nextAction(c){ c=liveView(c);
- if(c.lifecycle==="settled")return {cls:"ok",ar:"✓",html:"Claim settled & closed"};
+ if(c.lifecycle==="settled")return {cls:"ok",ar:"✓",row:"Nothing outstanding",html:"Claim settled & closed"};
  var _e=escOf(c);
  if(_e){ var _d=escDue(c), _s=ladderStage(_e.stage);
-   return {cls:(_d&&_d.overdue?"ov":""),ar:"\u26a1",html:"<b>"+esc(_s.act)+"</b>"+(_d?" \u2014 "+esc(leftWord(_d.due,_d.working)):"")}; }
- if(c.lifecycle==="ombudsman"){ if(!c.d.d_firstComm)return {cls:"ov",ar:"⚑",html:"<b>Set the 1st communication date with the insurer</b> to start the escalation ladder"};
+   return {cls:(_d&&_d.overdue?"ov":""),ar:"\u26a1",row:_s.act,html:"<b>"+esc(_s.act)+"</b>"+(_d?" \u2014 "+esc(leftWord(_d.due,_d.working)):"")}; }
+ if(c.lifecycle==="ombudsman"){ if(!c.d.d_firstComm)return {cls:"ov",ar:"⚑",row:"Set the first communication date",html:"<b>Set the 1st communication date with the insurer</b> to start the escalation ladder"};
    var fc=parseDate(c.d.d_firstComm); function _due(n){var d=new Date(fc);d.setDate(d.getDate()+n);return d;}
-   if(itemDone(c,findItem("m_ombudsman")))return {cls:"",ar:"⚑",html:"<b>At Ombudsman</b> — case filed"+(c.d.omb_id?" ("+esc(c.d.omb_id)+")":"")+"; hearing tentative (~1.5 yr) — keep monthly follow-up"};
-   if(itemDone(c,findItem("m_igms"))){var d1=_due(70),l1=daysBetween(d1,TODAY);return {cls:(l1<0?"ov":""),ar:"⚑",html:"<b>File with the Ombudsman (Form VI)</b>"+timeWord(l1,d1)};}
-   if(itemDone(c,findItem("m_insGrievance"))){var d2=_due(45),l2=daysBetween(d2,TODAY);return {cls:(l2<0?"ov":""),ar:"⚑",html:"<b>Escalate on the IRDAI IGMS portal</b> (insurer grievance exhausted)"+timeWord(l2,d2)};}
-   return {cls:"ov",ar:"⚑",html:"<b>Raise a complaint with the insurer's Grievance cell</b> first"+(c.d.d_firstComm?"":"")}; }
- if(isWaitingMonish(c))return {cls:"wm",ar:"⏳",html:"<b>Your approval needed</b> before submission"};
+   if(itemDone(c,findItem("m_ombudsman")))return {cls:"",ar:"⚑",row:"Follow up with the Ombudsman this month",html:"<b>At Ombudsman</b> — case filed"+(c.d.omb_id?" ("+esc(c.d.omb_id)+")":"")+"; hearing tentative (~1.5 yr) — keep monthly follow-up"};
+   if(itemDone(c,findItem("m_igms"))){var d1=_due(70),l1=daysBetween(d1,TODAY);return {cls:(l1<0?"ov":""),ar:"⚑",row:"File with the Ombudsman (Form VI)",html:"<b>File with the Ombudsman (Form VI)</b>"+timeWord(l1,d1)};}
+   if(itemDone(c,findItem("m_insGrievance"))){var d2=_due(45),l2=daysBetween(d2,TODAY);return {cls:(l2<0?"ov":""),ar:"⚑",row:"Escalate on the IRDAI portal",html:"<b>Escalate on the IRDAI IGMS portal</b> (insurer grievance exhausted)"+timeWord(l2,d2)};}
+   return {cls:"ov",ar:"⚑",row:"Raise a grievance with the insurer",html:"<b>Raise a complaint with the insurer's Grievance cell</b> first"+(c.d.d_firstComm?"":"")}; }
+ if(isWaitingMonish(c))return {cls:"wm",ar:"⏳",row:"Get the file approved before submitting",html:"<b>Your approval needed</b> before submission"};
  var oq=openQueries(c); if(oq.length){ oq.sort(function(a,b){return (parseDate(a.dueBy)||9e15)-(parseDate(b.dueBy)||9e15);}); var q=oq[0]; var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
-   return {cls:(left!=null&&left<0?"ov":""),ar:"✉",html:"<b>Reply to the insurer "+esc((q.type||"query").toLowerCase())+"</b>"+(left!=null?timeWord(left,due):"")}; }
+   return {cls:(left!=null&&left<0?"ov":""),ar:"✉",row:"Reply to the insurer "+((q.type||"query").toLowerCase()),html:"<b>Reply to the insurer "+esc((q.type||"query").toLowerCase())+"</b>"+(left!=null?timeWord(left,due):"")}; }
  var cs=currentStep(c);
  if(cs){ var nd=nextDeadline(c); var instr=friendly(cs.item);
    var dl=null; if(cs.item.tat){ var an=anchorDate(c,cs.item.tat.from); if(an){ dl=new Date(an); dl.setDate(dl.getDate()+cs.item.tat.days); } }
    else if((cs.item.k==="m_intimate"||cs.item.k==="m_preauth")){ var a=anchorDate(c,"adm"); if(a){ dl=new Date(a); dl.setDate(dl.getDate()+1); instr="Intimate the claim"; } }
    var left=dl?daysBetween(dl,TODAY):null;
-   return {cls:(left!=null&&left<0?"ov":""),ar:"➡",html:"<b>"+esc(instr)+"</b>"+(left!=null?timeWord(left,dl):"")}; }
+   return {cls:(left!=null&&left<0?"ov":""),ar:"➡",row:instr,html:"<b>"+esc(instr)+"</b>"+(left!=null?timeWord(left,dl):"")}; }
  var st=curStatus(c);
- if(st==="reject")return {cls:"ov",ar:"⚑",html:"<b>Rejected</b> — escalate to the insurer's Grievance cell, or mark Settled if resolved"};
- if(st==="dispute")return {cls:"ov",ar:"⚑",html:"<b>In dispute</b> — pursue the recoverable amount / escalate to Grievance"};
+ if(st==="reject")return {cls:"ov",ar:"⚑",row:"Escalate to the insurer’s Grievance cell",html:"<b>Rejected</b> — escalate to the insurer's Grievance cell, or mark Settled if resolved"};
+ if(st==="dispute")return {cls:"ov",ar:"⚑",row:"Pursue the recoverable amount",html:"<b>In dispute</b> — pursue the recoverable amount / escalate to Grievance"};
  if(needsPrePostAnswer(c)){
    var u=realClaim(c).uid;
-   return {cls:"ok",ar:"\ud83d\udccb",html:"Main claim settled — <b>is there a pre or post hospitalisation claim?</b>"
+   return {cls:"ok",ar:"\ud83d\udccb",row:"Answer: is there a pre or post claim?",html:"Main claim settled — <b>is there a pre or post hospitalisation claim?</b>"
      +' <button onclick="event.stopPropagation();startPrePost(\''+u+'\')" style="margin-left:8px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:11.5px;padding:5px 11px;border-radius:8px;cursor:pointer">Yes — start it</button>'
      +' <button onclick="event.stopPropagation();noPrePostAndClose(\''+u+'\')" style="margin-left:6px;border:1px solid var(--line);background:#fff;color:var(--mut);font-weight:800;font-size:11.5px;padding:5px 11px;border-radius:8px;cursor:pointer">No — close the claim</button>'};
  }
- if(needsClosing(c))return {cls:"ok",ar:"✓",html:"Looks fully settled — <b>close this claim?</b>"+closeBtnHtml(c)};
- return {cls:"ok",ar:"✓",html:"File submitted — <b>record the insurer's response</b> (Settled / Partial / Rejected / Query)"};
+ if(needsClosing(c))return {cls:"ok",ar:"✓",row:"Close the claim",html:"Looks fully settled — <b>close this claim?</b>"+closeBtnHtml(c)};
+ return {cls:"ok",ar:"✓",row:"Record the insurer’s response",html:"File submitted — <b>record the insurer's response</b> (Settled / Partial / Rejected / Query)"};
 }
 /* ===================== CD-005 / CD-006 — closing a claim =====================
    A claim settled by typing the amounts used to read "Settled" on the card while
@@ -3615,7 +3868,7 @@ function idClash(c,id){
    claim on the next page load. */
 function slimClaim(c){
  var o={uid:c.uid,id:c.id,nm:c.nm,polLink:c.polLink,ins:c.ins,tpa:c.tpa,route:c.route,cat:c.cat,kind:c.kind,
-   parentId:c.parentId,parentUid:c.parentUid,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,
+   parentId:c.parentId,parentUid:c.parentUid,resp:c.resp,priority:c.priority,statusManual:c.statusManual,lifecycle:c.lifecycle,badDates:c.badDates,bigNums:c.bigNums,
    sv:(c.sv||CLAIM_SCHEMA),
    updatedAt:c.updatedAt,updatedBy:c.updatedBy,archived:c.archived||false,ppNone:c.ppNone||false,deletedAt:c.deletedAt||"",deletedBy:c.deletedBy||"",
    _src:c._src||"",idGen:c.idGen||false,okFlags:c.okFlags||null,
@@ -3771,6 +4024,12 @@ var FLAGS=[
   fn:function(c){ return c.lifecycle==="settled"&&!c.d.setlDate&&!c.d.rejDate; }},
  {id:"bad_setl",g:"date",label:"Settlement date cannot be read",
   fn:function(c){ return !!(c.d.setlDate&&!parseDate(c.d.setlDate)); }},
+ /* Monish asked "why 1900?" - this is the answer, made visible on the claim rather than
+    left as a date nobody could explain. */
+ {id:"excel_date",g:"date",label:"A date column holds a number, not a date",
+  fn:function(c){ c=realClaim(c); return !!(c&&c.badDates&&Object.keys(c.badDates).length); }},
+ {id:"excel_bignum",g:"data",label:"A long number lost its last digits in Excel",
+  fn:function(c){ c=realClaim(c); return !!(c&&c.bigNums&&Object.keys(c.bigNums).length); }},
  {id:"late_intim",g:"date",label:"Intimated more than 3 days after admission",
   fn:function(c){ var a=parseDate(c.d.d_admDate),i=parseDate(c.d.intimDate);
     return !!(a&&i&&daysBetween(i,a)>3); }},
@@ -4272,13 +4531,40 @@ function boardColumns(el){
 /* ---------- 1. the view switcher ---------- */
 var BOARD_VIEW=(function(){ try{ return localStorage.getItem("cd_view")||"list"; }catch(e){ return "list"; } })();
 function setBoardView(v){ BOARD_VIEW=v; try{ localStorage.setItem("cd_view",v); }catch(e){} render(); }
+/* Monish, 18 Dec: "the claim card bars or rows are so huge". Rather than pick a height for him,
+   the board has three and remembers the one he picked. Compact is the default. */
+var ROW_DENSITY=(function(){ try{ return localStorage.getItem("cd_density")||"compact"; }
+  catch(e){ return "compact"; } })();
+function setDensity(k){
+  if(["compact","standard","full"].indexOf(k)<0)k="compact";
+  ROW_DENSITY=k; try{ localStorage.setItem("cd_density",k); }catch(e){}
+  applyDensity(); render();
+  toast({compact:"Compact rows \u2014 who, progress, money and the next action",
+         standard:"Standard rows \u2014 with the hospital, diagnosis and the buttons",
+         full:"Full rows \u2014 everything, including the stage pills"}[k]);
+}
+function applyDensity(){
+  try{ var b=document.body; if(!b)return;
+    b.className=String(b.className||"").replace(/\s*dens-\w+/g,"");
+    b.className+=" dens-"+ROW_DENSITY;
+  }catch(e){}
+}
+function densitySwitchHtml(){
+  var o=[["compact","Compact","who, progress, money, next action \u2014 about 110px a claim"],
+         ["standard","Standard","and the hospital, diagnosis, handler and the buttons"],
+         ["full","Full","and the stage pills \u2014 everything the row knows"]];
+  return '<div class="densw"><span class="dl">Rows</span>'+o.map(function(x){
+    return '<button class="'+(ROW_DENSITY===x[0]?"on":"")+'" onclick="setDensity(\''+x[0]+'\')" '
+      +'title="'+esc(x[2])+'">'+x[1]+'</button>'; }).join("")+'</div>';
+}
 function viewSwitchHtml(){
   var opts=[["list","\u2630","Compact List","one claim per row, the full face"],
             ["kanban","\u25a6","Kanban","columns by what the claim is waiting on"],
             ["timeline","\u2630","Timeline","grouped by when it is due"]];
   return '<div class="viewsw">'+opts.map(function(o){
     return '<button class="'+(BOARD_VIEW===o[0]?"on":"")+'" onclick="setBoardView(\''+o[0]+'\')" title="'+esc(o[3])+'">'
-      +'<span class="vi">'+o[1]+'</span>'+o[2]+'</button>'; }).join("")+'</div>';
+      +'<span class="vi">'+o[1]+'</span>'+o[2]+'</button>'; }).join("")+'</div>'
+    +(BOARD_VIEW==="list"?densitySwitchHtml():'');
 }
 /* Kanban columns are the phase the claim is actually waiting on - the thing a handler sorts by */
 var KANBAN_COLS=[
@@ -4482,8 +4768,26 @@ function initialsOf(nm){
   return (p[0].charAt(0)+(p.length>1?p[p.length-1].charAt(0):"")).toUpperCase();
 }
 /* "Due in 2h 15m" / "Today 6:00 PM" / "Overdue - 2 days" - the mockup's own wording */
+/* one short instruction out of a sentence written for the claim panel */
+function shortAction(h){
+  var t=String(h||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ");
+  t=t.replace(/\s*\([^)]*\)/g,"");                 /* drop the parentheticals */
+  t=t.split(/\s+[\u2014\u2013-]\s+/)[0];             /* keep the first clause */
+  t=t.split(/;/)[0];
+  t=t.replace(/\s{2,}/g," ").trim();
+  if(t.length>74)t=t.slice(0,72).replace(/\s+\S*$/,"")+"\u2026";
+  return t; }
+/* the line under it names the clock. A label that says a step is optional is not a clock. */
+function shortDeadline(dl){
+  if(!dl||!dl.label)return "";
+  var t=String(dl.label);
+  if(/optional/i.test(t))return "";
+  t=t.replace(/\s*\([^)]*\)/g,"").replace(/\s{2,}/g," ").trim();
+  if(t.length>46)t=t.slice(0,44).replace(/\s+\S*$/,"")+"\u2026";
+  return t; }
 function dueBadge(dl){
   if(!dl)return {cls:"ok",ico:"\u2713",txt:"Nothing scheduled"};
+  if(!clockSane(dl.left))return {cls:"od",ico:"\u26a0",txt:"Date looks wrong"};
   var hrs=(dl.due-new Date())/36e5;
   if(dl.left<0)return {cls:"od",ico:"\u26a0",txt:"Overdue \u00b7 "+(-dl.left)+" day"+(-dl.left>1?"s":"")};
   if(hrs<=0)return {cls:"od",ico:"\u26a0",txt:"Due now"};
@@ -4526,7 +4830,10 @@ function c3Face(c){
   var ded=null; try{ ded=(d.cov&&d.cov.deductible!=null)?d.cov.deductible:null; }catch(e){}
   var adm=d.d_admDate||d.admEst, dch=d.d_dchDate||d.dchEst;
   var cur=null; try{ cur=currentStep(v); }catch(e){}
-  var stName=cur&&cur.stage?cur.stage.name:(claimDone(c)?"Closed":"\u2014");
+  /* no current step does not mean nothing is happening - an Ombudsman claim, or one waiting on
+     the insurer's reply, has no step but is very much somewhere. Say where, rather than a dash. */
+  var stName=cur&&cur.stage?cur.stage.name
+    :(claimDone(c)?"Closed":(function(){ try{ return stageLabel(activeStageOf(c))||""; }catch(e){ return ""; } })());
   var stItem=cur&&cur.item?cur.item.label:"";
 
   /* ---------- WHO ---------- */
@@ -4556,15 +4863,18 @@ function c3Face(c){
 
   /* ---------- PROGRESS ---------- */
   var prog='<div class="c3prog">'
-   +'<div class="pgtop"><b>'+pr.pct+'% complete</b><span>\u00b7 '+esc(stName)+'</span></div>'
+   +'<div class="pgtop"><b>'+pr.pct+'% complete</b>'
+     +(stName?('<span>\u00b7 '+esc(stName)+'</span>'):'')+'</div>'
    +'<div class="pgbar"><i style="width:'+Math.max(2,pr.pct)+'%"></i></div>'
-   +'<div class="pgsub">Stage '+pr.dn+' of '+pr.tot+(stItem?' \u00b7 '+esc(stItem):'')+'</div>'
+   +'<div class="pgsub">Step '+pr.dn+' of '+pr.tot+(stItem?' \u00b7 '+esc(stItem):'')+'</div>'
    +stagePillsHtml(c)
    +'</div>';
 
   /* ---------- MONEY ---------- */
-  var cell=function(val,lab,cls,extra){ return '<div class="cel'+(cls?" "+cls:"")+'"><b>'+val+'</b>'
-    +'<span>'+lab+(extra?' <i>'+extra+'</i>':'')+'</span></div>'; };
+  /* the mockup puts the label ABOVE the figure, and the recovery share on its own line under it */
+  var cell=function(val,lab,cls,extra){ return '<div class="cel'+(cls?" "+cls:"")+'">'
+    +'<span>'+lab+'</span><b>'+val+'</b>'
+    +(extra?'<i>'+extra+'</i>':'')+'</div>'; };
   var money3='<div class="money">'
    +cell(TL!=null?money(TL):"\u2014","lodged",TL==null?"mut":"")
    +cell(TS!=null&&TS>0?money(TS):"\u2014","settled",(TS!=null&&TS>0)?"ok":"mut",(pct!=null&&TS>0)?(pct+"%"):"")
@@ -4586,16 +4896,22 @@ function c3Face(c){
   var na=null, dl=null;
   try{ na=nextAction(v); }catch(e){}
   try{ dl=nextDeadline(v); }catch(e){}
-  var act=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").trim():"";
+  var actFull=(na&&na.html)?String(na.html).replace(/<[^>]*>/g,"").replace(/\s{2,}/g," ").trim():"";
+  /* nextAction writes for the claim panel, where a reference number belongs. Each branch also
+     carries a one-line instruction for the row; shortAction is only the fallback. */
+  var act=(na&&na.row)?String(na.row):shortAction(actFull);
   var b=dueBadge(dl);
   var sil=0; try{ sil=silentDays(c); }catch(e){}
   var nxt='<div class="c3next">'
    +'<div class="duebadge '+b.cls+'"><span>'+b.ico+'</span>'+esc(b.txt)+'</div>'
-   +'<div class="act">'+(act||(claimDone(c)?"Nothing outstanding":"Open the claim to see what is due"))+'</div>'
-   +(dl?'<div class="actsub">'+esc(dl.label)+'</div>':'')
+   +'<div class="act" title="'+esc(actFull)+'">'
+     +esc(act||(claimDone(c)?"Nothing outstanding":"Open the claim to see what is due"))+'</div>'
+   +(shortDeadline(dl)?('<div class="actsub">'+esc(shortDeadline(dl))+'</div>'):'')
    +(sil>=7?'<div class="actsub warn">No reply in '+sil+' days</div>':'')
+   +rowRemarkHtml(c)
    +'<div class="rowacts">'
      +'<button class="wa" onclick="event.stopPropagation();copyWa(\''+esc(c.uid)+'\')" title="Copy a plain-words update for WhatsApp">\ud83d\udcac WhatsApp</button>'
+     +'<button class="rm" onclick="event.stopPropagation();quickRemark(\''+esc(c.uid)+'\')" title="Leave a remark for whoever opens this next">\u270e Remark</button>'
      +'<button class="op" onclick="event.stopPropagation();openClaim(\''+esc(c.uid)+'\')">Open claim \u2192</button>'
    +'</div></div>';
 
@@ -4906,6 +5222,7 @@ function wbParked(c){
   c=realClaim(c);
   if(!c||c.archived)return true;
   if(c.onHold)return true;
+  if(isSnoozed(c))return true;              /* parked on purpose, with a reason and a date */
   if(c.lifecycle==="ombudsman")return true;
   var a=activeStageOf(c);
   return a==="settled"||a==="rejected"||a==="inadmissible";
@@ -5003,8 +5320,14 @@ function deskWindow(){
  return days; }
 /* what gets worse if today passes, ranked by money x how late it is */
 function deskFocus(limit){
- var out=[];
+ var out=[], seen={};
+ /* an admin ask outranks every deadline - that is the whole point of it */
+ adminPushList().forEach(function(c){
+   var v=liveView(c); seen[c.uid]=1;
+   out.push({c:c,dl:nextDeadline(v),score:1e15,ask:realClaim(c).adminPush}); });
  liveClaims().forEach(function(c){
+   if(seen[c.uid])return;
+   if(isSnoozed(c))return;                  /* parked on purpose - it comes back on its date */
    var v=liveView(c), d=nextDeadline(v);
    if(!d||d.noAlert||d.left>1)return;
    var m=totalLodged(c)||0;
@@ -5062,8 +5385,12 @@ function waFallback(txt){
   +'<div class="pbody"><textarea class="iedit" style="width:100%;min-height:190px">'+esc(txt)+'</textarea></div>';
  document.getElementById("scrim").classList.add("on"); m.classList.add("on"); document.body.style.overflow="hidden"; }
 
-var DESK_OPEN={past:false,soon:false,ipd:false};
-function deskToggle(k){ DESK_OPEN[k]=!DESK_OPEN[k]; renderDesk(); }
+var DESK_OPEN={past:false,soon:false,ipd:false,remarks:false};
+function deskToggle(k){
+  DESK_OPEN[k]=!DESK_OPEN[k];
+  /* opening the remark feed is what "I have read these" means */
+  if(k==="remarks"&&DESK_OPEN[k]){ try{ remarkMarkSeen(); }catch(e){} }
+  renderDesk(); if(k==="remarks")renderSidebar(); }
 function renderDesk(){
  var days=deskWindow(), focus=deskFocus(6), ipd=deskIpd(), past=deskPast(), soon=deskSoon();
  var atRisk=focus.reduce(function(a,x){ return a+(totalLodged(x.c)||0); },0);
@@ -5088,10 +5415,16 @@ function renderDesk(){
  focus.forEach(function(x,i){
    var ds=dispStatus(liveView(x.c)), na=nextAction(liveView(x.c));
    h+='<div class="dkrow"><span class="dkno">'+(i+1)+'</span>'
-    +'<span class="dkmain"><span class="dknm">'+esc(x.c.nm)+' <span class="pill '+ds+'">'+STLAB[ds]+'</span></span>'
-    +'<span class="dkact">'+(na&&na.html?na.html:"")+'</span></span>'
+    +'<span class="dkmain"><span class="dknm">'+esc(x.c.nm)+' <span class="pill '+ds+'">'+STLAB[ds]+'</span>'
+    +(x.ask?' <span class="askpill">\\u26a1 '+esc(x.ask.by||"Admin")+' asked</span>':'')+'</span>'
+    +'<span class="dkact">'+(x.ask?('<b>'+esc(x.ask.tx)+'</b>'):(na&&na.html?na.html:""))+'</span></span>'
     +'<span class="dkright"><b>'+money(totalLodged(x.c)||0)+'</b>'
-    +'<span class="'+(x.dl.left<0?"od":"du")+'">'+(x.dl.left<0?("overdue "+(-x.dl.left)+"d"):(x.dl.left===0?"due today":"due tomorrow"))+'</span></span>'
+    /* an admin ask has no deadline of its own - it is on the Desk because somebody asked,
+       not because a clock ran out. Reading x.dl.left blind crashed the whole screen. */
+    +(x.dl&&clockSane(x.dl.left)
+      ?('<span class="'+(x.dl.left<0?"od":"du")+'">'+(x.dl.left<0?("overdue "+(-x.dl.left)+"d"):(x.dl.left===0?"due today":"due tomorrow"))+'</span>')
+      :(x.ask?'<span class="du">asked by '+esc(x.ask.by||"Admin")+'</span>':'<span class="du">no clock</span>'))
+    +'</span>'
     +'<span class="dkbtn"><button class="btn line sm" onclick="copyWa(\''+esc(x.c.uid)+'\')">WhatsApp</button>'
     +'<button class="btn sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></span></div>'; });
  h+='</div>';
@@ -5108,6 +5441,39 @@ function renderDesk(){
     reaches Today's focus when it is the next thing due, and "Coming in the next five days"
     when it is ahead. It is simply no longer a section. deskIpd() is kept because the chain
     tests use it to prove the clock still fires. */
+ /* Monish, 18 Dec: "there should be on desk a small section for remarks, like recent remarks,
+    so the user can get what are the recent remarks other users or admin had added." Opening it
+    marks everything read, so the badge means "written since you last looked". */
+ /* a reminder that has come due is a thing to do today, so it goes above the folds */
+ var rem=remindersDue();
+ if(rem.length){
+   h+='<div class="dkcard remdue"><div class="dkhead"><b>\u23f0 Reminders due</b>'
+    +'<span class="dksub">set by you or by Monish \u2014 they come back on the day</span></div>'
+    +rem.slice(0,12).map(function(x){
+      var late=daysBetween(TODAY,x.due);
+      return '<div class="dkline"><b>'+esc(x.c.nm)+'</b> \u00b7 '+esc(x.r.tx||"follow up")
+        +' <span class="dkwho">'+esc(x.r.by||"")+'</span>'
+        +(late>0?(' <span class="od">'+late+'d late</span>'):' <span class="du">today</span>')
+        +' <button class="btn line sm" onclick="remindDone(\''+esc(x.c.uid)+'\','+x.i+')">Done</button>'
+        +' <button class="btn sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></div>'; }).join("")
+    +'</div>'; }
+ var feed=remarkFeed(60), unread=remarkUnread().length;
+ h+=fold("remarks","Recent remarks from the team",
+   (unread?('<span class="dknew">'+unread+' new</span> '):'')+feed.length,
+   feed.length
+   ? feed.slice(0,40).map(function(x){
+       var k=remarkKind(x.m.kind), d=x.at, fresh=(d>remarkSeenAt());
+       return '<div class="dkrem'+(fresh?" fresh":"")+' k-'+esc(x.m.kind||"note")+(x.m.done?" done":"")+'">'
+        +'<span class="rk">'+k.ico+'</span>'
+        +'<span class="rbody"><span class="rtx">'+esc(x.m.tx)+'</span>'
+        +'<span class="rmeta"><b>'+esc(x.m.who||"Staff")+'</b>'+(x.m.admin?' <span class="adm">admin</span>':'')
+        +' \u00b7 '+esc(x.c.nm)+(x.c.ins?(' \u00b7 '+esc(x.c.ins)):'')
+        +' \u00b7 '+esc(d&&d.getTime()?agoWord(d):"")
+        +(x.m.done?' \u00b7 cleared':'')+'</span></span>'
+        +'<button class="btn line sm" onclick="openClaim(\''+esc(x.c.uid)+'\')">Open</button></div>'; }).join("")
+     +(feed.length>40?('<div class="dkempty">Showing the newest 40 of '+feed.length+'.</div>'):'')
+   : '<div class="dkempty">Nobody has written a remark yet. Open any claim and use '
+     +'<b>Remark</b> \u2014 or the \u270e button on the claim row \u2014 and the whole team sees it here.</div>');
  h+=fold("past","What this desk did in the past five days",past.length, past.length
    ? past.slice(0,40).map(function(x){ var d=new Date(x.e.t);
        return '<div class="dkline"><span class="dkwhen">'+esc(fmtDate(d))+'</span> <b>'+esc(x.c.nm)+'</b> · '
@@ -5563,10 +5929,13 @@ function renderSidebar(){
   +'<button '+navStyle("dash")+' class="'+(SCREEN==="dash"?"on":"")+'" onclick="setScreen(\'dash\')"><span class="ic">📊</span><span class="lb">Dashboard</span></button>';
  h+='<div class="sg">Knowledge</div><button '+navStyle("products")+' class="'+(SCREEN==="products"?"on":"")+'" onclick="setScreen(\'products\')"><span class="ic">📘</span><span class="lb">Policies &amp; Products</span><span class="bg">'+(typeof PRODUCTS!=="undefined"?PRODUCTS.length:0)+'</span></button>';
  h+='<div class="sg">Learn</div><button '+navStyle("tutorial")+' class="'+(SCREEN==="tutorial"?"on":"")+'" onclick="setScreen(\'tutorial\')"><span class="ic">\ud83c\udf93</span><span class="lb">Tutorial</span><span class="bg">'+TUTORIAL.length+'</span></button>';
- h+='<div class="sg">System</div><button '+navStyle("admin")+' class="'+(SCREEN==="admin"?"on":"")+'" onclick="setScreen(\'admin\')"><span class="ic">👥</span><span class="lb">Users &amp; Access</span>'+(isAdmin()?'<span class="bg">'+USERS.length+'</span>':'')+'</button>';
- h+='<button '+navStyle("rules")+' class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span></button>';
- if(isAdmin())h+='<button '+navStyle("procs")+' class="'+(SCREEN==="procs"?"on":"")+'" onclick="setScreen(\'procs\')"><span class="ic">\ud83e\uddf1</span><span class="lb">Processes</span></button>';
- h+='<button '+navStyle("settings")+' class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span></button>';
+ /* Monish, 18 Dec: "there would be some types of restriction on setting changes or user key".
+   Staff still SEE these, with a padlock, so nobody wonders where a screen went or asks twice. */
+ var lk=function(k){ return isAdmin()?'':'<span class="bg lock" title="'+esc(ADMIN_ONLY[k]||"")+'">\ud83d\udd12</span>'; };
+ h+='<div class="sg">System</div><button '+navStyle("admin")+' class="'+(SCREEN==="admin"?"on":"")+'" onclick="setScreen(\'admin\')"><span class="ic">👥</span><span class="lb">Users &amp; Access</span>'+(isAdmin()?('<span class="bg">'+USERS.length+'</span>'):lk("users"))+'</button>';
+ h+='<button '+navStyle("rules")+' class="'+(SCREEN==="rules"?"on":"")+'" onclick="setScreen(\'rules\')"><span class="ic">⏱</span><span class="lb">Rules &amp; Timers</span>'+lk("rules")+'</button>';
+ h+='<button '+navStyle("procs")+' class="'+(SCREEN==="procs"?"on":"")+'" onclick="setScreen(\'procs\')"><span class="ic">\ud83e\uddf1</span><span class="lb">Processes</span>'+lk("procs")+'</button>';
+ h+='<button '+navStyle("settings")+' class="'+(SCREEN==="settings"?"on":"")+'" onclick="setScreen(\'settings\')"><span class="ic">⚙</span><span class="lb">Settings &amp; Import</span>'+lk("settings")+'</button>';
  h+='<button '+navStyle("feedback")+' class="'+(SCREEN==="feedback"?"on":"")+'" onclick="setScreen(\'feedback\')"><span class="ic">\ud83d\udcac</span><span class="lb">Feedback</span>'+(FEEDBACK.filter(function(f){return !f.done;}).length?'<span class="bg bad">'+FEEDBACK.filter(function(f){return !f.done;}).length+'</span>':'')+'</button>';
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ var un=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"User"; h+='<div class="userchip"><div class="av">'+esc(un.charAt(0).toUpperCase())+'</div><div class="un">'+esc(un)+'</div><div class="lo" onclick="logout()">Log out</div></div>'; }
  document.getElementById("snav").innerHTML=h; }
@@ -5617,12 +5986,6 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  var bs=document.getElementById("boardScreen"), asc=document.getElementById("actionScreen");
  if(SCREEN==="board"){ bs.style.display=""; asc.style.display="none"; document.getElementById("screenTitle").textContent="Board";
    document.getElementById("maintabs").innerHTML=mainTabsHtml(); document.getElementById("subtabs").innerHTML=subTabsHtml();
- /* the four pieces from the 18 Dec mockup: breadcrumb, quick actions, who is here, view switcher */
- (function(){ function put(id,h){ var e=document.getElementById(id); if(e)e.innerHTML=h; }
-   put("crumb",crumbHtml()); put("quickact",quickActionsHtml()); put("whois",whoHtml());
-   put("livepills",livePillsHtml());
-   put("viewsw",(SCREEN==="board"&&isStage(MAIN))?viewSwitchHtml():"");
- })();
    (function(){ var bd=document.getElementById("boardBand"); if(!bd)return;
      var live=liveClaims().filter(function(c){return c.kind!=="prepost";}).length;
      var need=attentionBadge()||0;
@@ -5653,7 +6016,14 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  else if(SCREEN==="insights"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Insights"; renderInsights(); }
  else if(SCREEN==="products"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Policies & Products"; renderProducts(); }
  else { bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Action Center"; renderAction(); }
- refreshNotif(); balanceKpis(); paintFilters(); paintSection(); }
+ /* the top bar belongs to the whole tool, not to the Board. It used to be filled in inside the
+    board branch, so every other screen showed a bare strip with only the bell on it. */
+ (function(){ function put(id,h){ var e=document.getElementById(id); if(e)e.innerHTML=h; }
+   put("crumb",crumbHtml()); put("quickact",quickActionsHtml()); put("whois",whoHtml());
+   put("livepills",livePillsHtml());
+   put("viewsw",(SCREEN==="board"&&isStage(MAIN))?viewSwitchHtml():"");
+ })();
+ refreshNotif(); balanceKpis(); paintFilters(); paintSection(); applyDensity(); }
 
 /* ---------- even stat rows ---------- */
 function balanceKpis(){
@@ -5733,12 +6103,51 @@ function panelToolsHtml(rc){
  }
  h+='<button class="ptb" onclick="precedentFor(\''+uid+'\')" '
   +'title="What happened last time you argued this with this insurer">\ud83d\udd0e Precedent</button>';
+ (function(){ var L=[]; try{ L=claimLinks(rc); }catch(e){}
+   if(L.length) h+='<button class="ptb" onclick="openDocs(\''+uid+'\')" '
+     +'title="Every file link the tracker carried for this claim">\U0001F4CE '+L.length
+     +' document'+(L.length===1?'':'s')+'</button>'; })();
+ h+='<button class="ptb" onclick="remindUI(\''+uid+'\')" '
+  +'title="A dated nudge that comes back on the Desk on the day">\u23f0 Remind me</button>';
  if(canEsc)h+='<button class="ptb" onclick="showSimulation(\''+uid+'\')" '
   +'title="If I file today, when does each window close?">⏱ Simulate the ladder</button>';
  if(onLadder)h+='<button class="ptb" onclick="escOutcomeUI(\''+uid+'\')" '
   +'title="Approved or rejected, claimed, received, and what you accept as correct">✎ Rung outcome</button>';
- h+='</div></div>';
+ h+='</div>';
+ if(isAdmin()){
+   var sn=isSnoozed(rc);
+   h+='<div class="ptg adm"><span class="ptl">Admin</span>'
+    +'<button class="ptb bad" onclick="adminPush(\''+uid+'\')" '
+    +'title="Write what you want done. It goes to the top of the owner\u2019s Desk until they answer.">'
+    +'\u26a1 Push to the top</button>'
+    +(sn
+      ?('<button class="ptb warn" onclick="wakeClaim(\''+uid+'\')" '
+        +'title="Bring it back onto the Desk and the Workbench now">\u23f0 Wake it ('
+        +snoozeLeft(rc)+'d left)</button>')
+      :('<button class="ptb" onclick="snoozeUI(\''+uid+'\')" '
+        +'title="Park it off the Desk until a date, with the reason showing on the row">'
+        +'\ud83d\udca4 Snooze</button>'))
+    +(rc.adminPush?('<button class="ptb ok" onclick="adminPushClear(\''+uid+'\')" '
+        +'title="Answered \u2014 take it off the top of the Desk">\u2713 Ask answered</button>'):'')
+    +'</div>'; }
+ h+='</div>';
  return h; }
+/* the file links the tracker carried, where they belong - on the claim */
+function openDocs(uid){
+ var c=byId(uid)||byId(PANEL_UID); if(!c)return; c=realClaim(c);
+ var L=claimLinks(c);
+ var m=document.getElementById("modal");
+ m.innerHTML='<div class="mh"><h3>Documents on '+esc(c.nm)+'\u2019s claim</h3>'
+  +'<p>Every file link the tracker carried, under the column it came from. '
+  +'They open in a new tab \u2014 nothing is downloaded here.</p></div>'
+  +'<div class="mbody">'+(L.length
+    ? ('<ul class="docs">'+L.map(function(x){
+        return '<li><b>'+esc(x.label+x.n)+'</b><br/><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'
+          +esc(x.url)+'</a></li>'; }).join("")+'</ul>')
+    : '<div class="gatebox">No document links on this claim yet.</div>')
+  +'</div><div class="mfoot"><button class="btn line" onclick="closeAll()">Close</button></div>';
+ document.getElementById("scrim").classList.add("on");
+ m.classList.add("on"); document.body.style.overflow="hidden"; }
 /* open Insights with the precedent filter already set to this claim's insurer */
 function precedentFor(uid){
  var c=byId(uid); if(!c)return; c=realClaim(c);
@@ -5748,6 +6157,70 @@ function precedentFor(uid){
 /* jump to a block on Insights from anywhere */
 function intelJump(k){ closeAll(); setScreen("insights");
  setTimeout(function(){ try{ intelGo(k); }catch(e){} },60); }
+
+/* the one quiet line a remark earns on the claim row. A note stays inside the claim; a hold,
+   a watch or an ask is the whole point of the feature, so that one shows. */
+function rowRemarkHtml(c){
+  var rc=realClaim(c), out="";
+  /* an admin ask sits above everything, in its own colour */
+  if(rc&&rc.adminPush){
+    out+='<div class="rowrem k-admin" title="'+esc(rc.adminPush.tx||"")+'">'
+      +'<span class="ri">\u26a1</span><span class="rt">'+esc(rc.adminPush.tx||"Admin has asked for something")+'</span>'
+      +'<span class="rw">'+esc(rc.adminPush.by||"Admin")+'</span></div>'; }
+  if(rc&&isSnoozed(rc)){
+    out+='<div class="rowrem k-snooze" title="'+esc((rc.snooze&&rc.snooze.why)||"")+'">'
+      +'<span class="ri">\ud83d\udca4</span>'
+      +'<span class="rt">Snoozed '+snoozeLeft(rc)+' more day'+(snoozeLeft(rc)===1?"":"s")
+      +((rc.snooze&&rc.snooze.why)?(' \u2014 '+esc(rc.snooze.why)):'')+'</span>'
+      +'<span class="rw">'+esc((rc.snooze&&rc.snooze.by)||"")+'</span></div>'; }
+  var m=null; try{ m=remarkLatestLoud(c); }catch(e){}
+  if(!m)return out;
+  return out+rowRemarkOne(m); }
+function rowRemarkOne(m){
+  var k=remarkKind(m.kind);
+  return '<div class="rowrem k-'+esc(m.kind)+'" title="'+esc(m.tx)+'">'
+    +'<span class="ri">'+k.ico+'</span>'
+    +'<span class="rt">'+esc(m.tx)+'</span>'
+    +'<span class="rw">'+esc(m.who||"")+'</span></div>'; }
+/* a remark without leaving the board */
+function quickRemark(uid){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var m=document.getElementById("modal");
+  QR_KIND="note"; QR_UID=c.uid;
+  m.innerHTML='<div class="mh"><h3>Remark on '+esc(c.nm)+'</h3>'
+   +'<p>Whoever opens this claim next sees it, and it reaches the whole team on the Desk. '
+   +'Nothing is sent to the client or the insurer.</p></div>'
+   +'<div class="mbody"><div class="remkinds" id="qrkinds">'+REMARK_KINDS.map(function(k){
+      return '<button class="rk'+(k.k==="note"?" on":"")+'" onclick="qrKind(\''+k.k+'\')" '
+        +'title="'+esc(k.hint)+'">'+k.ico+' '+esc(k.lb)+'</button>'; }).join("")+'</div>'
+   +'<div class="fld"><label id="qrlab">Anything worth the next person knowing</label>'
+   +'<textarea id="qrtx" class="iedit" style="width:100%;min-height:96px" '
+   +'placeholder="e.g. client is abroad until 10 Jan \u2014 do not escalate before that"></textarea></div>'
+   +'<div id="qrprev" class="gatebox"></div></div>'
+   +'<div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button>'
+   +'<button class="btn" onclick="qrSave()">Add remark</button></div>';
+  document.getElementById("scrim").classList.add("on");
+  m.classList.add("on"); document.body.style.overflow="hidden";
+  qrKind("note");
+  setTimeout(function(){ var e=document.getElementById("qrtx"); if(e)e.focus(); },40); }
+var QR_KIND="note", QR_UID="";
+function qrKind(k){
+  QR_KIND=remarkKind(k).k;
+  var box=document.getElementById("qrkinds"); if(box){
+    var bs=box.querySelectorAll("button");
+    for(var i=0;i<bs.length;i++)bs[i].className="rk"+(REMARK_KINDS[i].k===QR_KIND?" on":""); }
+  var lab=document.getElementById("qrlab"); if(lab)lab.textContent=remarkKind(QR_KIND).hint;
+  var p=document.getElementById("qrprev"); if(p)p.innerHTML=(QR_KIND==="note")
+    ? "A note stays inside the claim. Everyone can read it when they open the claim."
+    : "This one shows on the claim row for everyone, until somebody clears it."; }
+function qrSave(){
+  var el=document.getElementById("qrtx"); var t=(el&&el.value||"").trim();
+  if(!t){ alert("Write the remark first."); return; }
+  var m=addRemark(QR_UID,t,QR_KIND);
+  closeAll(); render();
+  toast(m&&remarkLoud(m)
+    ?"\u2713 Remark added \u2014 it now shows on the claim row for everyone"
+    :"\u2713 Remark added to the claim"); }
 
 /* ---- 1. the phases of this hospitalisation ---- */
 function phaseSpineHtml(rc){
@@ -5889,12 +6362,106 @@ var PANEL_UID=null, OPEN_STAGE={};
 function openClaim(uid){ PANEL_UID=uid; PANEL_LEG="A"; OPEN_STAGE={}; OPEN_STEP={}; OPEN_SEC={}; CK_OPEN={}; REM_OPEN=false; OUTCOME_OPEN=""; OUTCOME_LEG=""; OD={}; PANEL_STEP=""; PANEL_STEPS={A:"",B:"",S:""}; COV_OPEN=false; var cp=document.getElementById("covpanel"); if(cp)cp.classList.remove("on"); drawPanel(); document.getElementById("scrim").classList.add("on"); document.getElementById("panel").classList.add("on"); document.body.style.overflow="hidden"; }
 var REM_OPEN=false;
 function toggleRemarks(){ REM_OPEN=!REM_OPEN; drawPanel(); }
-function remarksBarHtml(c){ var cm=c.cm||[]; var list=cm.length?cm.slice().reverse().slice(0,8).map(function(m){return '<div class="cmt"><div class="who">'+esc(m.who||"Staff")+' · '+esc(m.when||"")+'</div><div class="tx">'+esc(m.tx)+'</div></div>';}).join(""):'<div style="color:var(--mut);font-size:12px">No remarks yet.</div>';
- /* folded unless it has something to say, or you opened it — an empty box
-    was holding ~140px of height on every claim */
+/* ---------- what a remark can be ----------
+   A plain note is a note. The other three change what somebody should DO, so those are the ones
+   that show on the claim row and in the feed's "needs attention" count. */
+var REMARK_KINDS=[
+ {k:"note", ico:"\ud83d\udcac", lb:"Note",            hint:"Anything worth the next person knowing"},
+ {k:"hold", ico:"\u270b", lb:"Hold \u2014 do not escalate", hint:"There is a reason to wait. Says so on the claim row."},
+ {k:"watch",ico:"\ud83d\udc41", lb:"Watch this",      hint:"Keep an eye on it \u2014 shows on the row, no block"},
+ {k:"ask",  ico:"\u2757", lb:"Asking for something",   hint:"Someone has to come back on this"}
+];
+function remarkKind(k){ for(var i=0;i<REMARK_KINDS.length;i++)if(REMARK_KINDS[i].k===k)return REMARK_KINDS[i];
+  return REMARK_KINDS[0]; }
+/* a remark that changes what to do is loud; a note is quiet */
+function remarkLoud(m){ return m&&["hold","watch","ask"].indexOf(m.kind)>=0; }
+/* the open hold on a claim, if there is one - this is the "do not escalate" case */
+function remarkHold(c){
+  c=realClaim(c); var cm=(c&&c.cm)||[];
+  for(var i=cm.length-1;i>=0;i--){ if(cm[i].kind==="hold"&&!cm[i].done)return cm[i]; }
+  return null; }
+function remarkLatestLoud(c){
+  c=realClaim(c); var cm=(c&&c.cm)||[];
+  for(var i=cm.length-1;i>=0;i--){ if(remarkLoud(cm[i])&&!cm[i].done)return cm[i]; }
+  return null; }
+function remarkWhen(m){
+  if(!m)return null;
+  var d=m.t?new Date(m.t):parseDate(m.when);
+  return (d&&!isNaN(d.getTime()))?d:null; }
+/* ---------- the whole team's remarks, newest first ---------- */
+function remarkFeed(limit){
+  var out=[];
+  CLAIMS.forEach(function(c){
+    if(c.archived)return;
+    (c.cm||[]).forEach(function(m){
+      var d=remarkWhen(m);
+      out.push({c:c,m:m,at:d||new Date(0)}); }); });
+  out.sort(function(a,b){ return b.at-a.at; });
+  return limit?out.slice(0,limit):out; }
+/* what this person has not seen yet. Their own remarks never count as unread. */
+function remarkSeenAt(){
+  try{ var v=localStorage.getItem("cd_remarks_seen"); return v?new Date(v):new Date(0); }
+  catch(e){ return new Date(0); } }
+function remarkMarkSeen(){
+  try{ localStorage.setItem("cd_remarks_seen",new Date().toISOString()); }catch(e){} }
+function remarkUnread(){
+  var since=remarkSeenAt(), me=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"";
+  return remarkFeed().filter(function(x){
+    return x.at>since && String(x.m.who||"")!==me; }); }
+/* ---------- writing one ---------- */
+function addRemark(uid,text,kind){
+  var c=byId(uid); if(!c)return null; c=realClaim(c);
+  text=String(text||"").trim(); if(!text)return null;
+  c.cm=c.cm||[];
+  var now=new Date();
+  var m={who:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff",
+         when:fmtDate(now), t:now.toISOString(), tx:text,
+         kind:(kind&&remarkKind(kind).k)||"note",
+         admin:(typeof isAdmin==="function"&&isAdmin())?1:0, done:0};
+  c.cm.push(m);
+  audit(c,"remark",remarkKind(m.kind).lb,"",text.slice(0,120));
+  save();
+  return m; }
+/* a hold or an ask is cleared once it has been dealt with - the remark stays, it just stops
+   shouting from the claim row */
+function clearRemark(uid,idx){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var m=(c.cm||[])[idx]; if(!m)return;
+  m.done=1; m.doneBy=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"Staff";
+  m.doneAt=new Date().toISOString();
+  audit(c,"remark","Cleared: "+remarkKind(m.kind).lb,"",String(m.tx||"").slice(0,120));
+  save(); drawPanel(); render();
+  toast("\u2713 Remark cleared \u2014 it stays on the claim, it just stops flagging the row"); }
+var REM_KIND="note";
+function setRemKind(k){ REM_KIND=remarkKind(k).k; drawPanel();
+  setTimeout(function(){ var e=document.getElementById("cmin"); if(e)e.focus(); },30); }
+function remarksBarHtml(c){
+ var rc=realClaim(c), cm=rc.cm||[], uid=esc(rc.uid);
  var open=REM_OPEN||cm.length>0;
- if(!open) return '<div class="remtog" onclick="toggleRemarks()">💬 Remarks — tap to add</div>';
- return '<div class="remhd" style="cursor:pointer" onclick="toggleRemarks()">💬 Remarks'+(cm.length?' ('+cm.length+')':'')+' <span style="font-weight:600;color:var(--mut);font-size:11px">· tap to fold</span></div><div class="remlist">'+list+'</div><div class="addcmt"><input id="cmin" placeholder="Add a remark…" onkeydown="if(event.key===\'Enter\')addComment()"/><button class="btn sm" onclick="addComment()">Add</button></div>'; }
+ var loud=cm.filter(function(m){ return remarkLoud(m)&&!m.done; }).length;
+ if(!open) return '<div class="remtog" onclick="toggleRemarks()">\ud83d\udcac Remarks \u2014 tap to add</div>';
+ var list=cm.length?cm.slice().map(function(m,i){ return {m:m,i:i}; }).reverse().slice(0,12)
+   .map(function(x){
+     var m=x.m, k=remarkKind(m.kind), d=remarkWhen(m);
+     return '<div class="cmt k-'+esc(m.kind||"note")+(m.done?" done":"")+'">'
+      +'<div class="who"><span class="rk">'+k.ico+' '+esc(k.lb)+'</span>'
+      +esc(m.who||"Staff")+(m.admin?' <span class="adm">admin</span>':'')
+      +' \u00b7 '+esc(d?(fmtDate(d)+", "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")):(m.when||""))
+      +(m.done?(' \u00b7 cleared by '+esc(m.doneBy||"")):'')
+      +(remarkLoud(m)&&!m.done?('<button class="rclr" onclick="clearRemark(\''+uid+'\','+x.i+')" title="Dealt with \u2014 stop flagging the claim row">clear</button>'):'')
+      +'</div><div class="tx">'+esc(m.tx)+'</div></div>'; }).join("")
+   :'<div style="color:var(--mut);font-size:12px">No remarks yet. The next person to open this claim sees whatever you write here.</div>';
+ return '<div class="remhd" style="cursor:pointer" onclick="toggleRemarks()">\ud83d\udcac Remarks'
+   +(cm.length?' ('+cm.length+')':'')
+   +(loud?' <span class="rbadge">'+loud+' flagging the row</span>':'')
+   +' <span style="font-weight:600;color:var(--mut);font-size:11px">\u00b7 tap to fold</span></div>'
+   +'<div class="remlist">'+list+'</div>'
+   +'<div class="remkinds">'+REMARK_KINDS.map(function(k){
+      return '<button class="rk'+(REM_KIND===k.k?" on":"")+'" onclick="setRemKind(\''+k.k+'\')" '
+       +'title="'+esc(k.hint)+'">'+k.ico+' '+esc(k.lb)+'</button>'; }).join("")+'</div>'
+   +'<div class="addcmt"><input id="cmin" placeholder="'+esc(remarkKind(REM_KIND).hint)+'" '
+   +'onkeydown="if(event.key===\'Enter\')addComment()"/>'
+   +'<button class="btn sm" onclick="addComment()">Add</button></div>'; }
 var PANEL_STEP="";
 function keyDetailsHtml(c){ return '<div class="stephd">✎ Key details</div><div class="stepsub">Editable — amounts recalculate live</div>'+captureNoteHtml(c)
    +editField(c,"nm",c.cat==="motor"?"Insured / Owner Name":"Patient Name","text")+editField(c,"id","Claim & Intimation ID","text")+editField(c,"polLink","Policy Copy link (optional)","text")
@@ -5991,6 +6558,28 @@ function autoCapture(c){
   if(got.length)LAST_CAPTURE=got;
   return got;
 }
+function bigNumNoteHtml(c){
+ c=realClaim(c); var b=c&&c.bigNums;
+ if(!b)return "";
+ var ks=Object.keys(b); if(!ks.length)return "";
+ return '<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">'
+  +'<b>'+(ks.length===1?'A long number lost its last digits in Excel':'Long numbers lost their last digits in Excel')+'</b><br/>'
+  +ks.map(function(k){ return esc(k)+' reads <b>'+esc(b[k])+'</b>'; }).join('<br/>')
+  +'<br/>It was typed into the tracker as a number rather than as text, so Excel kept only about '
+  +'fifteen digits and the rest were gone before the tool ever saw it. Check the last two or three '
+  +'digits against the policy document and correct them above \u2014 the tool stores it as text, so it '
+  +'will not happen again.</div>'; }
+function badDateNoteHtml(c){
+ c=realClaim(c); var b=c&&c.badDates;
+ if(!b)return "";
+ var ks=Object.keys(b); if(!ks.length)return "";
+ return '<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">'
+  +'<b>'+(ks.length===1?'A date column holds a number':(ks.length+' date columns hold numbers'))+'</b><br/>'
+  +ks.map(function(k){ var x=b[k];
+     return esc(x.col)+' contains <b>'+esc(x.raw)+'</b>'; }).join('<br/>')
+  +'<br/>Excel counts days from 30 December 1899, so a small number there reads as January 1900. '
+  +'The date has been left blank rather than shown as 1900 \u2014 fill it in above and it is fixed.'
+  +'</div>'; }
 function captureNoteHtml(c){
   var got=autoCapture(c);
   if(!got.length)got=(c&&c._capturedOnce)||[];
@@ -6186,6 +6775,8 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  /* ---- the card: phases, the next action, the stages, then the drawers ---- */
  var legOnly=legSteps(c).filter(function(st){ return st.id!=="ov"; });
  var body=panelToolsHtml(rc)
+   +badDateNoteHtml(rc)
+   +bigNumNoteHtml(rc)
    +phaseSpineHtml(rc)
    +pivotBannerHtml(c)
    +nextBigHtml(rc,c)
@@ -6848,18 +7439,116 @@ function escClockHtml(c){
  var bg =d.overdue?"#fdecec":(d.hours<=48?"#fff4e2":"#eafaf0");
  var bd =d.overdue?"#f6c9c9":(d.hours<=48?"#fcd9a3":"#b7ebcb");
  var when;
- if(d.overdue) when=Math.abs(d.calDays)+" day"+(Math.abs(d.calDays)===1?"":"s")+" OVERDUE";
+ if(!clockSane(d.calDays)) when="the date behind this clock looks wrong — check it";
+ else if(d.overdue) when=Math.abs(d.calDays)+" day"+(Math.abs(d.calDays)===1?"":"s")+" OVERDUE";
  else if(d.hours<=24) when=d.hours+" hours left";
  else when=d.days+(d.working?" working":"")+" day"+(d.days===1?"":"s")+" left";
  return '<div class="gatebox" style="background:'+bg+';border-color:'+bd+';color:'+col+'">'
   +'<b>'+esc(d.label)+'</b> — '+when+' (by '+fmtDate(d.due)+', 6:00 PM)'
   +(d.hard&&!d.overdue?' · <b>hard deadline</b>':'')+'</div>'; }
+/* which finished rung the person has opened to read, if any */
+var ESC_READ="";
+function escRead(id){ ESC_READ=(ESC_READ===id)?"":id; drawPanel(); }
+/* everything one rung produced, as a sentence */
+function escRungLog(e,id){
+  return ((e&&e.log)||[]).filter(function(l){ return l.stage===id; }); }
+function escRungLine(e,id){
+  var ls=escRungLog(e,id); if(!ls.length)return "";
+  return ls.map(function(l){
+    return (l.outcome||l.note||"moved on")
+      +(num(l.lodged)!=null?(" \u00b7 asked "+money(num(l.lodged))):"")
+      +(num(l.settled)!=null?(" \u00b7 got "+money(num(l.settled))):"")
+      +(num(l.legit)!=null&&num(l.legit)>0?(" \u00b7 "+money(num(l.legit))+" accepted"):""); }).join(" \u2014 "); }
 function escLadderHtml(c){
  var rc=realClaim(c), e=escOf(rc);
  if(!e){
    if(!hasDisputeOutcome(rc))return "";
    return '<div class="gatebox">This claim is being disputed. Start the ladder to put it on the clock.</div>'
     +'<div class="subadd"><button onclick="escStartUI(\''+rc.uid+'\')">⚡ Start the escalation clock</button></div>'; }
+ var at=ladderIndex(e.stage);
+ return escBandsHtml(rc,e,at);
+}
+function escBandsHtml(rc,e,at){
+ var uid=esc(rc.uid), st=LADDER[at]||LADDER[0];
+ var h='<div class="lad">';
+
+ /* ---------------- 1. BEHIND: closed, one line each ---------------- */
+ if(at>0){
+   h+='<div class="ladband done"><div class="ladlb">\u2713 Done \u00b7 '+at+' rung'+(at===1?"":"s")+'</div>';
+   for(var i=0;i<at;i++){
+     var sb=LADDER[i], line=escRungLine(e,sb.id), open=(ESC_READ===sb.id);
+     h+='<button class="ladrow done'+(open?" open":"")+'" onclick="escRead(\''+sb.id+'\')">'
+       +'<span class="lm">\u2713</span>'
+       +'<span class="ln">'+esc(sb.name)+'</span>'
+       +'<span class="lo">'+esc(line||"no outcome recorded")+'</span>'
+       +'<span class="lc">'+(open?"\u2303":"\u2304")+'</span></button>';
+     if(open){
+       h+='<div class="ladopen">'
+        +'<div class="k">What this rung was for</div><div class="v">'+esc(sb.act||"")+'</div>'
+        +(escRungLog(e,sb.id).length
+          ? escRungLog(e,sb.id).map(function(l){
+              return '<div class="k">What happened</div><div class="v"><b>'+esc(l.outcome||l.note||"moved on")+'</b>'
+                +(l.on?(' \u00b7 '+esc(l.on)):'')
+                +(num(l.lodged)!=null?('<br/>Claimed at this level: '+money(num(l.lodged))):'')
+                +(num(l.settled)!=null?('<br/>Received: '+money(num(l.settled))):'')
+                +(num(l.legit)!=null&&num(l.legit)>0?('<br/>Accepted as a correct deduction: '+money(num(l.legit))):'')
+                +(l.reason?('<br/>In their words: '+esc(l.reason)):'')+'</div>'; }).join("")
+          : '<div class="k">What happened</div><div class="v">Nothing was recorded here. '
+            +'<span class="lnk" onclick="event.stopPropagation();escOutcomeUI(\''+uid+'\')">Add it now</span> \u2014 '
+            +'it is what the concession rate on Insights is counted from.</div>')
+        +'</div>'; } }
+   h+='</div>'; }
+
+ /* ---------------- 2. HERE: the only thing open ---------------- */
+ var d=escDue(rc);
+ h+='<div class="ladband now"><div class="ladlb">\u25cf You are here \u00b7 rung '+(at+1)+' of '+LADDER.length+'</div>'
+  +'<div class="ladnow">'
+  +'<div class="lnh"><b>'+esc(st.name)+'</b>'
+  +(st.wd?('<span class="lw">'+st.wd+' working days</span>'):(st.cal?('<span class="lw">'+st.cal+' calendar days</span>'):'<span class="lw">no clock</span>'))
+  +(st.hard?'<span class="lhard">hard deadline</span>':'')+'</div>'
+  +'<div class="lnact">'+esc(st.act||"")+'</div>';
+ if(d){
+   var tone=d.overdue?"od":(d.hours<=48?"soon":"ok");
+   var when;
+   if(!clockSane(d.calDays)) when="the date behind this clock looks wrong \u2014 check it";
+   else if(d.overdue) when=Math.abs(d.calDays)+" day"+(Math.abs(d.calDays)===1?"":"s")+" overdue";
+   else if(d.hours<=24) when=d.hours+" hours left";
+   else when=d.days+(d.working?" working":"")+" day"+(d.days===1?"":"s")+" left";
+   h+='<div class="lnclock '+tone+'"><b>'+esc(d.label)+'</b> \u2014 '+esc(when)
+     +' <span class="lnd">by '+esc(fmtDate(d.due))+', 6:00 PM</span></div>'; }
+ var ls=escRungLog(e,st.id);
+ if(ls.length)h+='<div class="lnhad">Already recorded here: '+esc(escRungLine(e,st.id))+'</div>';
+ /* the warnings that belong to THIS rung, not floating above the whole ladder */
+ if(escDrifting(rc))
+   h+='<div class="lnwarn"><b>'+(e.extensions||0)+((e.extensions||0)===1?"st":((e.extensions||0)===2?"nd":"rd"))
+    +' extension \u00b7 '+escAge(rc)+' days since the insurer\u2019s decision</b> \u2014 on Monish\u2019s review list.</div>';
+ var ow=escOmbWindow(rc);
+ if(ow&&ow.warn)
+   h+='<div class="lnwarn bad">The Ombudsman window closes about a year after the insurer\u2019s final reply '
+    +'\u2014 roughly '+ow.daysLeft+' days left.</div>';
+ h+='<div class="lnbtns">'
+  +'<button class="btn sm" onclick="escOutcomeUI(\''+uid+'\')">\u270e Record what happened here</button>'
+  +(st.id!=="ombudsman"?('<button class="btn line sm" onclick="escAdvanceUI(\''+uid+'\')">\u2192 Done \u2014 next rung</button>'):'')
+  +(st.id==="recon"?('<button class="btn line sm" onclick="escReopenUI(\''+uid+'\')">\u23f8 They replied \u2014 set my own timer</button>'):'')
+  +((isAdmin()&&st.id!=="ombudsman")?('<button class="btn line sm" onclick="escSkipUI(\''+uid+'\')">\u23ed Skip this rung</button>'):'')
+  +'</div></div></div>';
+
+ /* ---------------- 3. AHEAD: locked, but visible ---------------- */
+ if(at<LADDER.length-1){
+   h+='<div class="ladband ahead"><div class="ladlb">\ud83d\udd12 Still ahead \u00b7 '
+    +(LADDER.length-at-1)+' rung'+((LADDER.length-at-1)===1?"":"s")+'</div>';
+   for(var j=at+1;j<LADDER.length;j++){
+     var sa=LADDER[j];
+     h+='<div class="ladrow lock"><span class="lm">\u00b7</span>'
+       +'<span class="ln">'+esc(sa.name)+'</span>'
+       +'<span class="lo">'+esc(sa.act||"")+'</span>'
+       +'<span class="lw">'+(sa.wd?(sa.wd+"wd"):(sa.cal?(sa.cal+"d"):"\u2014"))+'</span></div>'; }
+   h+='</div>'; }
+
+ return h+'</div>'; }
+function escLadderHtmlOld(c){
+ var rc=realClaim(c), e=escOf(rc);
+ if(!e)return "";
  var at=ladderIndex(e.stage);
  var rail=LADDER.map(function(s,i){
    var state=i<at?"done":(i===at?"cur":"lock");
@@ -7337,7 +8026,14 @@ function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg()
  /* the status is per leg — the name, insurer and route belong to the whole claim */
  if(k==="statusManual")setLegStatus(cv,v); else c[k]=v;
  if(k==="route")OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); }
-function addComment(){ var c=realClaim(curLeg()); var el=document.getElementById("cmin"); var t=(el.value||"").trim(); if(!t)return; c.cm.push({who:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"Staff",when:fmtDate(new Date()),tx:t}); save(); drawPanel(); }
+function addComment(){
+ var c=realClaim(curLeg()); var el=document.getElementById("cmin");
+ var t=(el&&el.value||"").trim(); if(!t)return;
+ var m=addRemark(c.uid,t,REM_KIND);
+ REM_KIND="note";
+ drawPanel(); render();
+ if(m&&remarkLoud(m))toast("\u2713 Remark added \u2014 it now shows on the claim row for everyone");
+ else toast("\u2713 Remark added"); }
 var _rt=null; function scheduleRender(){ clearTimeout(_rt); _rt=setTimeout(function(){ render(); try{ noAutofill(); }catch(_){} },250); }
 
 /* queries */
@@ -7752,6 +8448,7 @@ function applyExtract(){
 function removeProductDoc(id,i){ var p=prodById(id); if(!p)return; (p.docs||[]).splice(i,1); saveProducts(); renderProducts(); }
 
 function renderSettings(){
+ if(!isAdmin()){ document.getElementById("actionScreen").innerHTML=adminWall("settings"); return; }
  var h='<div class="alist">'+bandHtml("Settings &amp; Import",
    "Bring claims in from your Excel tracker, back up what is in the tool, and set who the desk "
   +"belongs to. A backup is a single file you can keep anywhere — take one before any import.",
@@ -7793,6 +8490,143 @@ function setCard(t,d,act){ return '<div class="stage" style="margin-bottom:12px"
    ===================================================================== */
 var USERS=[], MYROLE="staff";
 function isAdmin(){ return MYROLE==="admin"; }
+/* what a staff member sees instead of an admin screen - the reason, and what they CAN do */
+function adminWall(k){
+  return '<div class="alist">'
+   +bandHtml("Admin only",
+     "This screen changes how the tool behaves for everybody, so it is kept to Monish. "
+    +"Everything to do with working a claim is open to you.",null,"")
+   +'<div class="dkcard"><div class="dkhead"><b>\ud83d\udd12 '+esc((ADMIN_ONLY[k]||"Admin only").split(" \u2014 ")[0])+'</b>'
+   +'<span class="dksub">'+esc(ADMIN_ONLY[k]||"")+'</span></div>'
+   +'<div class="dkempty">Ask Monish if something here needs changing. '
+   +'If a step is wrong on every claim, that is the Processes screen; if a deadline is wrong, '
+   +'that is Rules &amp; Timers \u2014 both are his.</div></div>'
+   +'<div class="dkcard"><div class="dkhead"><b>What you can do</b>'
+   +'<span class="dksub">staff run the whole claims workflow</span></div>'
+   +'<div class="dkfoldbody">'+STAFF_CAN.map(function(x){
+      return '<div class="dkline">\u2713 '+esc(x)+'</div>'; }).join("")+'</div></div></div>'; }
+var STAFF_CAN=[
+ "Create a claim, edit every field on it, and work the whole chain",
+ "Record the insurer\u2019s response \u2014 settled, partial, rejected, query",
+ "Start and run the escalation ladder, and record what happened at each rung",
+ "Start a balance leg or a pre & post leg, and close a claim",
+ "Write remarks, including a hold that tells everyone not to escalate yet",
+ "Set a reminder on any claim",
+ "Produce every document \u2014 the senior brief, the client summary, the handover, the full record",
+ "Use the Board, Desk, Workbench, Action Center, Insights, Dashboard and Message Cards",
+ "Add products and policy wordings, and export to the tracker"
+];
+/* ---------------------------------------------------------------------------
+   THE PERMISSION MATRIX, in one place so it can be read and tested.
+   Staff run the whole claims workflow. What they cannot do is change the rules the workflow
+   obeys, or anything to do with who can get in.
+   --------------------------------------------------------------------------- */
+var ADMIN_ONLY={
+  settings:"Settings & Import \u2014 importing a tracker, restoring a backup, replacing all data",
+  users:"Users & Access \u2014 adding people, changing roles, resetting an access key",
+  rules:"Rules & Timers \u2014 the TATs, the escalation clock, the reminder hours, the push key",
+  procs:"Processes \u2014 adding, removing or reordering a step on any line of business",
+  deleteClaim:"Deleting or restoring a claim",
+  replaceAll:"Replacing every claim from a file",
+  skipRung:"Skipping a rung of the escalation ladder",
+  snooze:"Snoozing a claim off the Desk",
+  push:"Pushing a claim to the top of someone's day"
+};
+function canDo(k){ return isAdmin()||!ADMIN_ONLY[k]; }
+function denied(k){ toast("\ud83d\udd12 Admin only \u2014 "+(ADMIN_ONLY[k]||"ask Monish")); return false; }
+
+/* ---------------- admin power 1: push a claim to the top of the day ---------------- */
+function adminPush(uid){
+  if(!isAdmin())return denied("push");
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var what=prompt("What do you want done on "+c.nm+"'s claim?\n\n"
+    +"It is written as a remark from you, the claim goes to Critical, and it sits at the top of "
+    +"the Desk for whoever owns it until they clear it.","");
+  if(!what)return;
+  undoPush(c,"admin push");
+  addRemark(c.uid,what,"ask");
+  c.priority="Critical";
+  c.adminPush={by:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"Admin",
+    at:new Date().toISOString(),tx:what};
+  audit(c,"admin","Pushed to the top of the day","",what.slice(0,120));
+  save(); drawPanel(); render();
+  toast("\u26a1 Pushed to the top \u2014 "+esc(c.resp||"the owner")+" sees it on the Desk and on the row"); }
+function adminPushClear(uid){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  if(!c.adminPush)return;
+  var tx=c.adminPush.tx||"";
+  delete c.adminPush;
+  audit(c,"admin","Admin ask answered","",tx.slice(0,120));
+  save(); drawPanel(); render(); toast("\u2713 Answered \u2014 off the top of the Desk"); }
+function adminPushList(){
+  return liveClaims().filter(function(c){ return !!realClaim(c).adminPush; })
+    .sort(function(a,b){ return new Date(realClaim(b).adminPush.at)-new Date(realClaim(a).adminPush.at); }); }
+
+/* ---------------- admin power 2: snooze ---------------- */
+function snoozeClaim(uid,days,why){
+  if(!isAdmin())return denied("snooze");
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var d=num(days); if(d==null||d<=0)return;
+  undoPush(c,"snooze");
+  c.snooze={until:addCalendarDays(TODAY,d).toISOString(),why:why||"",
+    by:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"Admin"};
+  audit(c,"admin","Snoozed "+d+" days","",why||"");
+  if(why)addRemark(c.uid,"Snoozed for "+d+" days \u2014 "+why,"hold");
+  save(); drawPanel(); render();
+  toast("\ud83d\udca4 Off the Desk until "+fmtDate(parseDate(c.snooze.until))); }
+function snoozeUI(uid){
+  if(!isAdmin())return denied("snooze");
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var d=prompt("Snooze "+c.nm+"'s claim for how many days?\n\n"
+    +"It leaves the Desk and the Workbench until then. It is never hidden from the Board, and the "
+    +"reason shows on the claim row.","7");
+  if(!d)return;
+  var why=prompt("Why? (everyone sees this)","");
+  snoozeClaim(uid,d,why||""); }
+function wakeClaim(uid){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  if(!c.snooze)return;
+  delete c.snooze; audit(c,"admin","Woken from snooze","","");
+  save(); drawPanel(); render(); toast("\u23f0 Back on the Desk"); }
+function isSnoozed(c){
+  c=realClaim(c); if(!c||!c.snooze||!c.snooze.until)return false;
+  var u=parseDate(c.snooze.until); if(!u)return false;
+  return u>TODAY; }
+function snoozeLeft(c){
+  c=realClaim(c); if(!isSnoozed(c))return null;
+  return daysBetween(parseDate(c.snooze.until),TODAY); }
+
+/* ---------------- admin power 3: a dated reminder ---------------- */
+function remindOn(uid,dateStr,text){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var d=parseDate(dateStr); if(!d)return;
+  c.reminders=c.reminders||[];
+  c.reminders.push({on:fmtDate(d),tx:text||"",by:(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"Staff",
+    at:new Date().toISOString(),done:0});
+  audit(c,"reminder","Reminder set for "+fmtDate(d),"",text||"");
+  save(); drawPanel(); render();
+  toast("\u23f0 Reminder set for "+fmtDate(d)); }
+function remindUI(uid){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var when=prompt("Remind on which date? (dd-mmm-yyyy)",fmtDate(addCalendarDays(TODAY,3)));
+  if(!when)return;
+  var tx=prompt("What is the reminder?","Follow up with the insurer");
+  remindOn(uid,when,tx||""); }
+/* every reminder that has come due and nobody has ticked off */
+function remindersDue(){
+  var out=[];
+  liveClaims().forEach(function(c){ var r=realClaim(c);
+    (r.reminders||[]).forEach(function(x,i){
+      if(x.done)return;
+      var d=parseDate(x.on); if(!d)return;
+      if(daysBetween(d,TODAY)<=0)out.push({c:r,r:x,i:i,due:d}); }); });
+  out.sort(function(a,b){ return a.due-b.due; });
+  return out; }
+function remindDone(uid,i){
+  var c=byId(uid); if(!c)return; c=realClaim(c);
+  var r=(c.reminders||[])[i]; if(!r)return;
+  r.done=1; audit(c,"reminder","Reminder done","",r.tx||"");
+  save(); render(); toast("\u2713 Reminder cleared"); }
 function isAdminRole(u){ return !!u&&(u.role==="Admin"||u.role==="admin"); }
 function userByUid(uid){ for(var i=0;i<USERS.length;i++)if(USERS[i].uid===uid)return USERS[i]; return null; }
 function loadUsers(cb){
@@ -9549,6 +10383,7 @@ function procResetUI(key){
 
 function renderRules(){
  var order=(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays);
+ if(!isAdmin()){ document.getElementById("actionScreen").innerHTML=adminWall("rules"); return; }
  var h='<div class="alist">'+bandHtml("Rules &amp; Timers",
    "The numbers the whole tool obeys — intimation, collection, submission, the escalation clock "
   +"and the reminder hours. Change one here and every deadline, reminder and letter follows it.",
@@ -9611,7 +10446,31 @@ function onImportFile(input){ var f=input.files&&input.files[0]; input.value="";
  rd.onerror=function(){ alert("Could not read the file."); };
  rd.readAsArrayBuffer(f);
 }
-function cellTxt(v){ if(v==null)return ""; if(v instanceof Date)return fmtDate(v); if(typeof v==="number")return v; return (""+v).trim(); }
+var BIGNUM=1e15;               /* past here a double has already lost digits */
+function bigIntTxt(n){
+ /* write the number out in full rather than as 2.4e+17 - what is left of it is at least usable */
+ if(typeof n!=="number"||!isFinite(n))return String(n);
+ if(Math.abs(n)<BIGNUM||n!==Math.floor(n))return n;
+ var s=n.toFixed(0);
+ return (s.indexOf("e")>=0||s.indexOf("E")>=0)?String(BigInt(Math.round(n))):s; }
+function cellTxt(v){ if(v==null)return "";
+ if(v instanceof Date)return fmtDate(v);
+ if(typeof v==="number"){
+   if(Math.abs(v)>=BIGNUM&&v===Math.floor(v))return bigIntTxt(v);   /* policy numbers, not money */
+   return v; }
+ return (""+v).trim(); }
+/* a date that cannot belong to this claim is a number somebody typed in the wrong column.
+   Excel turns a small number into January 1900; the tool refuses to repeat it as fact. */
+var DATE_FLOOR=new Date(2000,0,1);
+function saneDate(d){
+ if(!d)return null;
+ var p=(d instanceof Date)?d:parseDate(d);
+ if(!p||isNaN(p.getTime()))return null;
+ return (p>=DATE_FLOOR)?p:null; }
+function impossibleDate(d){
+ if(!d)return false;
+ var p=(d instanceof Date)?d:parseDate(d);
+ return !!(p&&!isNaN(p.getTime())&&p<DATE_FLOOR); }
 /* Excel remembers the furthest cell anyone ever touched, and never shrinks it back. One stray
    entry at the bottom of Monish's Master Claims Tracker - row 1,048,419, two cells, somebody
    pressed Ctrl+End and typed - stretched that sheet's !ref to A1:XFD1048419. sheet_to_json then
@@ -9644,7 +10503,20 @@ function clampSheet(ws){
 function impSheet(ws){ ws=clampSheet(ws); var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,cellDates:true,defval:""});
  var hi=0,best=-1; for(var i=0;i<Math.min(4,aoa.length);i++){ var n=(aoa[i]||[]).filter(function(c){return c!==""&&c!=null;}).length; if(n>best){best=n;hi=i;} }
  var hdr=(aoa[hi]||[]).map(function(h){return h==null?"":(""+(h instanceof Date?fmtDate(h):h)).trim();});
- var out=[]; for(var r=hi+1;r<aoa.length;r++){ var row=aoa[r]||[]; var F={}; for(var ci=0;ci<hdr.length;ci++){ var hh=hdr[ci]; if(!hh)continue; var vv=cellTxt(row[ci]); if(vv!=="")F[hh]=vv; } if(!(F["Patient Name"]||F["Claim ID"]))continue; out.push(F); } return out; }
+ var out=[];
+ for(var r=hi+1;r<aoa.length;r++){
+   var row=aoa[r]||[]; var F={}, lossy=null;
+   for(var ci=0;ci<hdr.length;ci++){
+     var hh=hdr[ci]; if(!hh)continue;
+     var cv=row[ci];
+     /* numeric, enormous and whole: Excel kept it as a double, so the last digits are gone */
+     if(typeof cv==="number"&&isFinite(cv)&&cv===Math.floor(cv)&&Math.abs(cv)>=BIGNUM){
+       (lossy=lossy||{})[hh]=bigIntTxt(cv); }
+     var vv=cellTxt(cv); if(vv!=="")F[hh]=vv; }
+   if(!(F["Patient Name"]||F["Claim ID"]))continue;
+   if(lossy)F["__lossy"]=JSON.stringify(lossy);
+   out.push(F); }
+ return out; }
 function findSheet(wb,sub,notsub){ for(var i=0;i<wb.SheetNames.length;i++){ var n=wb.SheetNames[i].toLowerCase(); if(n.indexOf(sub)>=0&&(!notsub||n.indexOf(notsub)<0))return wb.Sheets[wb.SheetNames[i]]; } return null; }
 function importFromWorkbook(wb){
  var STM={"Settled":"settled","Rejected":"reject","Inappropriate Settlement":"inapp","Partially Settled":"partial","In Process":"inproc","Collection Pending":"collection","Dispute Escalated":"disputed"};
@@ -10458,14 +11330,24 @@ function claimChainRows(c){
   var n=(st.items||[]).filter(function(it){ return itemDone(c,it); }).length;
   out.push('<div class="stage"><h4>'+esc(st.name)+' <span>'+n+' of '+(st.items||[]).length+'</span></h4><ul>'+items+'</ul></div>'); });
  return out.join(""); }
-function claimDocsList(c){
+/* every url in a cell, not just the first - seven cells in the tracker hold two */
+function cellLinks(v){
+ if(typeof v!=="string")return [];
+ return v.match(/https?:\/\/[^\s,;]+/g)||[]; }
+function claimLinks(c){
+ c=realClaim(c)||c;
  var out=[];
  Object.keys(c.F||{}).forEach(function(k){
-  var v=c.F[k];
-  if(typeof v==="string"&&/^https?:\/\//i.test(v))
-    out.push('<li>'+esc(k.replace(/^doc:/,""))+' — <a href="'+esc(v)+'">'+esc(v)+'</a></li>'); });
- return out.length?('<ul class="docs">'+out.join("")+'</ul>')
-   :'<p class="none">No document links recorded yet.</p>'; }
+   cellLinks(c.F[k]).forEach(function(u,i,arr){
+     out.push({label:k.replace(/^doc:/,""),url:u,
+       n:(arr.length>1?(" ("+(i+1)+" of "+arr.length+")"):"")}); }); });
+ return out; }
+function claimDocsList(c){
+ var L=claimLinks(c);
+ if(!L.length)return '<p class="none">No document links recorded yet.</p>';
+ return '<ul class="docs">'+L.map(function(x){
+   return '<li>'+esc(x.label+x.n)+' — <a href="'+esc(x.url)+'" target="_blank" rel="noopener">'
+     +esc(x.url)+'</a></li>'; }).join("")+'</ul>'; }
 function claimLogRows(c){
  var a=(c.audit||[]).slice().reverse();
  if(!a.length)return '<p class="none">Nothing recorded yet.</p>';
@@ -10474,76 +11356,297 @@ function claimLogRows(c){
   var what=(e.a==="edit")?(esc(e.f||"")+": "+esc(e.o===""?"(blank)":e.o)+" → "+esc(e.n===""?"(blank)":e.n))
     :(esc(e.f||"")+" "+esc(e.n||""));
   return '<tr><td>'+esc(when)+'</td><td>'+esc(e.u||"")+'</td><td>'+what+'</td></tr>'; }).join("")+'</table>'; }
+/* =====================================================================================
+   THE FIVE DOCUMENTS, REBUILT  (Monish, 18 Dec 2026)
+     "the download HTML doesn't look excited enough, as they are simple sorted... I want you to
+      make it more impressive and more advanced... everything should be in a tracking system,
+      the information should have proper panels, and the layout should look very good."
+
+   One stylesheet, one set of components, five documents built from them:
+     brief     for Monish or a senior  - one page, where it stands, nothing else
+     client    for the client          - plain words, a tracker, nothing internal
+     handover  for the next person     - everything needed to pick it up cold
+     audit     the full record         - every date, figure and message, Ombudsman ready
+   Each one prints cleanly on A4 and opens in any browser with no network.
+   ===================================================================================== */
+function docCss(){ return '<style>'
+ +'*{box-sizing:border-box}'
+ +'body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;'
+ +'color:#141926;background:#eef1f7;margin:0;padding:26px 16px}'
+ +'.pg{max-width:860px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;'
+ +'box-shadow:0 18px 50px -24px rgba(20,25,38,.35)}'
+ +'.bar{background:linear-gradient(120deg,#0f172a,#2b2566 62%,#4f46e5);color:#fff;padding:22px 30px 20px}'
+ +'.bar .brand{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#a5b4fc}'
+ +'.bar h1{margin:7px 0 3px;font-size:25px;font-weight:800;letter-spacing:-.02em}'
+ +'.bar .lead{margin:0;color:#c7d2fe;font-size:13px;max-width:62ch;line-height:1.5}'
+ +'.bar .who{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}'
+ +'.bar .who span{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);'
+ +'border-radius:20px;padding:4px 12px;font-size:11.5px;font-weight:700}'
+ +'.bd{padding:6px 30px 30px}'
+ +'h2{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:#6b7285;'
+ +'margin:28px 0 10px;padding-bottom:7px;border-bottom:1px solid #e7e9f2}'
+ +'h2:first-child{margin-top:22px}'
+ +'.rib{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}'
+ +'.rib .c{flex:1 1 150px;border:1px solid #e7e9f2;border-radius:12px;padding:11px 14px;background:#fbfcfe}'
+ +'.rib .c b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}'
+ +'.rib .c span{display:block;font-size:10.5px;color:#6b7285;font-weight:700;margin-bottom:2px}'
+ +'.rib .c.ok b{color:#15803d}.rib .c.bad b{color:#b91c1c}.rib .c.warn b{color:#b45309}'
+ +'.mbar{height:12px;border-radius:20px;background:#eef1f6;overflow:hidden;display:flex;margin:12px 0 6px}'
+ +'.mbar i{display:block;height:100%}'
+ +'.mbar .got{background:linear-gradient(90deg,#16a34a,#22c55e)}'
+ +'.mbar .lgt{background:#cbd5e1}.mbar .ctd{background:linear-gradient(90deg,#dc2626,#f87171)}'
+ +'.mkey{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:#6b7285;font-weight:700}'
+ +'.mkey i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}'
+ +'table{border-collapse:collapse;width:100%}'
+ +'th{text-align:left;width:38%;font-weight:600;color:#6b7285;padding:6px 0;vertical-align:top;font-size:12.5px}'
+ +'td{padding:6px 0;font-weight:600;font-size:13px}'
+ +'.tl{position:relative;margin:4px 0 0;padding-left:26px}'
+ +'.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:8px;width:2px;background:#e7e9f2}'
+ +'.tl .ev{position:relative;padding:0 0 15px}'
+ +'.tl .ev:before{content:"";position:absolute;left:-23px;top:4px;width:12px;height:12px;'
+ +'border-radius:50%;background:#fff;border:2px solid #cbd5e1}'
+ +'.tl .ev.d:before{background:#16a34a;border-color:#16a34a}'
+ +'.tl .ev.n:before{background:#4f46e5;border-color:#4f46e5;box-shadow:0 0 0 4px rgba(79,70,229,.16)}'
+ +'.tl .ev.x:before{background:#dc2626;border-color:#dc2626}'
+ +'.tl .ev .t{font-size:13px;font-weight:800}'
+ +'.tl .ev .s{font-size:11.5px;color:#6b7285;margin-top:1px;line-height:1.5}'
+ +'.tl .ev .g{display:inline-block;font-size:10px;font-weight:800;color:#6b7285;'
+ +'background:#eef1f6;border-radius:20px;padding:1px 8px;margin-left:6px}'
+ +'.stage{border:1px solid #e7e9f2;border-radius:11px;padding:10px 13px;margin:0 0 9px;background:#fbfcfe}'
+ +'.stage h4{margin:0 0 5px;font-size:12.5px}'
+ +'.stage h4 span{float:right;color:#6b7285;font-weight:700;font-size:11px}'
+ +'ul{margin:0;padding-left:17px}li{font-size:12.5px;margin:2px 0}'
+ +'li.d{color:#15803d}li.p{color:#6b7285}'
+ +'.rem{border-left:3px solid #cbd5e1;background:#fbfcfe;border-radius:0 9px 9px 0;'
+ +'padding:8px 12px;margin:0 0 8px}'
+ +'.rem.hold{border-left-color:#dc2626;background:#fef6f6}'
+ +'.rem.ask{border-left-color:#4f46e5;background:#f6f5ff}'
+ +'.rem.watch{border-left-color:#d97706;background:#fffaf2}'
+ +'.rem .m{font-size:10.5px;color:#6b7285;font-weight:700}'
+ +'.rem .x{font-size:12.5px;margin-top:2px;line-height:1.5}'
+ +'.log{font-size:12px}.log th{width:auto;font-size:10px;text-transform:uppercase;letter-spacing:.6px}'
+ +'.log td{font-weight:400;font-size:12px;border-top:1px solid #eef0f6;padding:6px 10px 6px 0}'
+ +'.note{background:#f6f7fb;border-left:3px solid #4f46e5;padding:11px 14px;border-radius:0 10px 10px 0;'
+ +'font-size:12.5px;line-height:1.6;margin:10px 0 0}'
+ +'.note.bad{border-left-color:#dc2626;background:#fef6f6}'
+ +'.note.ok{border-left-color:#16a34a;background:#f3fbf6}'
+ +'.docs li{word-break:break-all}.none{color:#6b7285;font-style:italic;font-size:12.5px}'
+ +'.ft{margin:26px 0 0;padding-top:14px;border-top:1px solid #e7e9f2;font-size:11px;color:#8b90a8;line-height:1.6}'
+ +'@media print{body{background:#fff;padding:0}.pg{box-shadow:none;border-radius:0}'
+ +'h2{break-after:avoid}.stage,.ev,.rem{break-inside:avoid}}'
+ +'</style>'; }
+
+/* a dated, ordered account of the claim - what Monish called the tracking system */
+function docTimeline(c,forClient){
+ c=realClaim(c);
+ var v=liveView(c), ev=[], d=c.d||{};
+ function add(t,label,sub,state){ ev.push({d:parseDate(t),label:label,sub:sub||"",state:state||""}); }
+ add(d.intimDate||c.F["Intimation Date"],"Claim intimated",
+     idOf(c)?("Claim & intimation ID "+idOf(c)):"", "d");
+ add(d.d_admDate||d.admEst,"Admitted", d.hosp||"", "d");
+ add(d.d_dchDate||d.dchEst,"Discharged","","d");
+ if(!forClient)add(d.c_collect,"Claim file collected","","d");
+ if(!forClient)add(d.m_submit||d.d_subDate,"File submitted to the insurer", c.ins||"", "d");
+ (c.queries||[]).forEach(function(q){
+   add(q.on||q.raised,"Insurer raised a "+String(q.type||"query").toLowerCase(),
+       q.tx||q.text||"", "x"); });
+ if(num(d.initAmt)!=null)add(d.initDate,"Initial approval", money(num(d.initAmt)),"d");
+ add(d.setlDate||c.F["Settlement/Rejection Date"],
+     (curStatus(c)==="reject"?"Insurer rejected the claim":"Insurer settled"),
+     (num(d.settled)!=null?money(num(d.settled)):"")+(d.rejReason?(" \u00b7 "+d.rejReason):""),
+     curStatus(c)==="reject"?"x":"d");
+ var e=c.esc;
+ if(e&&!forClient){
+   add(e.startedOn,"Escalation started","Reconsideration \u2014 5 working days","d");
+   (e.log||[]).forEach(function(l){
+     add(l.on,(ladderStage(l.stage)?ladderStage(l.stage).name:l.stage),
+      (l.outcome||l.note||"")
+      +(num(l.settled)!=null?(" \u00b7 received "+money(num(l.settled))):"")
+      +(num(l.legit)!=null&&num(l.legit)>0?(" \u00b7 "+money(num(l.legit))+" accepted as correct"):""),
+      "d"); });
+   var st=e.stage?ladderStage(e.stage):null, du=escDue(c);
+   if(st)add(du&&du.due?du.due:null,"Now at: "+st.name,
+     (st.act||"")+(du&&clockSane(du.calDays)?(du.overdue?(" \u2014 "+Math.abs(du.calDays)+" days overdue"):(" \u2014 "+du.days+" days left")):""),
+     "n");
+ }
+ ev=ev.filter(function(x){ return !!x.d; });
+ ev.sort(function(a,b){ return a.d-b.d; });
+ if(!ev.length)return '<p class="none">No dates have been recorded on this claim yet.</p>';
+ var out='<div class="tl">', prev=null;
+ ev.forEach(function(x){
+   var gap=prev?daysBetween(x.d,prev):null;
+   out+='<div class="ev '+(x.state||"")+'"><div class="t">'+esc(x.label)
+     +(gap!=null&&gap>0?('<span class="g">+'+gap+' day'+(gap===1?"":"s")+'</span>'):'')+'</div>'
+     +'<div class="s">'+esc(fmtDate(x.d))+(x.sub?(" \u00b7 "+esc(x.sub)):"")+'</div></div>';
+   prev=x.d; });
+ /* what is still ahead */
+ var na=nextAction(v), dl=nextDeadline(v);
+ if(na&&!claimDone(c))
+   out+='<div class="ev n"><div class="t">Next: '+esc(na.row||shortAction(na.html))+'</div>'
+     +'<div class="s">'+(dl?(esc(fmtDate(dl.due))+(clockSane(dl.left)?(dl.left<0?(" \u00b7 "+(-dl.left)+" days overdue"):(" \u00b7 "+dl.left+" days left")):"")):"no deadline running")
+     +'</div></div>';
+ return out+'</div>'; }
+
+function docMoney(c,forClient){
+ var TL=totalLodged(c), TS=totalSettled(c), TD=totalDed(c);
+ var lg=legitDedOf(c)||0, ct=contestedOf(c)||0;
+ if(TL==null)return '<p class="none">No amount has been recorded yet.</p>';
+ var got=TS||0, pc=function(n){ return TL?Math.max(0,Math.round(n/TL*1000)/10):0; };
+ var h='<div class="mbar">'
+  +'<i class="got" style="width:'+pc(got)+'%"></i>'
+  +'<i class="lgt" style="width:'+pc(lg)+'%"></i>'
+  +'<i class="ctd" style="width:'+pc(Math.max(0,(TD||0)-lg))+'%"></i></div>'
+  +'<div class="mkey"><span><i style="background:#16a34a"></i>'+(forClient?"Received":"Settled")+' '+money(got)+'</span>'
+  +(lg>0?('<span><i style="background:#cbd5e1"></i>Correct deduction '+money(lg)+'</span>'):'')
+  +(Math.max(0,(TD||0)-lg)>0?('<span><i style="background:#dc2626"></i>'
+     +(forClient?"Still being pursued":"Still contested")+' '+money(Math.max(0,(TD||0)-lg))+'</span>'):'')
+  +'</div>';
+ h+='<table>'+docRows(forClient?[
+    ["Amount claimed",money(TL)],
+    ["Amount received",TS!=null?money(TS):"\u2014"],
+    ["Not paid by the insurer",TD!=null?money(TD):"\u2014"],
+    ["Of that, the policy allows",lg>0?money(lg):""],
+    ["We are pursuing",ct>0?money(ct):""]
+   ]:[
+    ["Claimed",money(TL)],["Settled",TS!=null?money(TS):"\u2014"],
+    ["Deduction",TD!=null?money(TD):"\u2014"],
+    ["Legitimate (the wording allows it)",lg>0?money(lg):""],
+    ["Still being contested",ct>0?money(ct):""],
+    ["Recovered by escalating",num(c.d.recovered)?money(num(c.d.recovered)):""]
+   ])+'</table>';
+ return h; }
+
+function docRemarks(c,openOnly){
+ c=realClaim(c);
+ var cm=(c.cm||[]).filter(function(m){ return openOnly?(remarkLoud(m)&&!m.done):true; });
+ if(!cm.length)return openOnly?"":'<p class="none">No remarks recorded.</p>';
+ return cm.slice().reverse().slice(0,openOnly?8:30).map(function(m){
+   var k=remarkKind(m.kind), d=remarkWhen(m);
+   return '<div class="rem '+esc(m.kind||"note")+'"><div class="m">'+esc(k.lb)+' \u00b7 '
+     +esc(m.who||"Staff")+(m.admin?" (admin)":"")+(d?(" \u00b7 "+esc(fmtDate(d))):"")
+     +(m.done?" \u00b7 cleared":"")+'</div>'
+     +'<div class="x">'+esc(m.tx)+'</div></div>'; }).join(""); }
+
+function docEscalation(c){
+ c=realClaim(c); var e=c.esc;
+ if(!e)return '<p class="none">This claim has not been escalated.</p>';
+ var at=ladderIndex(e.stage), h='';
+ LADDER.forEach(function(st,i){
+   var ls=escRungLog(e,st.id);
+   var state=i<at?"done":(i===at?"now":"ahead");
+   h+='<div class="stage"><h4>'+esc(st.name)
+     +'<span>'+(state==="done"?"done":(state==="now"?"you are here":"ahead"))+'</span></h4>';
+   if(ls.length){ h+='<ul>'+ls.map(function(l){
+      return '<li class="d">'+esc(l.outcome||l.note||"moved on")+(l.on?(" \u00b7 "+esc(l.on)):"")
+        +(num(l.lodged)!=null?(" \u00b7 claimed "+money(num(l.lodged))):"")
+        +(num(l.settled)!=null?(" \u00b7 received "+money(num(l.settled))):"")
+        +(num(l.legit)!=null&&num(l.legit)>0?(" \u00b7 "+money(num(l.legit))+" accepted as correct"):"")
+        +(l.reason?(" \u00b7 \u201c"+esc(l.reason)+"\u201d"):"")+'</li>'; }).join("")+'</ul>'; }
+   else h+='<ul><li class="p">'+(state==="done"?"No outcome was recorded at this rung.":esc(st.act||""))+'</li></ul>';
+   h+='</div>'; });
+ return h; }
+
 function claimDoc(c,kind){
  c=realClaim(c)||c;
  var hv=liveView(c), ds=dispStatus(hv), na=nextAction(hv), dl=nextDeadline(hv);
  var TL=totalLodged(c),TS=totalSettled(c),TD=totalDed(c);
- var e=escOf(c), st=e?ladderStage(e.stage):null, due=e?escDue(c):null;
+ var pr=progress(hv);
  var titles={handover:"Claim handover pack",brief:"Claim status brief",audit:"Claim record",
-   client:"Your claim — where it stands"};
+   client:"Your claim \u2014 where it stands"};
  var leads={
-  handover:"Everything the next person needs to pick this claim up without starting cold.",
-  brief:"Where this claim stands today, what has been done, and what happens next.",
-  audit:"The complete record of this claim — every date, document and communication, in order.",
-  client:"A plain-language summary of your claim, prepared by your advisers."};
- /* Monish, 18 Dec: "there was the announcement which we had before, which includes the summary
-    for the senior, summary for the client." The senior's summary was the status brief; the
-    client never had one of their own, only a WhatsApp line. This is it — same facts, none of
-    the internal log, no document links, and no mention of what we are arguing about internally. */
+  handover:"Everything the next person needs to pick this claim up without starting cold \u2014 where it stands, what has been done, what is open, and what to do next.",
+  brief:"One page: where this claim stands today, what the money looks like, and the single next move.",
+  audit:"The complete record of this claim \u2014 every date, figure, document and communication, in order. Suitable for an Ombudsman filing.",
+  client:"A plain-language summary of your claim, prepared by your advisers at MSFPS."};
  var forClient=(kind==="client"), full=(kind!=="brief"&&!forClient);
- var body=''
-  +'<h2>The claim</h2><table>'+docRows([
-     ["Patient",esc(c.nm)],["Claim &amp; Intimation ID",esc(idOf(c)||"not set")],
-     ["Insurer",esc(c.ins||"")],["TPA",esc(c.tpa||"")],
-     ["Line",esc(lineOf(c).label)],["Route",c.route==="cashless"?"Cashless":"Reimbursement"],
-     ["Hospital",esc(c.d.hosp||"")],["Diagnosis",esc(c.d.diag||c.diag||"")],
-     ["Admitted",c.d.d_admDate?esc(fmtDate(parseDate(c.d.d_admDate))):""],
-     ["Discharged",c.d.d_dchDate?esc(fmtDate(parseDate(c.d.d_dchDate))):""],
-     ["Owner",esc(c.resp||"not assigned")],["Status",esc(STLAB[ds]||ds)]])+'</table>'
-  +'<h2>The money</h2><table>'+docRows(forClient?[
-     ["Claimed",TL?money(TL):""],["Received",TS!=null?money(TS):""],
-     ["Not paid by the insurer",TD!=null?money(TD):""]]:[
-     ["Claimed",TL?money(TL):""],["Settled",TS!=null?money(TS):""],
-     ["Deduction",TD!=null?money(TD):""],
-     ["Legitimate (policy allows it)",legitDedOf(c)?money(legitDedOf(c)):""],
-     ["Still being contested",contestedOf(c)?money(contestedOf(c)):""]])+'</table>'
-  +'<h2>What happens next</h2>'
-  +'<p class="next"><b>'+(na&&na.html?na.html.replace(/<[^>]+>/g,""):"Nothing outstanding")+'</b></p>'
-  +(dl?('<p>Due '+esc(fmtDate(dl.due))+(dl.left<0?(' — <b>overdue by '+(-dl.left)+' days</b>'):(' — '+dl.left+' days left'))+'</p>'):'')
-  +(st?('<p>Escalation: <b>'+esc(st.name)+'</b>'+(due&&due.due?(' · due '+esc(fmtDate(due.due))):'')+'</p>'):'');
- if(full) body+='<h2>Where it stands</h2>'+claimChainRows(c);
- if(!forClient) body+='<h2>Documents</h2>'+claimDocsList(c);
- if(full) body+='<h2>Everything that happened</h2>'+claimLogRows(c);
- if(forClient) body+='<h2>What we are doing about it</h2>'
-   +'<p>'+(contestedOf(c)>0
-     ? ('We do not accept '+money(contestedOf(c))+' of the amount the insurer has held back and are '
-       +'pursuing it on your behalf. You do not need to do anything for that — we will tell you '
-       +'as soon as there is an answer.')
-     : 'Nothing is outstanding from your side. We will tell you as soon as anything changes.')+'</p>'
-   +'<p style="color:#6b7285;font-size:12.5px">If anything above does not match your own records, '
-   +'tell us and we will check it before we go back to the insurer.</p>';
- if(kind==="handover") body+='<h2>For the person taking this over</h2><ul class="hand">'
-   +'<li>Anything ticked above is done — do not redo it.</li>'
-   +'<li>The one thing to do next is in "What happens next".</li>'
-   +'<li>Document links are live; open them before you contact the insurer.</li></ul>';
- return '<!doctype html><html><head><meta charset="utf-8"/><title>'+esc(titles[kind]+" — "+c.nm)
-  +'</title><style>'
-  +'body{font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:#1c2130;max-width:820px;margin:28px auto;padding:0 22px}'
-  +'h1{font-size:22px;margin:0 0 2px}h2{font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:#6b7285;margin:26px 0 8px;border-bottom:1px solid #e7e9f2;padding-bottom:5px}'
-  +'.lead{color:#6b7285;margin:0 0 4px}.meta{color:#6b7285;font-size:12px;margin:0 0 18px}'
-  +'table{border-collapse:collapse;width:100%}th{text-align:left;width:40%;font-weight:600;color:#6b7285;padding:5px 0;vertical-align:top}'
-  +'td{padding:5px 0;font-weight:600}.log th{width:auto;font-size:11px}.log td{font-weight:400;font-size:12.5px;border-top:1px solid #eef0f6;padding:6px 10px 6px 0}'
-  +'.stage{margin:0 0 12px}.stage h4{margin:0 0 4px;font-size:13px}.stage h4 span{color:#6b7285;font-weight:500}'
-  +'ul{margin:0;padding-left:18px}li.d{color:#15803d}li.p{color:#6b7285}'
-  +'.docs li{word-break:break-all}.none{color:#6b7285;font-style:italic}'
-  +'.next{background:#f5f6fb;border-left:3px solid #6d5cff;padding:9px 12px;border-radius:0 8px 8px 0}'
-  +'.hand li{margin:3px 0}</style></head><body>'
+ var who=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"MSFPS";
+
+ /* ---------- the header ---------- */
+ var head='<div class="bar"><div class="brand">Monish Shah Financial Planning Services</div>'
   +'<h1>'+esc(titles[kind])+'</h1>'
   +'<p class="lead">'+esc(leads[kind])+'</p>'
-  +'<p class="meta">'+esc(c.nm)+' · '+esc(idOf(c)||"ID not set")
-  +' · prepared '+esc(fmtDate(TODAY))+' by '+esc((typeof CURRENT_USER!=="undefined"&&CURRENT_USER)||"MSFPS")
-  +' · Monish Shah Financial Planning Services</p>'
-  +body+'</body></html>'; }
+  +'<div class="who"><span>'+esc(c.nm)+'</span>'
+  +(idOf(c)?('<span>'+esc(idOf(c))+'</span>'):'')
+  +(c.ins?('<span>'+esc(c.ins)+'</span>'):'')
+  +'<span>'+esc(STLAB[ds]||ds)+'</span>'
+  +'<span>Prepared '+esc(fmtDate(TODAY))+(forClient?'':(' by '+esc(who)))+'</span>'
+  +'</div></div>';
+
+ /* ---------- the ribbon ---------- */
+ var ct=contestedOf(c)||0;
+ var rib='<div class="rib">'
+  +'<div class="c"><span>'+(forClient?'Claimed':'Lodged')+'</span><b>'+(TL!=null?money(TL):"\u2014")+'</b></div>'
+  +'<div class="c ok"><span>'+(forClient?'Received':'Settled')+'</span><b>'+(TS!=null?money(TS):"\u2014")+'</b></div>'
+  +(TD!=null&&TD>0?('<div class="c bad"><span>'+(forClient?'Not paid':'Shortfall')+'</span><b>'+money(TD)+'</b></div>'):'')
+  +(!forClient?('<div class="c"><span>Chain</span><b>'+pr.pct+'%</b></div>'):'')
+  +'</div>';
+
+ /* ---------- the body ---------- */
+ var b='';
+ b+='<h2>The claim</h2><table>'+docRows([
+    [forClient?"Patient":"Patient / insured",esc(c.nm)],
+    ["Claim & intimation ID",esc(idOf(c)||"not set")],
+    ["Insurer",esc(c.ins||"")],["TPA",esc(c.tpa||"")],
+    ["Policy number",esc((c.d.policyNo||c.F["Policy No."]||""))],
+    ["Line of business",esc(lineOf(c).label)],
+    ["Route",c.route==="cashless"?"Cashless":"Reimbursement"],
+    ["Hospital",esc(c.d.hosp||"")],["Diagnosis",esc(c.d.diag||c.diag||"")],
+    ["Admitted",c.d.d_admDate?esc(fmtDate(parseDate(c.d.d_admDate))):""],
+    ["Discharged",c.d.d_dchDate?esc(fmtDate(parseDate(c.d.d_dchDate))):""],
+    [forClient?"Your adviser":"Owner",esc(forClient?"MSFPS":(c.resp||"not assigned"))],
+    ["Status",esc(STLAB[ds]||ds)]])+'</table>';
+
+ b+='<h2>The money</h2>'+docMoney(c,forClient);
+
+ b+='<h2>'+(forClient?"How your claim has moved":"How this claim has moved")+'</h2>'
+   +docTimeline(c,forClient);
+
+ b+='<h2>What happens next</h2>'
+  +'<div class="note'+(dl&&clockSane(dl.left)&&dl.left<0?' bad':(claimDone(c)?' ok':''))+'">'
+  +'<b>'+esc((na&&(na.row||shortAction(na.html)))||"Nothing outstanding")+'</b>'
+  +(dl&&clockSane(dl.left)?('<br/>'+esc(dl.label||"")+' \u2014 due '+esc(fmtDate(dl.due))
+     +(dl.left<0?(', <b>overdue by '+(-dl.left)+' days</b>'):(', '+dl.left+' days left'))):'')
+  +(forClient?'<br/>You do not need to do anything unless we ask you.':'')
+  +'</div>';
+
+ var openRem=docRemarks(c,true);
+ if(openRem&&!forClient)b+='<h2>Open remarks from the team</h2>'+openRem;
+
+ if(!forClient&&c.esc)b+='<h2>Escalation</h2>'+docEscalation(c);
+
+ if(full)b+='<h2>Every step of the chain</h2>'+claimChainRows(c);
+ if(!forClient)b+='<h2>Documents on file</h2>'+claimDocsList(c);
+ if(kind==="audit")b+='<h2>All remarks</h2>'+docRemarks(c,false);
+ if(full)b+='<h2>Everything that happened</h2>'+claimLogRows(c);
+
+ if(kind==="handover")b+='<h2>For the person taking this over</h2>'
+   +'<div class="note"><b>Read this first.</b><br/>'
+   +'Anything ticked above is done \u2014 do not redo it.<br/>'
+   +'The one thing to do next is in \u201cWhat happens next\u201d.<br/>'
+   +'An open remark marked <b>Hold</b> means somebody decided not to escalate yet. '
+   +'Read the reason before you do.<br/>'
+   +'Document links are live \u2014 open them before you contact the insurer.</div>';
+
+ if(forClient)b+='<h2>What we are doing about it</h2><div class="note">'
+   +(ct>0
+     ?('We do not accept '+money(ct)+' of the amount the insurer has held back, and we are '
+      +'pursuing it on your behalf. You do not need to do anything \u2014 we will tell you as soon '
+      +'as there is an answer.')
+     :'Nothing is outstanding from your side. We will tell you as soon as anything changes.')
+   +'</div>';
+
+ var ft='<div class="ft">'
+  +(forClient
+    ?'Prepared by Monish Shah Financial Planning Services, Goregaon West, Mumbai \u2014 serving families since 2004.<br/>If anything above does not match your own records, tell us and we will check it before we go back to the insurer.'
+    :'Generated by Claims Desk on '+esc(fmtDate(TODAY))+' by '+esc(who)
+     +'. Figures are read from the claim record, not retyped.<br/>'
+     +'This document is internal to MSFPS unless it is the client summary.')
+  +'</div>';
+
+ return '<!doctype html><html><head><meta charset="utf-8"/>'
+  +'<meta name="viewport" content="width=device-width,initial-scale=1"/>'
+  +'<title>'+esc(titles[kind]+" \u2014 "+c.nm)+'</title>'+docCss()+'</head><body>'
+  +'<div class="pg">'+head+'<div class="bd">'+rib+b+ft+'</div></div></body></html>'; }
 function downloadClaimDoc(uid,kind){
  var c=byId(uid)||byId(PANEL_UID); if(!c){ toast("Open a claim first"); return; }
  var names={handover:"Handover_Pack",brief:"Status_Brief",audit:"Claim_Record",client:"Client_Summary"};
@@ -10638,6 +11741,11 @@ function sessionExpired(){ try{ var t=parseInt(localStorage.getItem("cd_session"
    ===================================================================== */
 function loginWithKey(){
  var key=gv2("lgKey");
+ if(openedAsFile()){
+   lgMsg("This page was opened from a file on your computer, so signing in cannot work here "
+    +"— it is not an internet problem. Use the live link, or press Escape to look around "
+    +"this copy without signing in.","err");
+   return; }
  if(!key){ lgMsg("Enter your access key","err"); return; }
  if(!RULES.workerUrl){ lgMsg("The login service address is not set — ask Monish","err"); return; }
  lgMsg("Signing in…");
@@ -10648,7 +11756,8 @@ function loginWithKey(){
     if(!j||!j.ok||!j.token){ lgMsg((j&&j.error)||"That access key was not recognised","err"); return; }
     return auth.signInWithCustomToken(j.token).then(function(){ sessionStart(); var el=document.getElementById("lgKey"); if(el)el.value=""; });
   })
-  .catch(function(){ lgMsg("Could not reach the login service — check your internet","err"); });
+  .catch(function(){ lgMsg("Could not reach the login service. Check your internet — and if you "
+    +"opened this page from a file rather than the live link, that is the reason.","err"); });
 }
 function logout(){ sessionClear(); if(auth){ if(_unsub){_unsub();_unsub=null;} auth.signOut(); } }
 function showLogin(){ var e=document.getElementById("loginScreen"); if(e)e.classList.add("on"); }
@@ -10728,14 +11837,53 @@ function showApp(u){ CU=u;
    hideLogin(); loadUsers(function(){ renderSidebar(); }); cloudLoad(); attachForegroundPush();
  }).catch(function(){ lgMsg("Could not load your profile — try again","err"); auth.signOut(); showLogin(); });
 }
-function localMode(){ hideLogin(); loadRules(); loadAuths(); loadFeedback(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render(); setTimeout(function(){ toast("Offline mode — cloud not reachable; data stays on this device"); },300); }
-function fbStart(){ loadRules(); loadAuths(); loadFeedback(); if(!fbInit()){ localMode(); return; }
+function openedAsFile(){
+ try{ return String(location.protocol)==="file:"; }catch(e){ return false; } }
+/* the bar along the bottom. It never goes away, because the whole point is that this copy is
+   not the live tool and nothing typed into it reaches anybody else. */
+function localBar(why){
+ try{
+  if(document.getElementById("localbar"))return;
+  if(why==="demo")return;            /* the demo build carries its own bar */
+  var n=(typeof CLAIMS!=="undefined"&&CLAIMS)?CLAIMS.length:0;
+  var msg;
+  if(why==="file"){
+    msg="LOCAL PREVIEW · opened from a file on this computer, so the sign-in cannot run here "
+       +"— that is not an internet fault. "
+       +(n?("Showing the "+n+" claim"+(n===1?"":"s")+" built into this file. ")
+          :"This copy carries no claims — open Claims_Desk.html for your own data. ")
+       +"Anything you change stays on this computer. Use the live link for the real tool.";
+  } else {
+    msg="OFFLINE · the cloud is not reachable right now — showing the copy on this device. "
+       +"Changes are kept here and will not reach anyone else until the cloud is back.";
+  }
+  var b=document.createElement("div");
+  b.id="localbar"; b.textContent=msg;
+  b.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9998;background:#111827;color:#fff;"
+    +"font:700 11.5px/1.5 Inter,system-ui,sans-serif;text-align:center;padding:7px 12px;letter-spacing:.2px";
+  document.body.appendChild(b);
+  document.body.style.paddingBottom="30px";
+ }catch(e){}
+}
+function localMode(why){ hideLogin(); loadRules(); loadAuths(); loadFeedback(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render();
+ localBar(why||"offline");
+ setTimeout(function(){ toast(why==="file"
+   ?"Local preview — no sign-in from a file; changes stay on this computer"
+   :"Offline mode — cloud not reachable; data stays on this device"); },300); }
+function fbStart(){ loadRules(); loadAuths(); loadFeedback();
+ /* a file: page can never sign in - do not even reach for the network */
+ if(openedAsFile()){ localMode("file"); return; }
+ if(!fbInit()){ localMode("offline"); return; }
  auth.onAuthStateChanged(function(u){
   if(u){
     if(sessionExpired()){ sessionClear(); auth.signOut(); setTimeout(function(){ lgMsg("Your "+SESSION_HOURS+"-hour session has ended — please sign in again.","err"); },350); return; }
     if(!localStorage.getItem("cd_session"))sessionStart();
     showApp(u);
   } else { CU=null; if(_unsub){_unsub();_unsub=null;} showLogin(); } }); }
+/* if the whole cloud stack never comes up, fall back rather than sit on a login that cannot work */
+setTimeout(function(){ try{
+  if(!CLOUD&&!CU&&typeof CLAIMS!=="undefined"&&!CLAIMS.length&&!openedAsFile()){ localMode("offline"); }
+}catch(e){} },6000);
 /* ===================== INSTALL AS AN APP =====================
    The tool is a progressive web app: Chrome, Edge and Android offer to
    install it, and it then opens in its own window with no address bar.
