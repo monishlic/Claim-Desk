@@ -1746,6 +1746,28 @@ body.dens-compact .rowrem{margin:3px 0 0;padding:4px 8px;font-size:10.5px}
 .ptg.adm{border-top:1px dashed var(--line);padding-top:7px;margin-top:1px}
 .ptg.adm .ptl{color:#5b21b6}
 
+/* =====================================================================
+   SECTIONS INSIDE A STAGE  (18 Dec)
+   "divide them in section very smoothly as the section should feel stages"
+   ===================================================================== */
+.sgrp{border:1px solid var(--line);border-radius:11px;padding:4px 12px 8px;margin:0 0 10px;
+ background:linear-gradient(170deg,#fbfcfe,var(--card) 70%)}
+.sgrp:last-child{margin-bottom:2px}
+.sgrp.done{background:linear-gradient(170deg,#f6fbf8,var(--card) 70%);border-color:#dbeee4}
+.sgh{display:flex;align-items:center;gap:9px;padding:8px 0 7px;margin:0 0 2px;
+ border-bottom:1px dashed var(--line)}
+.sgt{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.sgrp.done .sgt{color:#166534}
+.sgn{margin-left:auto;font-size:10px;font-weight:800;color:var(--mut);
+ background:#eef1f6;border-radius:20px;padding:2px 9px}
+.sgrp.done .sgn{background:var(--okbg);color:#166534}
+.sgrp .item{border-bottom:1px solid #f1f3f9}
+.sgrp .item:last-child{border-bottom:0}
+/* an optional question is counted like the rest now, so it has to say it is optional */
+.optq{font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+ color:var(--mut);background:#eef1f6;border-radius:5px;padding:1px 6px;margin-left:6px;
+ vertical-align:1px}
+
 /* ---- a locked door on the rail ---- */
 .snav button .bg.lock{opacity:.65;font-size:10px;cursor:help}
 
@@ -1977,6 +1999,7 @@ button.ladrow:hover{background:#eef2f7}
 <div class="panel" id="panel"></div>
 <div class="covpanel" id="covpanel"></div>
 <div class="modalbox" id="modal"></div>
+<div id="suglists"></div>
 <div class="toast" id="toast"></div>
 <div id="wbpeek"></div>
 <button class="fbball" id="fbball" onclick="openFeedback()" title="Report a problem or suggest something">●</button>
@@ -1992,6 +2015,7 @@ var STAFF=["Aashvi","Aman","Purva","Kapil"];
 var TODAY=new Date(); TODAY.setHours(0,0,0,0);
 
 function CK(k,label,col,req){ return {k:k,label:label,type:"check",col:col,req:!!req}; }
+function CKG(k,label,col,req,grp){ var o=CK(k,label,col,req); if(grp)o.grp=grp; return o; }
 var INTIM_SUB=[
  {k:"claimId",label:"Claim & Intimation ID",type:"text",col:"Intimation ID",req:true},
  {k:"doctor",label:"Treating Doctor",type:"text",col:"Treating Doctor",req:true},
@@ -2252,6 +2276,63 @@ function escDueDate(stage,fromDate){
    return atDeadlineHour(st.wd<=1?begin:addWorkingDays(begin,st.wd-1)); }
  if(st.cal)return atDeadlineHour(addCalendarDays(fromDate,st.cal));
  return null; }
+/* ---------------------------------------------------------------------------
+   BUILD THE LADDER FROM WHAT THE TRACKER ALREADY KNOWS  (18 Dec)
+   Nothing is invented. A rung is only marked passed if the sheet carries a date or a Yes for
+   it, and every figure written into the log is one the sheet gave.
+   --------------------------------------------------------------------------- */
+function yesish(v){ return /^(y|yes|true|1|done|filed)$/i.test(String(v||"").trim()); }
+function escFromTracker(c,D){
+ c=realClaim(c); if(!c||c.esc)return null;
+ if(!D)return null;
+ var started=parseDate(D.firstComm)||parseDate(c.d.setlDate)||parseDate(c.d.rejDate);
+ var greivOn=parseDate(D.greivDate), ombOn=parseDate(D.ombDate);
+ var filedOmb=yesish(D.ombFiled)||!!ombOn||!!String(D.caseNo||"").trim();
+ var filedGrev=yesish(D.greivFiled)||!!greivOn;
+ if(!filedOmb&&!filedGrev&&!started)return null;      /* nothing to stand on */
+
+ var log=[], money_=function(v){ var n=num(v); return (n==null)?null:n; };
+ function rung(id,on,outcome,extra){
+   var r={stage:id,on:on?fmtDate(on):"",outcome:outcome||""};
+   if(extra){ for(var k in extra)if(extra[k]!=null)r[k]=extra[k]; }
+   log.push(r); }
+
+ /* reconsideration - the first clarification with the insurer */
+ if(started)rung("recon",started,
+   D.icPosition?("Insurer position: "+D.icPosition):"Taken up with the insurer",
+   {lodged:money_(D.disputedAmt)});
+ /* the grievance */
+ if(filedGrev){
+   rung("file_grv",greivOn,"Grievance filed");
+   if(D.greivStatus||D.greivDecision)
+     rung("grievance",parseDate(D.greivDecision)||greivOn,
+       D.greivStatus||"Grievance answered",{lodged:money_(D.disputedAmt),settled:0}); }
+ /* and the Ombudsman */
+ if(filedOmb){
+   rung("file_irdai",null,"Not recorded in the tracker");
+   rung("irdai",null,"Not recorded in the tracker");
+   rung("path",null,"");
+   rung("finish",ombOn,"Filed with the Ombudsman"
+     +(D.caseNo?(" \u2014 case "+D.caseNo):"")+(D.ombOffice?(", "+D.ombOffice):"")); }
+
+ var stage=filedOmb?"ombudsman":(filedGrev?"grievance":"recon");
+ var at=ladderIndex(stage);
+ /* only keep log entries for rungs actually behind the one it sits on */
+ log=log.filter(function(l){ return ladderIndex(l.stage)<at; });
+
+ var on=ombOn||greivOn||started||TODAY;
+ c.esc={stage:stage,startedOn:fmtDate(started||on),stageOn:fmtDate(on),
+   dueISO:"",finishDueISO:"",reopenUntil:"",reopenReason:"",extensions:0,
+   log:log,fromTracker:true};
+ var due=escDueDate(stage,on);
+ c.esc.dueISO=due?due.toISOString():"";
+
+ /* a case that has already been decided is recorded as decided */
+ if(D.decisionType||D.awarded||D.finalStatus){
+   c.esc.log.push({stage:"ombudsman",on:D.decisionDate?fmtDate(parseDate(D.decisionDate)||TODAY):"",
+     outcome:D.decisionType||D.finalStatus||"Decided",
+     lodged:money_(D.disputedAmt),settled:money_(D.awarded)!=null?money_(D.awarded):money_(D.recovered)}); }
+ return c.esc; }
 function escStart(c,onDate,why){
  c=realClaim(c); if(!c)return null;
  var from=parseDate(onDate)||TODAY;
@@ -2521,7 +2602,7 @@ function chainKeyOf(c){
  if(c&&c._leg==="P")return "prepost";
  if(c&&c._leg==="B")return "balance";
  if(c.kind==="prepost")return "prepost";
- if(c.cat==="benefit")return "benefit";
+ if(c.cat==="benefit")return benefitRoute(c)==="bills"?"benefit_bills":"benefit";
  if(c.cat==="travel")return "travel";
  if(c.cat==="pa")return "pa";
  if(c.cat==="ci")return "ci";
@@ -2765,7 +2846,8 @@ function claimTypeSuggest(q){
 
 function builtinChains(){
  if(!BUILTIN_CHAINS.reimb)BUILTIN_CHAINS={reimb:REIMB,cashless:CASHLESS,balance:BALANCE,prepost:PREPOST,
-   motor_reimb:MOTOR_REIMB,motor_cashless:MOTOR_CASHLESS,fire:FIRE_CHAIN,marine:MARINE_CHAIN,benefit:BENEFIT_CHAIN,
+   motor_reimb:MOTOR_REIMB,motor_cashless:MOTOR_CASHLESS,fire:FIRE_CHAIN,marine:MARINE_CHAIN,
+   benefit:BENEFIT_CASHLESS,benefit_bills:BENEFIT_BILLS,
    travel:TRAVEL_CHAIN,pa:PA_CHAIN,ci:CI_CHAIN,group:GROUP_CHAIN,other:OTHER_CHAIN};
  return BUILTIN_CHAINS; }
 /* ===== PHASE 7 - CUSTOM LINES (Monish, 11 Dec) =====
@@ -2816,7 +2898,8 @@ function lineRemove(key){
  procsSave();
  return {ok:true}; }
 var CHAIN_LABEL={reimb:"Reimbursement",cashless:"Cashless",balance:"Remaining amount",prepost:"Pre & Post",
- motor_reimb:"Motor — reimbursement",motor_cashless:"Motor — cashless",fire:"Fire",marine:"Marine",benefit:"Reserve benefit",
+ motor_reimb:"Motor — reimbursement",motor_cashless:"Motor — cashless",fire:"Fire",marine:"Marine",
+ benefit:"Reserve benefit — cashless",benefit_bills:"Reserve benefit — on bills",
  travel:"Travel",pa:"Personal Accident",ci:"Critical Illness",group:"Group Health",other:"Others"};
 /* the saved overrides: {ver, chains:{key:[stages]}, log:[...]} */
 var PROCS=null;
@@ -3033,31 +3116,206 @@ function exportFormulaFor(col){ return EXPORT_FORMULA[col]||""; }
    insured uses any network lab, where one charges 5,000 and another 3,000. A blank amount here is
    CORRECT data, so these are excluded from the missing-amount and missing-id checks. A check-up is
    booked with an APPOINTMENT ID, not a claim number. */
-var BENEFIT_CHAIN=[
- {id:"bfeligible",name:"Confirm the benefit",ico:"\ud83c\udf81",hint:"Check the policy carries this benefit. For a check-up the APPOINTMENT id goes in the Claim & Intimation ID field",items:[
-   CK("c_bfcheck","Benefit confirmed in the policy","Check: Accepted With",true),
-   {k:"d_bfcap",label:"What the policy allows for this benefit",type:"num",col:"",req:true,
-    hint:"the cap - e.g. spectacles up to 5,000 a year"},
-   {k:"d_bfused",label:"Already used this policy year",type:"num",col:"",req:false},
-   {k:"c_bftype",label:"Benefit type (check-up, dental, wallet, spectacles, other)",type:"text",col:"Diagnosis",req:true},
-   {k:"claimId",label:"Claim & Intimation ID",type:"text",col:"Intimation ID",req:false}]},
- {id:"bfbook",name:"Book & use",ico:"\ud83d\udcc5",hint:"Book at a network provider and have the benefit used",items:[
-   CK("c_bfbook","Booked at a network provider","Inform: Network Hospital",true),
-   {k:"d_admDate",label:"Date used",type:"date",col:"Admission Date",req:false},
-   {k:"c_bfprovider",label:"Provider / lab",type:"text",col:"Hospital Name",req:false}]},
- {id:"bfsubmit",name:"Submit",ico:"\ud83d\udce4",hint:"Reports and bills to the insurer - the amount may not be fixed in advance",items:[
-   {k:"m_bfsubmit",label:"Submit: reports & bills",type:"milestone",col:"Submit: Claim File",req:false,sub:[
-     {k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:false}]}]},
- {id:"bfdone",name:"Outcome",ico:"\u2705",hint:"Record the insurer's response below",items:[
-   CK("c_bfdone","Benefit settled / reimbursed","",false)]}
+/* =====================================================================================
+   RESERVE BENEFIT  (rebuilt 18 Dec 2026 to the process Monish described, word for word)
+
+   The old chain asked for bills, a submission and an insurer response of
+   Settled / Partial / Rejected / Query. For a health checkup none of that happens: the
+   insurer approves it, the client goes to the lab, the tests are done, and it is finished.
+   There is no reimbursement and no balance to chase.
+
+   His process, as he gave it:
+     a client asks for the checkup -> we check the policy copy -> we confirm the product ->
+     the product's wording says which tests are allowed -> that list goes to the client ->
+     the client confirms -> we ask which date suits -> we offer the slots that are free ->
+     the client picks one -> the slot is booked -> the client attends -> the listed tests are
+     done -> finished.
+   How the booking is placed is deliberately not asked. It can be done by us or by the client,
+   and he does not want the tool carrying that detail.
+
+   Two routes, because he said so:
+     CASHLESS  - health checkup and dental. The flow above.
+     ON BILLS  - spectacles and the rest. Bought or treated first, bills submitted after.
+   Both record what the product allows and what it actually came to.
+   ===================================================================================== */
+var BENEFIT_TYPES=[
+ {k:"checkup", label:"Health check-up", route:"cashless"},
+ {k:"dental",  label:"Dental",          route:"cashless"},
+ {k:"optical", label:"Spectacles / optical", route:"bills"},
+ {k:"other",   label:"Other reserve benefit", route:"bills"}
 ];
+function benefitType(c){
+ c=realClaim(c)||c;
+ var v=String((c.d&&c.d.c_bftype)||"").toLowerCase();
+ for(var i=0;i<BENEFIT_TYPES.length;i++){
+   var b=BENEFIT_TYPES[i];
+   if(v===b.k||v.indexOf(b.k)>=0||v.indexOf(b.label.toLowerCase())>=0)return b; }
+ if(/check|health|lab|test|master/.test(v))return BENEFIT_TYPES[0];
+ if(/dental|tooth|teeth/.test(v))return BENEFIT_TYPES[1];
+ if(/spec|optic|eye|lens|glass/.test(v))return BENEFIT_TYPES[2];
+ return null; }
+/* a benefit with no type named yet is treated as the cashless one, because that is the common
+   case and nothing in it is destructive if the type turns out to be optical */
+function benefitRoute(c){ var b=benefitType(c); return b?b.route:"cashless"; }
+function isBenefitCashless(c){ return isBenefit(c)&&benefitRoute(c)==="cashless"; }
+
+var BF_CONFIRM={id:"bfconfirm",name:"Confirm the benefit",ico:"\ud83c\udf81",
+ hint:"Which benefit, and what this policy actually allows for it",items:[
+  {k:"c_bftype",label:"Which benefit is this",type:"text",col:"Diagnosis",req:true,
+   grp:"Which benefit",hint:"health check-up, dental, spectacles, other"},
+  CKG("c_bfpolicy","Policy copy checked","Send: Policy Copy",true,"Check the policy"),
+  CKG("c_bfprod","Product confirmed against the policy copy","Check: Proposal Form",true,"Check the policy"),
+  {k:"d_bfcap",label:"What the product allows for this benefit",type:"num",col:"",req:true,
+   grp:"Check the policy",hint:"the cap, or the value of the package"},
+  {k:"d_bfused",label:"Already used this policy year",type:"num",col:"",req:false,grp:"Check the policy"}
+ ]};
+
+var BENEFIT_CASHLESS=[
+ BF_CONFIRM,
+ {id:"bflist",name:"What is covered, and the client agrees",ico:"\ud83d\udccb",
+  hint:"The product's own list goes to the client, and the client confirms before anything is booked",items:[
+   CKG("c_bflist","The covered tests / treatments listed from the product wording","",true,"What the product allows"),
+   {k:"d_bfcount",label:"How many are allowed",type:"num",col:"",req:false,grp:"What the product allows"},
+   CKG("c_bfsent","List sent to the client","Send: Do's & Don'ts",true,"Sent to the client"),
+   CKG("c_bfclient","Client has confirmed they want to go ahead","",true,"Sent to the client")
+  ]},
+ {id:"bfslot",name:"Date and slot",ico:"\ud83d\udcc5",
+  hint:"The date the client wants, the slots that are free, and the one they choose",items:[
+   {k:"d_bfdate",label:"Date the client wants",type:"date",col:"Admission Date",req:true,grp:"The client's date"},
+   CKG("c_bfslots","Available slots offered to the client","",true,"The slot"),
+   {k:"d_bfslot",label:"Slot the client chose",type:"text",col:"",req:true,grp:"The slot",
+    hint:"e.g. 10:00 - 11:00"},
+   CKG("c_bfbooked","Slot booked","Inform: Network Hospital",true,"The slot")
+  ]},
+ {id:"bfvisit",name:"The visit",ico:"\ud83c\udfe5",
+  hint:"The client attends on the booked date and time and the covered tests are done",items:[
+   {k:"c_bfprovider",label:"Lab / clinic",type:"text",col:"Hospital Name",req:true,grp:"Where"},
+   CKG("c_bfvisited","Client attended on the booked date and time","",true,"Done"),
+   CKG("c_bfalldone","All the covered tests were done","",true,"Done"),
+   {k:"d_bfcost",label:"What it came to",type:"num",col:"Amount Settled",req:false,grp:"Done",
+    hint:"the insurer settles this with the lab - recorded so the benefit's value is visible"}
+  ]},
+ {id:"bfclose",name:"Closed",ico:"\u2705",
+  hint:"The benefit is used for this policy year",items:[
+   CKG("c_bfclosed","Reports received and the benefit is used for this policy year","",true,"")
+  ]}
+];
+
+var BENEFIT_BILLS=[
+ BF_CONFIRM,
+ {id:"bolist",name:"What is covered, and the client agrees",ico:"\ud83d\udccb",
+  hint:"What the product allows, told to the client before they spend anything",items:[
+   CKG("c_bolist","What the product allows, read from the wording","",true,"What the product allows"),
+   CKG("c_bosent","Told to the client, with the cap","Send: Do's & Don'ts",true,"Sent to the client"),
+   CKG("c_boclient","Client has confirmed they want to go ahead","",true,"Sent to the client")
+  ]},
+ {id:"bobills",name:"Bills and proof",ico:"\ud83e\uddfe",
+  hint:"What was bought or done, with the original bills and the prescription",items:[
+   {k:"d_bfdate",label:"Date it was done / bought",type:"date",col:"Admission Date",req:true,grp:"When"},
+   {k:"c_bfprovider",label:"Where",type:"text",col:"Hospital Name",req:false,grp:"When"},
+   CKG("c_bobill","Original bill and payment receipt","",true,"Proof"),
+   CKG("c_borx","Prescription / doctor's advice","",true,"Proof"),
+   {k:"d_bfcost",label:"What it came to",type:"num",col:"Amount Lodged",req:true,grp:"Proof"}
+  ]},
+ {id:"bosubmit",name:"Submit",ico:"\ud83d\udce4",hint:"Bills and proof to the insurer",items:[
+   {k:"m_bosubmit",label:"Submit: bills & proof",type:"milestone",col:"Submit: Claim File",req:true,sub:[
+     {k:"submDate",label:"Submission Date",type:"date",col:"Submission Date",req:false},
+     {k:"claimId",label:"Claim & Intimation ID",type:"text",col:"Intimation ID",req:false}]}
+  ]},
+ {id:"bodone",name:"Outcome",ico:"\u2705",hint:"What the insurer paid against the cap",items:[
+   {k:"settled",label:"Amount settled",type:"num",col:"Amount Settled",req:true,grp:"What came back"},
+   {k:"setlDate",label:"Settlement date",type:"date",col:"Settlement/Rejection Date",req:false,grp:"What came back"}
+  ]}
+];
+/* kept as the name the rest of the tool knows: the cashless flow is the common one */
+var BENEFIT_CHAIN=BENEFIT_CASHLESS;
+/* ---------------------------------------------------------------------------
+   SECTIONS INSIDE A STAGE  (Monish, 18 Dec)
+     "count every question and also divide them in section very smoothly as the section
+      should feel stages as currently it looks messed and mixed up"
+   A stage with eight questions was one wall of unrelated things. Each question now says
+   which part of the work it belongs to, and the stage draws as two or three small blocks.
+   Anything not listed here keeps its stage's own unnamed block, so nothing is lost.
+   --------------------------------------------------------------------------- */
+var STEP_GROUPS={
+ /* reimbursement */
+ m_intimate:"Intimate the claim",
+ s_formab:"What the client is told", c_inform:"What the client is told", c_pedbrief:"What the client is told",
+ p_inforce:"Before the admission", p_waiting:"Before the admission",
+ p_silimit:"Before the admission", p_network:"Before the admission",
+ d_dchDate:"Discharge", c_indoor:"Collect from the hospital",
+ c_photocopy:"Collect from the hospital", d_kyc:"Collect from the client",
+ m_prepare:"Prepare the file", g_final:"Approve, then send", m_submit:"Approve, then send",
+ /* cashless */
+ c_proposal:"Check the policy", c_network:"Check the hospital",
+ c_roomrent:"What the client is told", s_policy:"What the client is told",
+ m_preauthform:"Fill the pre-auth", c_preauthdocs:"Fill the pre-auth",
+ m_preauth:"Send it", claimId:"What came back", intimDate:"What came back",
+ d_admDate:"Dates", c_cashlessdocs:"Papers from the hospital",
+ /* balance leg */
+ b_setlLetter:"Get from the TPA", b_origcert:"Get from the TPA",
+ b_indoor:"Get from the hospital", b_finalbill:"Get from the hospital",
+ b_dedcheck:"Decide what to pursue",
+ b_formab:"Prepare the file", m_bprepare:"Prepare the file",
+ g_bfinal:"Approve, then send", m_bsubmit:"Approve, then send",
+ /* pre & post */
+ d_ppClaimNo:"Collect", c_ppcollect:"Collect",
+ c_ppOneGo:"Submit in one go", c_ppsubmit:"Submit in one go",
+ /* travel */
+ m_tintimate:"Intimate the claim", c_tassist:"Intimate the claim", c_tpolicy:"Check the policy",
+ c_ttype:"What happened", c_tproof:"What happened",
+ c_tpassport:"Travel documents", c_tbills:"Bills", c_tcollect:"Bills",
+ /* personal accident */
+ c_pfir:"Prove what happened", c_pmedical:"Prove what happened",
+ c_pdisab:"Prove the extent", c_pdeath:"Prove the extent",
+ c_pnominee:"Who gets paid", c_pcollect:"Who gets paid",
+ /* critical illness */
+ m_ciintimate:"Intimate the claim",
+ c_cilisted:"Does the policy cover it", c_cisurvival:"Does the policy cover it", c_ciwait:"Does the policy cover it",
+ c_cireport:"Medical proof", c_cispecialist:"Medical proof",
+ c_cihist:"Past history", c_cicollect:"Past history",
+ /* group */
+ m_gintimate:"Intimate the claim", c_groster:"Is the member covered",
+ c_ghr:"Is the member covered", c_gped:"Is the member covered",
+ c_gindoor:"Collect from the hospital",
+ /* other lines */
+ c_opapers:"Proof of loss", c_osurvey:"Proof of loss", c_ocollect:"Proof of loss",
+ /* motor */
+ c_motreport:"The surveyor's report", c_motsent:"With the insurer", c_motapprovedamt:"With the insurer"
+};
+/* d_dchDate appears in two chains with two meanings, so it is set per stage below rather
+   than from the table - a date on its own is "Dates" in cashless, "Discharge" in reimbursement. */
+var STEP_GROUPS_BY_STAGE={
+ care:{d_admDate:"Dates",d_dchDate:"Dates"},
+ gadm:{d_admDate:"Dates",d_dchDate:"Dates",c_gindoor:"Collect from the hospital"},
+ dis:{d_dchDate:"Discharge"}
+};
+(function(){
+ /* stamp every chain once, at load */
+ var all=[REIMB,CASHLESS,BALANCE,PREPOST,BENEFIT_CHAIN,MOTOR_REIMB,MOTOR_CASHLESS,
+          FIRE_CHAIN,MARINE_CHAIN,TRAVEL_CHAIN,PA_CHAIN,CI_CHAIN,GROUP_CHAIN,OTHER_CHAIN];
+ all.forEach(function(ch){
+   if(!ch||!ch.length)return;
+   ch.forEach(function(st){
+     var per=STEP_GROUPS_BY_STAGE[st.id]||{};
+     (st.items||[]).forEach(function(it){
+       if(it.grp)return;
+       var g=per[it.k]||STEP_GROUPS[it.k];
+       if(g)it.grp=g; });
+     /* a stage where only some questions got a group would read worse than none at all */
+     var items=st.items||[];
+     var named=items.filter(function(it){ return it.grp; }).length;
+     if(named&&named<items.length)
+       items.forEach(function(it){ if(!it.grp)it.grp=st.name; });
+   }); });
+})();
 /* ITEM 19 - the papers each step actually asks for, attached to that step */
 var STEP_FILES=[["ack","Acknowledgement copy"],["b_setlLetter","Settlement / deduction letter"],
  ["c_indoor","Indoor case paper"],["c_collect","Claim file (scanned)"],
  ["c_motreport","Survey report"],["c_motbill","Final repair bill"],["c_motimages","Pre-repair photographs"],
  ["c_firebrigade","Fire brigade report"],["c_firephotos","Damage photographs"],
  ["c_ppsubmit","Pre/post file"],["m_ombudsman","Form VI / Ombudsman filing"]];
-var ALLSTAGES=REIMB.concat(BENEFIT_CHAIN).concat(BALANCE).concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat(FIRE_CHAIN).concat(MARINE_CHAIN).concat([DISPUTE_STAGE]);
+var ALLSTAGES=REIMB.concat(BENEFIT_CASHLESS).concat(BENEFIT_BILLS).concat(BALANCE).concat(CASHLESS).concat(PREPOST).concat(MOTOR_REIMB).concat(MOTOR_CASHLESS).concat(FIRE_CHAIN).concat(MARINE_CHAIN).concat([DISPUTE_STAGE]);
 /* attach them once the chains exist - the item objects are shared, so every chain sees it */
 STEP_FILES.forEach(function(p){
  ALLSTAGES.forEach(function(st){ st.items.forEach(function(it){
@@ -3301,6 +3559,11 @@ function hydrate(s,uid){
     if((""+D.ombFiled).toLowerCase()==="yes"){ c.d.m_ombudsman="Yes"; if(D.ombDate)c.d.omb_date=D.ombDate; if(D.caseNo)c.d.omb_id=D.caseNo; }
     if(D.disputedAmt)c.d.disputedAmt=num(D.disputedAmt);
     if(D.dtype&&!c.statusManual){ c.statusManual=(/partial|inappropriate/i.test(D.dtype)?"dispute":"reject"); }
+    if(D.caseNo)c.d.omb_id=D.caseNo;
+    if(D.ombOffice)c.d.omb_office=D.ombOffice;
+    if(D.dreason)c.d.rejReason=c.d.rejReason||D.dreason;
+    if(D.recovered!=null&&D.recovered!=="")c.d.recovered=num(D.recovered);
+    try{ escFromTracker(c,D); }catch(e){}
   }
   if(c.F&&c.F.__lossy){
     try{ c.bigNums=JSON.parse(c.F.__lossy); }catch(e){}
@@ -4028,6 +4291,9 @@ var FLAGS=[
     left as a date nobody could explain. */
  {id:"excel_date",g:"date",label:"A date column holds a number, not a date",
   fn:function(c){ c=realClaim(c); return !!(c&&c.badDates&&Object.keys(c.badDates).length); }},
+ {id:"prod_unlinked",g:"data",label:"Product name does not match any policy wording",
+  fn:function(c){ try{ var L=productLink(c); return ["partial","ambiguous","unknown","broken"].indexOf(L.state)>=0; }
+    catch(e){ return false; } }},
  {id:"excel_bignum",g:"data",label:"A long number lost its last digits in Excel",
   fn:function(c){ c=realClaim(c); return !!(c&&c.bigNums&&Object.keys(c.bigNums).length); }},
  {id:"late_intim",g:"date",label:"Intimated more than 3 days after admission",
@@ -6016,6 +6282,8 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
  else if(SCREEN==="insights"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Insights"; renderInsights(); }
  else if(SCREEN==="products"){ bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Policies & Products"; renderProducts(); }
  else { bs.style.display="none"; asc.style.display="block"; document.getElementById("screenTitle").textContent="Action Center"; renderAction(); }
+ (function(){ var e=document.getElementById("suglists");
+   if(e)try{ e.innerHTML=sugListsHtml(); }catch(x){} })();
  /* the top bar belongs to the whole tool, not to the Board. It used to be filled in inside the
     board branch, so every other screen showed a bare strip with only the bell on it. */
  (function(){ function put(id,h){ var e=document.getElementById(id); if(e)e.innerHTML=h; }
@@ -6647,13 +6915,17 @@ function panelSteps(c){
    var reqd=st.items.filter(function(it){return it.req;});
    var done=!locked && (reqd.length ? stageDone(c,st)
                                     : st.items.every(function(it){return itemDone(c,it);}));
-   var dn=0,tot=0; st.items.forEach(function(it){if(it.req){tot++;if(itemDone(c,it))dn++;}});
+   /* every question on the screen is counted, so the number and the screen can never disagree */
+   var dn=0,tot=0; st.items.forEach(function(it){ tot++; if(itemDone(c,it))dn++; });
    steps.push({id:'st_'+st.id,label:st.name,ico:st.ico,done:done,locked:locked,cv:(tot?dn+'/'+tot:''),sub:done?'Completed':(locked?'Unlocks after the previous stage':shortHint(st.hint)),html:stageOneHtml(c,st)}); });
- if(c.lifecycle==="active") steps.push({id:'resp',label:'Insurer Response',ico:'📨',sub:responseReady(c)?'Record Settled / Partial / Rejected / Query':'Available once the file is submitted',html:responseSectionHtml(c)});
+ /* a cashless benefit is approved, used and finished - there is no settled/partial/rejected
+    answer to record, and asking for one is what made this screen nonsense */
+ if(c.lifecycle==="active"&&!isBenefitCashless(c))
+   steps.push({id:'resp',label:'Insurer Response',ico:'📨',sub:responseReady(c)?'Record Settled / Partial / Rejected / Query':'Available once the file is submitted',html:responseSectionHtml(c)});
  if((c.lifecycle==="ombudsman")||(c.lifecycle==="active"&&hasDisputeOutcome(c))) steps.push({id:'esc',label:'Escalation',ico:'🚨',sub:'Letters + grievance → IGMS → Ombudsman',html:escDraftBar(c)+disputeSectionHtml(c)});
  steps.push({id:'files',label:'Files',ico:'📎',cv:String(FILESLOTS.filter(function(f){return c.F[f[0]];}).length+((c.d.files||[]).length)||''),sub:'Documents kept with this claim',html:filesHtml(c)});
  steps.push({id:'msg',label:'Messages',ico:'✉',cv:String(cardsFor(c).length),sub:'Ready-written client messages',html:msgSectionHtml(c)});
- if(isHealth(c)) steps.push({id:'pp',label:'Pre & Post',ico:'📋',sub:'Linked pre/post claims',html:prePostHtml(c)});
+ if(isHealth(c)&&!isBenefit(c)) steps.push({id:'pp',label:'Pre & Post',ico:'📋',sub:'Linked pre/post claims',html:prePostHtml(c)});
  steps.push({id:'data',label:'All tracker fields',ico:'📊',cv:String(fieldCount(schemaFor(c))),sub:(isHealth(c)?'All 82 tracker fields':lineOf(c).label+' fields')+' — grouped & editable',html:allFieldsHtml(c)});
  steps.push({id:'audit',label:'History',ico:'🕑',cv:String((c.audit||[]).length||''),sub:'Who changed what, and when',html:auditHtml(c)});
  return steps; }
@@ -6777,6 +7049,7 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  var body=panelToolsHtml(rc)
    +badDateNoteHtml(rc)
    +bigNumNoteHtml(rc)
+   +productNoteHtml(rc)
    +phaseSpineHtml(rc)
    +pivotBannerHtml(c)
    +nextBigHtml(rc,c)
@@ -6919,6 +7192,7 @@ function prePostFromPolicy(c){ return !!prePostSource(c); }
 function canStartPrePost(c){
  c=realClaim(c); if(!c)return false;
  if(c.kind==="prepost")return false;
+ if(isBenefit(c))return false;        /* no pre or post period on a benefit */
  if(c.pp||c.ppNone)return false;
  /* item 42 still stands, on every route: a claim the insurer rejected outright has no pre/post
     to raise. Opening the leg early for reimbursement must not quietly undo that. */
@@ -7103,7 +7377,11 @@ function cashlessShortfall(c){
  var a=num(c.d.legitDed); var chase=(L-S)-(a==null?0:a);
  return chase>0?chase:null;
 }
-function needsPivot(c){ c=realClaim(c); return c.lifecycle==="active"&&cashlessShortfall(c)!=null; }
+/* a reserve benefit has no balance to pivot into a reimbursement - the insurer settles with
+   the lab and that is the end of it. This is what the screen Monish photographed was doing. */
+function needsPivot(c){ c=realClaim(c);
+ if(isBenefit(c))return false;
+ return c.lifecycle==="active"&&cashlessShortfall(c)!=null; }
 
 /* ---- starting and undoing the remaining-amount leg ---- */
 function startBalanceLeg(uid){
@@ -7822,17 +8100,38 @@ function restoreSections(){
  }
 }
 function toggleStage(id){ var c=byId(PANEL_UID); var cur=OPEN_STAGE[id]; if(cur===undefined){ var st=null; stagesFor(c).forEach(function(s){if(s.id===id)st=s;}); cur=st?(stageUnlocked(c,st)&&!stageDone(c,st)):false; } OPEN_STAGE[id]=!cur; drawPanel(); }
-function stageItemsHtml(c,st){ return st.items.map(function(it){ return itemHtml(c,it); }).join(""); }
+/* the sections inside a stage. An item with no group falls into one unnamed block at the top,
+   so a stage that was never grouped looks exactly as it did. */
+function stageGroups(st){
+ var order=[], by={};
+ (st.items||[]).forEach(function(it){
+   var g=it.grp||"";
+   if(!(g in by)){ by[g]=[]; order.push(g); }
+   by[g].push(it); });
+ return order.map(function(g){ return {name:g,items:by[g]}; }); }
+function stageItemsHtml(c,st){
+ var gs=stageGroups(st);
+ /* one unnamed group is not a section, it is just the stage */
+ if(gs.length===1&&!gs[0].name)
+   return st.items.map(function(it){ return itemHtml(c,it); }).join("");
+ return gs.map(function(g){
+   var dn=0; g.items.forEach(function(it){ if(itemDone(c,it))dn++; });
+   return '<div class="sgrp'+(dn===g.items.length?" done":"")+'">'
+     +(g.name?('<div class="sgh"><span class="sgt">'+esc(g.name)+'</span>'
+        +'<span class="sgn">'+dn+' of '+g.items.length+'</span></div>'):'')
+     +g.items.map(function(it){ return itemHtml(c,it); }).join("")
+     +'</div>'; }).join(""); }
 function convertHtml(c,st){ if(st.id==="setl"&&c.route==="cashless"&&["reject","partial","inappropriate"].indexOf(curStatus(c))>=0) return '<button class="convbtn" onclick="convertReimb()">↻ Settled inappropriately — move this claim to the Reimbursement route</button>'; return ""; }
 function convertReimb(){ var c=byId(PANEL_UID); c.route="reimb"; OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); toast("Moved "+esc(c.nm)+" to the Reimbursement route"); }
 function itemHtml(c,it){ var done=itemDone(c,it);
- if(it.type==="check"){ var admin=it.admin?' <small>(your approval)</small>':''; var defi=(it.k==="c_review")?'<div style="margin:4px 0 2px"><button onclick="markDeficient()" style="font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fcd9a3;border-radius:8px;padding:5px 10px;cursor:pointer">⟲ Papers deficient — send back to collection</button></div>':''; return '<div class="item"><div class="lab">'+esc(it.label)+admin+'</div><div class="ck">'+ckGroup(c,it)+'</div></div>'+defi; }
+ var optTag=it.req?'':' <span class="optq">optional</span>';
+ if(it.type==="check"){ var admin=(it.admin?' <small>(your approval)</small>':'')+optTag; var defi=(it.k==="c_review")?'<div style="margin:4px 0 2px"><button onclick="markDeficient()" style="font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fcd9a3;border-radius:8px;padding:5px 10px;cursor:pointer">⟲ Papers deficient — send back to collection</button></div>':''; return '<div class="item"><div class="lab">'+esc(it.label)+admin+'</div><div class="ck">'+ckGroup(c,it)+'</div></div>'+defi; }
  if(it.type==="milestone"){ var v=c.d[it.k]==="Yes", subh="";
    if(it.sub&&it.sub.length){ subh='<div class="sub"><div class="sl">Mandatory for: '+esc(it.label)+'</div><div class="subgrid">'+it.sub.map(function(sf){ return subFieldHtml(c,sf); }).join("")+'</div>'; var can=true; it.sub.forEach(function(sf){ if(sf.req&&!subDone(c,sf))can=false; });
      if(v)subh+='<button class="milebtn undo" onclick="setMile(\''+it.k+'\',false)">✓ Done · tap to undo</button>'; else subh+='<button class="milebtn" '+(can?'':'disabled')+' onclick="setMile(\''+it.k+'\',true)">✓ Mark as done</button>'+(can?'':'<div style="font-size:11px;color:var(--mut);margin-top:5px;text-align:center">Fill the mandatory fields first</div>'); subh+='</div>'; }
    else subh='<div class="sub"><button class="milebtn'+(v?' undo':'')+'" onclick="setMile(\''+it.k+'\','+(v?'false':'true')+')">'+(v?'✓ Done · tap to undo':'✓ Mark as done')+'</button></div>';
-   return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+stepFileHtml(c,it)+subh; }
- return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":"admission")+'</small>':'')+'</div>'+dataInput(c,it)+'</div>'+stepFileHtml(c,it); }
+   return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+optTag+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+stepFileHtml(c,it)+subh; }
+ return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":"admission")+'</small>':'')+optTag+'</div>'+dataInput(c,it)+'</div>'+stepFileHtml(c,it); }
 function ckBtn(c,it,val,cls,lab){ var on=c.d[it.k]===val?' on':''; return '<button class="'+cls+on+'" onclick="setCheck(\''+it.k+'\',\''+val+'\')">'+lab+'</button>'; }
 /* Yes and No cover almost every answer. Pending and N/A sit behind the dots,
    and appear in place the moment a row actually uses one — so nothing is lost
@@ -7938,7 +8237,139 @@ function claimTypeListHtml(){
   return '<datalist id="ctlist">'+CLAIM_TYPES.map(function(x){
     return '<option value="'+esc(x[0])+'" label="'+esc(x[1])+'"></option>'; }).join("")+'</datalist>';
 }
+/* =====================================================================================
+   SUGGESTIONS, EVERYWHERE  (Monish, 18 Dec 2026)
+     "anywhere in the tool, I am writing about the insurer name, product name, anything which
+      should be in the suggestions should be improved... when we are linking a policy wording to
+      an insurer and a product, it should be linked with a particular name. If I am linking with
+      Care Supreme and the user types supreme, then it won't link to the policy wording."
+
+   One list per kind of thing, built from what the book and the product registry already hold,
+   and offered as a native suggestion list on every field that takes that kind of value.
+   Typing is never blocked - he chose that - but a product name that matches no registered
+   product is marked on the claim and reaches Needs Attention, so it gets corrected instead of
+   quietly leaving a claim with no wording behind it.
+   ===================================================================================== */
+function sugNorm(v){ return String(v==null?"":v).toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+
+/* ---- the lists ---- */
+function sugInsurers(){
+ var out={}, add=function(v){ v=String(v||"").trim(); if(v)out[v]=1; };
+ try{ (LOOKUPS["Companies"]||[]).forEach(add); }catch(e){}
+ try{ (PRODUCTS||[]).forEach(function(p){ add(p.insurer); }); }catch(e){}
+ try{ CLAIMS.forEach(function(c){ add(c.ins); }); }catch(e){}
+ return Object.keys(out).sort(function(a,b){ return a.localeCompare(b); }); }
+function sugProducts(){
+ var out=[];
+ try{ (PRODUCTS||[]).forEach(function(p){
+   out.push({name:p.name||"",insurer:p.insurer||"",id:p.id}); }); }catch(e){}
+ out.sort(function(a,b){ return (a.insurer+" "+a.name).localeCompare(b.insurer+" "+b.name); });
+ return out; }
+function sugTPAs(){
+ var out={};
+ try{ (LOOKUPS["TPA"]||[]).forEach(function(v){ if(v)out[v]=1; }); }catch(e){}
+ try{ CLAIMS.forEach(function(c){ if(c.tpa)out[c.tpa]=1; }); }catch(e){}
+ return Object.keys(out).sort(); }
+function sugHospitals(){
+ var out={};
+ try{ CLAIMS.forEach(function(c){ var h=c.d&&c.d.hosp; if(h)out[String(h).trim()]=1; }); }catch(e){}
+ return Object.keys(out).sort(); }
+function sugDiagnoses(){
+ var out={};
+ try{ CLAIMS.forEach(function(c){ var d=(c.d&&c.d.diag)||c.diag; if(d)out[String(d).trim()]=1; }); }catch(e){}
+ try{ (DISEASES||[]).forEach(function(d){ if(d&&d[0])out[d[0]]=1; }); }catch(e){}
+ return Object.keys(out).sort(); }
+function sugBenefits(){ return BENEFIT_TYPES.map(function(b){ return b.label; }); }
+
+/* ---- the datalists, written once per render ---- */
+var SUGLISTS=[
+ {id:"sug-ins",   fn:sugInsurers},
+ {id:"sug-tpa",   fn:sugTPAs},
+ {id:"sug-hosp",  fn:sugHospitals},
+ {id:"sug-diag",  fn:sugDiagnoses},
+ {id:"sug-bft",   fn:sugBenefits}
+];
+function sugListsHtml(){
+ var h=SUGLISTS.map(function(L){
+   var opts=[]; try{ opts=L.fn()||[]; }catch(e){}
+   return '<datalist id="'+L.id+'">'+opts.slice(0,900).map(function(v){
+     return '<option value="'+esc(v)+'"></option>'; }).join("")+'</datalist>'; }).join("");
+ /* the product list carries its insurer, so the canonical pair is visible while typing */
+ var ps=[]; try{ ps=sugProducts(); }catch(e){}
+ h+='<datalist id="sug-prod">'+ps.map(function(p){
+   return '<option value="'+esc(p.name)+'" label="'+esc(p.insurer)+'"></option>'; }).join("")+'</datalist>';
+ return h; }
+/* which list a field should offer, by what the field is */
+function sugListFor(k,label){
+ var s=sugNorm(k+" "+(label||""));
+ if(/\bins\b|insurer|company/.test(s))return "sug-ins";
+ if(/\btpa\b/.test(s))return "sug-tpa";
+ if(/hosp|lab|clinic|provider/.test(s))return "sug-hosp";
+ if(/diag/.test(s))return "sug-diag";
+ if(/bftype|which benefit/.test(s))return "sug-bft";
+ if(/product/.test(s))return "sug-prod";
+ return ""; }
+function sugAttr(k,label){ var l=sugListFor(k,label); return l?(' list="'+l+'" autocomplete="off"'):''; }
+
+/* =====================================================================================
+   THE LINK: insurer + product + wording
+   A product is registered once, with its insurer and its full name - "Care Health Insurance"
+   and "Care Supreme", never "Supreme". A claim is linked to a product by its id, so the wording
+   follows the claim whatever anybody types afterwards. Where a claim carries only typed text,
+   this is what decides whether that text actually names a product.
+   ===================================================================================== */
+function productMatch(insurer,name){
+ var n=sugNorm(name); if(!n)return null;
+ var ins=sugNorm(insurer);
+ var list=[]; try{ list=PRODUCTS||[]; }catch(e){ return null; }
+ var exact=null, loose=[];
+ list.forEach(function(p){
+   var pn=sugNorm(p.name), pi=sugNorm(p.insurer);
+   if(!pn)return;
+   if(pn===n&&(!ins||!pi||pi===ins)){ exact=exact||p; return; }
+   /* "supreme" against "care supreme": a partial word match, which is NOT a link */
+   if(pn.indexOf(n)>=0||n.indexOf(pn)>=0)loose.push(p); });
+ if(exact)return {p:exact,how:"exact"};
+ if(loose.length===1)return {p:loose[0],how:"partial"};
+ if(loose.length>1)return {p:null,how:"ambiguous",all:loose};
+ return null; }
+/* what the claim's product situation is, in one word */
+function productLink(c){
+ c=realClaim(c)||c;
+ var d=c.d||{};
+ if(d.productId){
+   var p=null; try{ p=prodById(d.productId); }catch(e){}
+   if(p)return {state:"linked",p:p};
+   return {state:"broken",why:"the product this claim was linked to no longer exists"}; }
+ var typed=String(d.productName||d.product||"").trim();
+ if(!typed)return {state:"none"};
+ var m=productMatch(c.ins,typed);
+ if(m&&m.how==="exact")return {state:"linked",p:m.p,typed:typed};
+ if(m&&m.how==="partial")return {state:"partial",p:m.p,typed:typed};
+ if(m&&m.how==="ambiguous")return {state:"ambiguous",typed:typed,all:m.all};
+ return {state:"unknown",typed:typed}; }
+function productNoteHtml(c){
+ var L=productLink(c);
+ if(L.state==="linked")return "";
+ if(L.state==="none")return "";
+ var msg;
+ if(L.state==="partial")
+   msg='<b>\u201c'+esc(L.typed)+'\u201d is not the full product name.</b> The closest registered product is '
+     +'<b>'+esc(L.p.name)+'</b> ('+esc(L.p.insurer||"")+'). Link it and the policy wording comes with it.'
+     +' <span class="lnk" onclick="setClaimProduct(\''+esc(L.p.id)+'\')">Link to '+esc(L.p.name)+'</span>';
+ else if(L.state==="ambiguous")
+   msg='<b>\u201c'+esc(L.typed)+'\u201d matches more than one product</b> \u2014 '
+     +L.all.map(function(p){ return esc(p.name); }).join(", ")
+     +'. Pick the right one in Claim coverage so the wording is certain.';
+ else if(L.state==="broken")
+   msg='<b>This claim points at a product that is no longer in the list.</b> Pick it again in Claim coverage.';
+ else
+   msg='<b>\u201c'+esc(L.typed)+'\u201d does not match any product on file.</b> Add it under '
+     +'Policies &amp; Products with its insurer and full name, or pick the right one in Claim coverage \u2014 '
+     +'until then no policy wording is behind this claim.';
+ return '<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">'+msg+'</div>'; }
 function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k];
+ var SUG=sugAttr(it.k,it.label);   /* insurer, TPA, hospital, diagnosis, benefit type */
  if(it.sug){
    var sg=(typeof claimTypeSuggest==="function")?claimTypeSuggest(v):[];
    var exact=sg.length&&sg[0]===v;
@@ -7951,9 +8382,9 @@ function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k];
  if(it.dx){ var note=diseaseNote(v);
    return diseaseListHtml()+'<input class="iedit" list="dxlist" value="'+esc(v)+'" placeholder="Start typing the illness\u2026" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'
     +(note?('<div class="dxnote'+(diseasePattern(v)==="recurring"?" rec":"")+'">'+esc(note)+'</div>'):''); }
- if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit" value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
+ if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit"'+SUG+' value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
 function subFieldHtml(c,sf){ if(sf.type==="check")return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label><div class="ck">'+ckGroup(c,sf)+'</div></div>';
- var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
+ var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input'+sugAttr(sf.k,sf.label)+' value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
 function toISO(v){ if(!v)return ""; var d=parseDate(v); if(!d)return ""; var m=(d.getMonth()+1),day=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
 /* CD-009: ₹0 settled means the insurer paid nothing, which is a rejection.
    It used to flip the claim to Rejected on the keystroke, with no reason and no
@@ -8005,8 +8436,8 @@ function markDeficient(){ var c=byId(PANEL_UID); if(!c)return;
 function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
  if(type==="route")return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)"><option value="reimb"'+(c.route==="reimb"?" selected":"")+'>Reimbursement</option><option value="cashless"'+(c.route==="cashless"?" selected":"")+'>Cashless</option></select></div>';
  if(type==="staff"){ var o='<option value="">—</option>'+STAFF.map(function(s){return '<option'+(c.resp===s?" selected":"")+'>'+esc(s)+'</option>';}).join(""); if(c.resp&&STAFF.indexOf(c.resp)<0)o+='<option selected>'+esc(c.resp)+'</option>'; return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)">'+o+'</select></div>'; }
- return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
-function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
+ return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
+function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
 function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
 function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg(); if(!cv)return; var c=realClaim(cv); var LBL={nm:"Name",id:"Claim & Intimation ID",ins:"Insurer",tpa:"TPA",route:"Route",resp:"Responsible staff",priority:"Priority",statusManual:"Status (manual override)",polLink:"Policy copy link"};
  if(k==="id"){
@@ -10536,7 +10967,18 @@ function importFromWorkbook(wb){
    for(var r2=ohi+1;r2<oaoa.length;r2++){ var row=oaoa[r2]||[]; var cid=""+og(row,"Master Claim ID"),nm=""+og(row,"Patient Name"); if(!cid&&!nm)continue;
      var F={}; [["Claim ID",cid],["Patient Name",nm],["Company",og(row,"Company")],["TPA",og(row,"TPA")],["Policy No.",og(row,"Policy No.")],["Claim Type",og(row,"Claim Type")],["Responsible Person",og(row,"Responsible Person")],["Amount Lodged",og(row,"Main Amount Lodged")],["Amount Settled",og(row,"Main Amount Settled")],["Ombudsman Case ID",og(row,"Case Number")]].forEach(function(p){ if(p[1]!=="")F[p[0]]=p[1]; });
      cid.split(/[,;]/).forEach(function(x){ x=x.trim(); if(x&&x!=="-")ombIds[x]=1; });
-     ombRows.push({F:F,disp:{firstComm:og(row,"1st Clarification Date"),disputedAmt:og(row,"Actual Disputed Amount")||og(row,"Total Disputed Amount")||og(row,"Main Disputed Amount"),dtype:og(row,"Dispute Type"),greivFiled:og(row,"Grievance Filed"),greivDate:og(row,"Grievance Date"),greivStatus:og(row,"Grievance Status"),ombFiled:og(row,"Ombudsman Filed"),ombDate:og(row,"Ombudsman Filing Date"),caseNo:og(row,"Case Number")}}); }
+     ombRows.push({F:F,disp:{firstComm:og(row,"1st Clarification Date"),
+       disputedAmt:og(row,"Actual Disputed Amount")||og(row,"Total Disputed Amount")||og(row,"Main Disputed Amount"),
+       dtype:og(row,"Dispute Type"),dreason:og(row,"Dispute Reason"),
+       icPosition:og(row,"Final Ic Position"),
+       greivFiled:og(row,"Grievance Filed"),greivDate:og(row,"Grievance Date"),
+       greivStatus:og(row,"Grievance Status"),greivDecision:og(row,"Grievance Decision Date"),
+       ombFiled:og(row,"Ombudsman Filed"),ombDate:og(row,"Ombudsman Filing Date"),
+       caseNo:og(row,"Case Number"),ombOffice:og(row,"Ombudsman Office"),
+       hearing:og(row,"Hearing Date"),hearingMode:og(row,"Hearing Mode"),
+       decisionDate:og(row,"Decision Date"),decisionType:og(row,"Decision Type"),
+       awarded:og(row,"Awarded Amount"),recovered:og(row,"Amount Recovered"),
+       finalStatus:og(row,"Final Status"),closure:og(row,"Closure Date")}}); }
  }
  // ---- duplicate detection uses the FULL fingerprint (Claim ID + lodged + settled + admission + discharge), never ID alone ----
  function realId(F){ var i=(""+(F["Claim ID"]||"")).trim(); return (i&&i!=="-")?i:null; }
@@ -11865,7 +12307,10 @@ function localBar(why){
   document.body.style.paddingBottom="30px";
  }catch(e){}
 }
-function localMode(why){ hideLogin(); loadRules(); loadAuths(); loadFeedback(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render();
+function localMode(why){ hideLogin();
+ /* no cloud means one person on their own machine, and that person owns the desk */
+ try{ loadUsers(); }catch(e){ MYROLE="admin"; }
+ loadRules(); loadAuths(); loadFeedback(); loadProducts(); try{ if(!load())buildFromSeed(); }catch(e){ buildFromSeed(); } render();
  localBar(why||"offline");
  setTimeout(function(){ toast(why==="file"
    ?"Local preview — no sign-in from a file; changes stay on this computer"
