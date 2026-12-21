@@ -285,7 +285,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* locked: everything below the stamp is read-only until it is reopened */
 .panel.locked .pbody input,.panel.locked .pbody select,.panel.locked .pbody textarea,
 .panel.locked .pbody .subadd button,.panel.locked .pbody .qcard button,
-.panel.locked .pbody .ck,.panel.locked .pbody .mile{pointer-events:none;opacity:.55}
+.panel.locked .pbody .ck,.panel.locked .pbody .milebtn{pointer-events:none;opacity:.55}
 .panel.locked .pbody .stampwrap,.panel.locked .pbody .stampwrap *{pointer-events:auto;opacity:1}
 
 /* ---- one active copy, mirrors elsewhere (18 Dec) ---- */
@@ -425,13 +425,31 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    sit in its place. Tabs are an underline row, not pills.
    ===================================================================== */
 /* --- sidebar: dark, as the mockup has it --- */
-.sidebar{width:230px!important;clip-path:none!important;
+/* 21 Dec: this block used to nail the rail open at 230px with !important on width,
+   clip-path, transition, box-shadow and every label - so the hover rail underneath it
+   was dead. The colours stay; the behaviour comes back. */
+.sidebar{width:244px;clip-path:inset(0 180px 0 0);
  background:#0f172a!important;border-right:1px solid #1e293b!important;
- padding:0!important;color:#cbd5e1!important;box-shadow:none!important;transition:none!important;
+ padding:0!important;color:#cbd5e1!important;
+ transition:clip-path .2s cubic-bezier(.4,0,.2,1), box-shadow .2s;
  display:flex;flex-direction:column}
-.sidebar:hover,.sidebar:focus-within{clip-path:none!important;box-shadow:none!important}
-.main{margin-left:230px}
-.sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{opacity:1!important}
+.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 -46px 0 0);
+ box-shadow:18px 0 46px -16px rgba(2,6,23,.55)}
+.main{margin-left:64px;transition:none}
+/* the labels fade in with the rail; the icons never move, so nothing reflows */
+.sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
+ opacity:0;transition:opacity .16s .04s;pointer-events:none}
+.sidebar:hover .lb,.sidebar:focus-within .lb,
+.sidebar:hover .bg,.sidebar:focus-within .bg,
+.sidebar:hover .sg,.sidebar:focus-within .sg,
+.sidebar:hover .sbrand div,.sidebar:focus-within .sbrand div,
+.sidebar:hover .sfoot .btn span.lbf,.sidebar:focus-within .sfoot .btn span.lbf{
+ opacity:1;pointer-events:auto}
+/* pinned: click the brand to keep it open, for anyone who would rather it stayed */
+body.navpin .sidebar{clip-path:inset(0 -46px 0 0);box-shadow:18px 0 46px -16px rgba(2,6,23,.55)}
+body.navpin .main{margin-left:244px}
+body.navpin .sidebar .lb,body.navpin .sidebar .bg,body.navpin .sidebar .sg,
+body.navpin .sidebar .sbrand div,body.navpin .sidebar .sfoot .btn span.lbf{opacity:1;pointer-events:auto}
 .sbrand{order:-2;background:transparent;color:#fff;margin:0!important;
  padding:15px 14px 13px!important;border-bottom:1px solid #1e293b!important;
  display:flex;align-items:center;gap:10px}
@@ -461,7 +479,22 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .userchip .av{background:var(--acc);color:#fff}
 .userchip .un{color:#e2e8f0} .userchip .lo{color:#8b98b0;cursor:pointer}
 .userchip .lo:hover{color:#e2e8f0}
-@media(max-width:1000px){ .sidebar{display:none} .main{margin-left:0} }
+@media(max-width:1000px){
+ /* it slides in over the page instead of vanishing with nothing in its place */
+ .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:140;clip-path:none;
+  transform:translateX(-100%);transition:transform .22s cubic-bezier(.4,0,.2,1);width:244px}
+ body.navopen .sidebar{transform:none;box-shadow:22px 0 60px -18px rgba(2,6,23,.6)}
+ body.navopen .sidebar .lb,body.navopen .sidebar .bg,body.navopen .sidebar .sg,
+ body.navopen .sidebar .sbrand div,body.navopen .sidebar .sfoot .btn span.lbf{opacity:1;pointer-events:auto}
+ .main{margin-left:0}
+ body.navpin .main{margin-left:0}
+ .navbtn{display:inline-flex}
+}
+.navbtn{display:none;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 auto;
+ border:1px solid var(--line);background:#fff;border-radius:9px;font-size:17px;line-height:1;
+ cursor:pointer;color:var(--mut);margin-right:2px}
+.navbtn:hover{border-color:var(--acc);color:var(--acc)}
+.sbrand{cursor:pointer}
 
 /* --- top bar --- */
 .mtop{height:56px;gap:14px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -1991,6 +2024,88 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .btn.line.sm.danger{color:#991b1b;border-color:#f6c9c9}
 .btn.line.sm.danger:hover{background:#fef2f2}
 .binempty{font-size:12.5px;color:var(--mut);padding:22px 4px;text-align:center;line-height:1.6}
+/* ---- escalation: one card per rung ---- */
+.escday{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfcfe;margin-bottom:14px}
+.escdayh{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-bottom:2px}
+.rung{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff;margin-bottom:8px}
+.rung.done{background:#fafdfb;border-color:#d8f0e4}
+.rung.now{border-color:var(--acc);box-shadow:0 0 0 2.5px rgba(109,74,255,.09)}
+.rung.ahead{opacity:.62}
+.rh{display:flex;align-items:center;gap:11px;padding:11px 13px;flex-wrap:wrap}
+.rn{width:23px;height:23px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+ justify-content:center;font-size:11px;font-weight:800;background:#eef2f7;color:#94a3b8;line-height:1}
+.rung.done .rn{background:var(--ok,#10b981);color:#fff}
+.rung.now .rn{background:var(--acc);color:#fff}
+.rt{flex:1 1 170px;min-width:0}
+.rt .t{font-size:13.5px;font-weight:700;letter-spacing:-.012em;line-height:1.35}
+.rt .s{font-size:11.5px;color:var(--mut);margin-top:1px;line-height:1.45}
+.clkpill{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 10px;flex:0 0 auto;white-space:nowrap}
+.clkpill.ok{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.clkpill.warn{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.clkpill.bad{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+.clkpill.mut{background:#f1f5f9;color:#94a3b8;border:1px solid var(--line)}
+.rb2{padding:2px 13px 10px;border-top:1px solid #eef2f7}
+.rb2 .item{border-bottom:0}
+.offlad{border:1px dashed var(--line);border-radius:13px;padding:11px 13px;background:#fbfcfe;margin-top:10px}
+.offlad .h{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#94a3b8;font-weight:800;margin-bottom:2px}
+.offlad .note,.escday .note{font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:5px}
+
+/* ---- the claim panel: spine on the left, the chosen step on the right ---- */
+.jrn{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:900px){ .jrn{grid-template-columns:244px minmax(0,1fr)} }
+.jspine{display:flex;flex-direction:column;gap:4px;min-width:0}
+@media(max-width:899px){ .jspine{flex-direction:row;overflow-x:auto;padding-bottom:4px;
+ scrollbar-width:none} .jspine::-webkit-scrollbar{display:none}
+ .jsx{flex:0 0 auto;min-width:168px} .jsx .jlab i{display:none} }
+.jsx{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;cursor:pointer;
+ border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;min-width:0;
+ transition:border-color .13s,background .13s,box-shadow .13s}
+.jsx:hover{border-color:var(--acc)}
+.jsx.on{border-color:var(--acc);background:#faf9ff;box-shadow:0 0 0 2.5px rgba(109,74,255,.1)}
+.jsx.done{background:#fafdfb;border-color:#d8f0e4}
+.jsx.done.on{background:#f3fbf7}
+.jsx.lock{opacity:.58;cursor:default}
+.jdot{width:20px;height:20px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;
+ justify-content:center;font-size:10px;font-weight:800;background:#eef2f7;color:#94a3b8;line-height:1}
+.jsx.done .jdot{background:var(--ok,#10b981);color:#fff}
+.jsx.cur .jdot,.jsx.today .jdot{background:var(--acc);color:#fff}
+.jlab{flex:1 1 auto;min-width:0}
+.jlab b{display:block;font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jlab i{display:block;font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.35;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.jn{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--mut);background:#f1f5f9;
+ border-radius:999px;padding:2px 8px;white-space:nowrap}
+.jsx.done .jn{background:#dcfce7;color:#047857}
+.jsx.on .jn{background:#ede9ff;color:#5b34e8}
+.jn.hot{background:#fff1f2;color:#991b1b}
+.jsx.today{border-color:#cfe9da;background:#f6fdf9}
+.jsx.today.on{border-color:var(--acc);background:#faf9ff}
+.jbody{min-width:0}
+.jbh{margin-bottom:10px}
+.jbt{font-size:16px;font-weight:800;letter-spacing:-.022em;line-height:1.3}
+.jbs{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:2px;max-width:66ch}
+/* Today */
+.jhero{border:1px solid #c7f0d8;background:linear-gradient(180deg,#f5fdf9,#eefbf3);
+ border-radius:14px;padding:14px 16px}
+.jhero.soft{border-color:#fde68a;background:linear-gradient(180deg,#fffdf5,#fffbeb)}
+.jhero.done{border-color:var(--line);background:#fbfcfe}
+.jhero .k{font-size:10px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:#047857}
+.jhero.soft .k{color:#92400e} .jhero.done .k{color:var(--mut)}
+.jhero .t{font-size:16.5px;font-weight:800;letter-spacing:-.025em;line-height:1.4;margin:3px 0 2px}
+.jwhere{font-size:11.5px;color:var(--mut);line-height:1.5;margin-bottom:4px}
+.jqs{margin-top:8px;border-top:1px solid rgba(4,120,87,.14);padding-top:2px}
+.jhero.soft .jqs{border-top-color:#fde68a} .jhero.done .jqs{border-top-color:var(--line)}
+.jnote{font-size:11.5px;color:#047857;line-height:1.55;margin-top:8px}
+.jhero.soft .jnote{color:#92400e} .jhero.done .jnote{color:var(--mut)}
+
+.dkmore{font-size:11.5px;color:var(--mut);padding:8px 2px 2px;font-weight:600}
+
+/* ---- the escalation record, rung by rung ---- */
+.escrec{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.escrech{font-size:12.5px;font-weight:800;letter-spacing:-.01em}
+.escrecs{font-size:11.5px;color:var(--mut);line-height:1.5;margin:2px 0 8px;max-width:62ch}
+
 /* ---- Scrutiny: the story the papers tell ---- */
 .scrtabs{display:flex;gap:6px;margin-bottom:12px}
 .scrtabs button{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--line);
@@ -2257,12 +2372,12 @@ button.ladrow:hover{background:#eef2f7}
 </div>
 <div class="app">
  <aside class="sidebar">
-  <div class="sbrand"><span class="logo"><img src="data:image/png;base64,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" alt=""/></span><div>Claims Desk<small>MSFPS &middot; General &amp; Health</small></div></div>
+  <div class="sbrand" onclick="toggleNavPin()" title="Click to keep the sidebar open"><span class="logo"><img src="data:image/png;base64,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" alt=""/></span><div>Claims Desk<small>MSFPS &middot; General &amp; Health</small></div></div>
   <nav class="snav" id="snav"></nav>
   <div class="sfoot"><button class="btn" style="width:100%" onclick="openWizard()" title="New Claim">&#65291;<span class="lbf">New Claim</span></button></div>
  </aside>
  <main class="main">
-  <header class="mtop"><div class="mtitle" id="screenTitle">Board</div>
+  <header class="mtop"><button class="navbtn" onclick="toggleNavOpen()" title="Menu" aria-label="Menu">☰</button><div class="mtitle" id="screenTitle">Board</div>
    <div id="crumb"></div>
    <div class="topsearch"><span class="mag">⌕</span>
      <input id="topq" placeholder="Search patients, claim IDs, insurers, hospitals…"
@@ -2619,7 +2734,19 @@ function ladderStage(id){ for(var i=0;i<LADDER.length;i++)if(LADDER[i].id===id)r
 function ladderIndex(id){ for(var i=0;i<LADDER.length;i++)if(LADDER[i].id===id)return i; return -1; }
 
 /* ---------- the clock ---------- */
-function escOf(c){ c=realClaim(c); if(!c)return null; return c.esc||null; }
+function escOf(c){ c=realClaim(c); if(!c)return null;
+ if(!c.esc)return null;
+ /* 21 Dec: the ladder stores a flat `log`; two readers were written against a `rungs`
+    array that was never built, so they were dead on arrival. One shape, derived here. */
+ if(!c.esc.rungs){
+   try{ Object.defineProperty(c.esc,"rungs",{get:function(){
+     var out=[], self=this;
+     (self.log||[]).forEach(function(L){
+       out.push({id:L.stage,name:(ladderStage(L.stage)||{}).name||L.stage,
+                 at:L.on||L.at||"",outcome:L.outcome||"",note:L.note||""}); });
+     return out; },configurable:true,enumerable:false}); }catch(e){}
+ }
+ return c.esc; }
 function escDueDate(stage,fromDate){
  var st=ladderStage(stage); if(!st||!fromDate)return null;
  /* a window of N working days INCLUDES the day it starts on: Mon to Fri is five days, not six.
@@ -2776,7 +2903,10 @@ function escAdvance(c,note){
  c=realClaim(c); var e=escOf(c); if(!e)return null;
  var st=ladderStage(e.stage); if(!st||!st.next)return e;
  var nx=ladderStage(st.next);
- e.log.push({stage:e.stage,on:fmtDate(TODAY),note:note||""});
+ /* only if nothing was recorded at this rung - otherwise this wrote a second, blank
+    entry over the four questions that had just been answered */
+ var had=false; e.log.forEach(function(L){ if(L.stage===e.stage&&L.outcome)had=true; });
+ if(!had)e.log.push({stage:e.stage,on:fmtDate(TODAY),note:note||""});
  var begin=nx.wd?nextWorkingDay(TODAY):TODAY;
  e.stage=nx.id; e.stageOn=fmtDate(begin); e.reopenUntil=""; e.reopenReason="";
  var due=escDueDate(nx.id,begin);
@@ -2805,6 +2935,7 @@ function escDue(c){
  var left=working?workingDaysBetween(new Date(),due):Math.ceil(ms/86400000);
  return {stage:e.stage,label:(e.reopenUntil?"Your own timer":(st?st.name:"")),due:due,
    ms:ms,hours:Math.floor(ms/3600000),days:left,calDays:Math.ceil(ms/86400000),overdue:ms<0,
+   left:Math.ceil(ms/86400000),   /* two KPI tiles filtered on .left, which did not exist */
    hard:!!(st&&st.hard),working:working}; }
 /* how old is this fight, regardless of how many timers have been set */
 function escAge(c){ var e=escOf(c); if(!e||!e.startedOn)return null;
@@ -2817,7 +2948,9 @@ function escDrifting(c){ var e=escOf(c); if(!e)return false;
 /* the Ombudsman must be reached within about a year of the insurer's final reply - warn at 9 months */
 function escOmbWindow(c){ var age=escAge(c); if(age==null)return null;
  if(ladderIndex((escOf(c)||{}).stage)>=7)return null;
- return age>=270?{warn:true,daysLeft:365-age}:null; }
+ if(age<270)return null;
+ var left=365-age;
+ return {warn:true,daysLeft:left,closed:left<=0,daysGone:left<=0?-left:0}; }
 /* ---------- reminders: 24h, 12h, 4h, 1h and at expiry, on EVERY clock ---------- */
 var REMIND_HOURS=[24,12,4,1];
 function escReminders(c){
@@ -2860,13 +2993,22 @@ function escRecord(c,outcome,data){
  if(rec.lodged==null){ var sf=(totalLodged(c)!=null&&totalSettled(c)!=null)?(totalLodged(c)-totalSettled(c)):null;
    if(sf!=null&&sf>0)rec.lodged=sf; }
  rec.gained=(rec.settled!=null)?rec.settled:null;
- e.log.push(rec);
+ /* 21 Dec: this used to push every time, so correcting a figure on a rung left two records
+    and doubled the money. A rung holds one answer; saving again replaces it, and the money
+    already credited for that rung is backed out first. */
+ var prev=null, pi=-1;
+ e.log.forEach(function(L,i){ if(L.stage===rec.stage&&L.outcome){ prev=L; pi=i; } });
+ if(prev){
+   if(num(prev.settled)!=null)c.d.recovered=Math.max(0,(num(c.d.recovered)||0)-num(prev.settled));
+   if(num(prev.legit)!=null)c.d.legitDed=Math.max(0,(num(c.d.legitDed)||0)-num(prev.legit));
+   e.log[pi]=rec; }
+ else e.log.push(rec);
  if(outcome==="Settled"||outcome==="Partially Settled"){
-   var got=num(data.settled); if(got!=null){ c.d.recovered=(num(c.d.recovered)||0)+got; }
- }
+   var got=num(data.settled);
+   if(got!=null)c.d.recovered=Math.max(0,(num(c.d.recovered)||0)+got); }
  /* a shortfall the firm itself accepts is a legitimate deduction, not an open fight */
  if(rec.legit!=null&&rec.legit>0){
-   c.d.legitDed=(num(c.d.legitDed)||0)+rec.legit;
+   c.d.legitDed=Math.max(0,(num(c.d.legitDed)||0)+rec.legit);
    if(!c.d.legitWhy)c.d.legitWhy="Accepted at "+(ladderStage(e.stage)?ladderStage(e.stage).name:e.stage);
  }
  audit(c,"escalation",ladderStage(e.stage).name+" — "+outcome,"",
@@ -2899,13 +3041,22 @@ function concessionFor(ins){
 
 /* DISPUTE ESCALATION LADDER (runs in the Disputed tab) */
 var DISPUTE_ITEMS=[
- {k:"d_firstComm",label:"1st communication with the insurer (claim disputed)",type:"date",col:"1st Company Communication",req:true},
- {k:"m_insGrievance",label:"Complaint to the insurer's Grievance cell",type:"milestone",col:"Email: Grievance",req:false,sub:[{k:"insgrv_date",label:"Grievance raised on",type:"date",col:"",req:false},{k:"insgrv_status",label:"Insurer grievance outcome",type:"text",col:"Grievance Status",req:false}]},
- {k:"m_social",label:"Social media post — OPTIONAL (only if handled unethically)",type:"milestone",col:"Posted On Social Media?",req:false,optional:true,tat:{from:"comm",days:20},sub:[{k:"soc_handles",label:"Handles / Post URL",type:"text",col:"",req:false}]},
- {k:"m_igms",label:"Escalate on IRDAI IGMS / Bima Bharosa portal",type:"milestone",col:"Email: Grievance",req:false,tat:{from:"comm",days:45},sub:[{k:"grv_date",label:"IGMS filed on",type:"date",col:"Grievance Date (tat 45 Days)",req:false},{k:"grv_status",label:"IGMS status",type:"text",col:"Grievance Status",req:false}]},
- {k:"m_ombudsman",label:"Ombudsman Filing (Form VI)",type:"milestone",col:"Register: Ombudsman",req:false,tat:{from:"comm",days:70,noAlert:true},sub:[{k:"omb_date",label:"Ombudsman Date",type:"date",col:"Ombudsman Date (tat 70 Days)",req:false},{k:"omb_id",label:"Ombudsman Case ID",type:"text",col:"Ombudsman Case ID",req:false}]}
+ {k:"d_firstComm",label:"1st communication with the insurer (claim disputed)",type:"date",col:"1st Company Communication",req:true,grp:"Where the clock starts"},
+ {k:"m_insGrievance",label:"Complaint to the insurer's Grievance cell",type:"milestone",col:"Email: Grievance",req:false,grp:"Rung 1 \u2014 the insurer's Grievance cell",sub:[{k:"insgrv_date",label:"Grievance raised on",type:"date",col:"",req:false},{k:"insgrv_status",label:"Insurer grievance outcome",type:"text",col:"Grievance Status",req:false}]},
+ {k:"m_social",label:"Social media post",type:"milestone",col:"Posted On Social Media?",req:false,optional:true,grp:"Off the ladder \u2014 only if they have behaved badly",tat:{from:"comm",days:20},sub:[{k:"soc_handles",label:"Handles / Post URL",type:"text",col:"",req:false}]},
+ {k:"m_igms",label:"Escalate on IRDAI IGMS / Bima Bharosa portal",type:"milestone",col:"Email: Grievance",req:false,grp:"Rung 2 \u2014 IRDAI / Bima Bharosa",tat:{from:"comm",days:45},sub:[{k:"grv_date",label:"IGMS filed on",type:"date",col:"Grievance Date (tat 45 Days)",req:false},{k:"grv_status",label:"IGMS status",type:"text",col:"Grievance Status",req:false}]},
+ {k:"m_ombudsman",label:"Ombudsman Filing (Form VI)",type:"milestone",col:"Register: Ombudsman",req:false,grp:"Rung 3 \u2014 the Insurance Ombudsman",tat:{from:"comm",days:70,noAlert:true},sub:[{k:"omb_date",label:"Ombudsman Date",type:"date",col:"Ombudsman Date (tat 70 Days)",req:false},{k:"omb_id",label:"Ombudsman Case ID",type:"text",col:"Ombudsman Case ID",req:false}]}
 ];
-var DISPUTE_STAGE={id:"disp",name:"Escalation ladder",ico:"🚨",hint:"Reference fields. The live ladder with its clocks is above.",items:DISPUTE_ITEMS};
+/* the clock first, then the three rungs in the order they are climbed, then the one
+   thing that is not a rung at all */
+var DISPUTE_ORDER=["d_firstComm","m_insGrievance","m_igms","m_ombudsman","m_social"];
+var DISPUTE_SORTED=DISPUTE_ORDER.map(function(k){
+ for(var i=0;i<DISPUTE_ITEMS.length;i++)if(DISPUTE_ITEMS[i].k===k)return DISPUTE_ITEMS[i];
+ return null; }).filter(Boolean);
+var DISPUTE_STAGE={id:"disp",name:"What has been filed, and when",
+ ico:"🚨",
+ hint:"Every date and every reply, kept rung by rung. The live clock is on the ladder above \u2014 this is the record of what was actually sent.",
+ items:DISPUTE_SORTED};
 
 /* PRE & POST HOSPITALISATION — its own short process (own cards, linked to a main claim by Claim & Intimation ID) */
 var PREPOST=[
@@ -4218,13 +4369,21 @@ function hasOutcome(c){ var s=curStatus(c);
     the operational chain is done, only the pre/post bill is outstanding */
  return s==="reject"||s==="dispute"||s==="settled"||s==="ppending"||openQueries(c).length>0; }
 /* escalation (grievance → IGMS → ombudsman) only after an EXPLICITLY recorded Rejected / Partially-settled outcome — never from amount-derived status */
-function hasDisputeOutcome(c){ return c.statusManual==="reject"||c.statusManual==="dispute"||c.d.outcome==="reject"||c.d.outcome==="partial"; }
+function hasDisputeOutcome(c){
+ /* 21 Dec: a claim the board prints as REJECTED had no escalation section, because this
+    looked only at the manual override. A rejection is unambiguous, so it opens the ladder.
+    A deduction on its own is not a fight until somebody says it is - that stays as it was. */
+ try{ if(curStatus(c)==="reject")return true; }catch(e){} return c.statusManual==="reject"||c.statusManual==="dispute"||c.d.outcome==="reject"||c.d.outcome==="partial"; }
 function currentStep(c){ c=liveView(c); if(hasOutcome(c))return null; var stages=stagesFor(c); for(var i=0;i<stages.length;i++){ var st=stages[i]; if(!stageUnlocked(c,st))continue; var its=st.items; for(var j=0;j<its.length;j++){ if(its[j].req&&!itemDone(c,its[j]))return {stage:st,item:its[j]}; } } return null; }
 function progress(c){ c=liveView(c); var tot=0,dn=0; stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.req)return; tot++; if(itemDone(c,it))dn++; }); }); if(hasOutcome(c))dn=tot; return {dn:dn,tot:tot,pct:tot?Math.round(dn/tot*100):0}; }
 function isWaitingMonish(c){ if(c.lifecycle!=="active"||hasOutcome(c))return false; var stages=stagesFor(c),prior=true; for(var i=0;i<stages.length;i++){ var its=stages[i].items; for(var j=0;j<its.length;j++){ var it=its[j]; if(it.admin)return prior&&!itemDone(c,it); if(it.req&&!itemDone(c,it))prior=false; } } return false; }
 function openQueries(c){ return (c.queries||[]).filter(function(q){return q.status==="Open";}); }
 
-function anchorDate(c,from){ if(from==="setl")return parseDate(realClaim(c).d.setlDate);
+function anchorDate(c,from){
+ /* 21 Dec: travel, personal accident, critical illness and "other" all anchor their TATs
+    on the date of loss. There was no branch for it, so those four lines produced no
+    deadline whatsoever - date fields that accepted a value and fed nothing. */
+ if(from==="loss")return parseDate(c.d.d_lossDate||c.d.d_tloss||c.d.d_ciDate||c.d.mot_accDate||c.d.d_admDate); if(from==="setl")return parseDate(realClaim(c).d.setlDate);
  if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
 function deadlines(c){ c=liveView(c); var out=[]; if(c.lifecycle==="settled")return out;
  if(c.lifecycle==="active"&&!hasOutcome(c)){
@@ -5046,6 +5205,14 @@ function stageSubMatch(c,sub){
    Every figure is one the claims desk would actually ask for.
    ===================================================================== */
 function sSum(list,f){ var t=0; list.forEach(function(c){ t+=(num(f(c))||0); }); return t; }
+/* 21 Dec: every stage tile promised "a section holding only these claims" and delivered the
+   Dashboard - 49 dead buttons - because renderTileScreen looks its id up in TILE_DEFS and
+   the stage tiles were never put there. They are registered as they are drawn, against the
+   exact claims the tile counted, so the screen can never disagree with the number on it. */
+function registerStageTile(id,label,ico,rows){
+ var set={}; (rows||[]).forEach(function(c){ set[c.uid]=1; });
+ TILE_DEFS[id]={label:label,ico:ico||"\u25a0",stage:true,
+   fn:function(c){ return !!set[c.uid]; }}; }
 function stageTiles(k,L){
   var t=[], A="var(--acc)", OK="var(--ok)", WARN="var(--warn)", BAD="var(--bad)", VI="#7c3aed";
   function open(c){ return !claimDone(c); }
@@ -5056,12 +5223,12 @@ function stageTiles(k,L){
     var done=L.filter(function(c){return claimDone(c);});
     var disp=L.filter(function(c){return curStatus(c)==="dispute"||curStatus(c)==="reject";});
     var moved=L.filter(function(c){return c.rb||c.pp;});
-    t=[["claims","Every claim",L.length,sSum(L,function(c){return totalLodged(c);}),"lodged",A],
-       ["open","Still open",act.length,sSum(act,function(c){return totalLodged(c);}),"at stake",WARN],
-       ["cashless","Cashless",cash.length,sSum(cash,function(c){return totalLodged(c);}),"lodged","#2563eb"],
-       ["reimb","Reimbursement",reim.length,sSum(reim,function(c){return totalLodged(c);}),"lodged","#0d9488"],
-       ["closed","Closed",done.length,sSum(done,function(c){return totalSettled(c);}),"settled",OK],
-       ["fight","Rejected or disputed",disp.length,sSum(disp,function(c){return totalDed(c);}),"held back",BAD],
+    t=[["claims","Every claim",L.length,sSum(L,function(c){return totalLodged(c);}),"lodged",A,L],
+       ["open","Still open",act.length,sSum(act,function(c){return totalLodged(c);}),"at stake",WARN,act],
+       ["cashless","Cashless",cash.length,sSum(cash,function(c){return totalLodged(c);}),"lodged","#2563eb",cash],
+       ["reimb","Reimbursement",reim.length,sSum(reim,function(c){return totalLodged(c);}),"lodged","#0d9488",reim],
+       ["closed","Closed",done.length,sSum(done,function(c){return totalSettled(c);}),"settled",OK,done],
+       ["fight","Rejected or disputed",disp.length,sSum(disp,function(c){return totalDed(c);}),"held back",BAD,disp],
        /* the balance leg is the SAME money being claimed a second way, so it is never added to a
    total - only the pre/post bills are genuinely extra. Counting both would turn a Rs 50,000
    claim into Rs 80,000 (Monish, 17 Dec). */
@@ -5069,7 +5236,7 @@ function stageTiles(k,L){
   } else if(k==="balance"){
     var bo=L.filter(function(c){return c.rb&&!phaseSettled(c,"B");});
     var bs=L.filter(function(c){return c.rb&&phaseSettled(c,"B");});
-    t=[["bl","Balance legs",L.length,sSum(L,function(c){return c.rb?num(c.rb.lodged):0;}),"claimed again",A],
+    t=[["bl","Balance legs",L.length,sSum(L,function(c){return c.rb?num(c.rb.lodged):0;}),"claimed again",A,L],
        ["bopen","Still open",bo.length,sSum(bo,function(c){return c.rb?num(c.rb.lodged):0;}),"outstanding",WARN],
        ["bdone","Recovered",bs.length,sSum(bs,function(c){return c.rb?num(c.rb.settled):0;}),"recovered",OK],
        ["bfrom","Short-paid cashless",L.filter(function(c){return c.route==="cashless";}).length,
@@ -5085,7 +5252,7 @@ function stageTiles(k,L){
     var po=L.filter(function(c){return !phaseSettled(c,"P");});
     var ps=L.filter(function(c){return phaseSettled(c,"P");});
     var mainClosed=L.filter(function(c){return phaseSettled(c,"A");});
-    t=[["pl","Pre &amp; post legs",L.length,sSum(L,function(c){return c.pp?num(c.pp.lodged):0;}),"claimed",A],
+    t=[["pl","Pre &amp; post legs",L.length,sSum(L,function(c){return c.pp?num(c.pp.lodged):0;}),"claimed",A,L],
        ["popen","Still open",po.length,sSum(po,function(c){return c.pp?num(c.pp.lodged):0;}),"outstanding",WARN],
        ["pdone","Settled",ps.length,sSum(ps,function(c){return c.pp?num(c.pp.settled):0;}),"settled",OK],
        ["ppre","Pre-hospitalisation",L.filter(function(c){return c.pp&&num(c.pp.pre);}).length,
@@ -5101,10 +5268,10 @@ function stageTiles(k,L){
     var part=L.filter(function(c){return (totalDed(c)||0)>0;});
     var ct=L.filter(function(c){return (contestedOf(c)||0)>0;});
     var lo=sSum(L,function(c){return totalLodged(c);}), se=sSum(L,function(c){return totalSettled(c);});
-    t=[["sc","Settled claims",L.length,se,"paid out",OK],
+    t=[["sc","Settled claims",L.length,se,"paid out",OK,L],
        ["slg","With a legitimate deduction",lg.length,sSum(lg,function(c){return legitDedOf(c);}),"legitimately cut",VI],
-       ["sfull","Paid in full",full.length,sSum(full,function(c){return totalSettled(c);}),"paid in full",OK],
-       ["spart","Short-paid",part.length,sSum(part,function(c){return totalDed(c);}),"deducted",WARN],
+       ["sfull","Paid in full",full.length,sSum(full,function(c){return totalSettled(c);}),"paid in full",OK,full],
+       ["spart","Short-paid",part.length,sSum(part,function(c){return totalDed(c);}),"deducted",WARN,part],
        ["sct","Still arguable",ct.length,sSum(ct,function(c){return contestedOf(c);}),"recoverable",BAD],
        ["srate","Recovery",lo?(Math.round(se/lo*1000)/10)+"%":"—",lo,"claimed in all",A],
        ["stat","Average settlement time",(function(){var n=0,s=0;L.forEach(function(c){var a=parseDate(c.d.submDate),b=parseDate(c.d.setlDate);
@@ -5114,7 +5281,7 @@ function stageTiles(k,L){
     var rec=L.filter(function(c){return (contestedOf(c)||0)>0;});
     var lad=L.filter(function(c){return escOf&&escOf(c);});
     var ov=L.filter(function(c){var d=escDue&&escDue(c); return d&&d.left<0;});
-    t=[["rc","Rejected or disputed",L.length,sSum(L,function(c){return totalLodged(c);}),"was claimed",BAD],
+    t=[["rc","Rejected or disputed",L.length,sSum(L,function(c){return totalLodged(c);}),"was claimed",BAD,L],
        ["rrec","Recoverable",rec.length,sSum(rec,function(c){return contestedOf(c);}),"worth chasing",WARN],
        ["rlegit","Accepted as correct",L.filter(function(c){return (legitDedOf(c)||0)>0;}).length,
          sSum(L,function(c){return legitDedOf(c);}),"accepted",VI],
@@ -5156,7 +5323,11 @@ function stageTiles(k,L){
          sSum(L,function(c){return totalDed(c);}),"deducted",WARN]];
   }
   return '<div class="kpis stagetiles" data-min="190">'
-    + t.map(function(x){ return dTile("st_"+k+"_"+x[0],x[1],x[2],x[3],x[4],x[5]); }).join("")
+    + t.map(function(x){
+        var id="st_"+k+"_"+x[0];
+        if(x[6])registerStageTile(id,String(x[1]).replace(/&amp;/g,"&"),"\u25a0",x[6]);
+        else delete TILE_DEFS[id];
+        return dTile(id,x[1],x[2],x[3],x[4],x[5]); }).join("")
     + '</div>';
 }
 
@@ -5482,8 +5653,11 @@ function cmdActions(){
     go:"setScreen('board');setMain('"+s.k+"')"}); });
   [["desk","Desk"],["workbench","Workbench"],["actions","Action Center"],["cards","Message Cards"],
    ["insights","Insights"],["dash","Dashboard"],["products","Policies & Products"],
-   ["tutorial","Tutorial"],["settings","Settings & Import"],["feedback","Feedback"]]
+   ["tutorial","Tutorial"],["settings","Settings & Import"],["feedback","Feedback"],
+   ["auths","Insurer Directory"],["scrutiny","Scrutiny"],["bin","Recycle bin"],
+   ["admin","Users & Access"],["rules","Rules & Timers"],["procs","Processes"]]
    .forEach(function(x){ out.push({t:"Go to "+x[1],s:"Screen",go:"setScreen('"+x[0]+"')"}); });
+  out.push({t:"Go to Needs attention",s:"Board",go:"setScreen('board');setMain('attention')"});
   out.push({t:"New claim",s:"Action",go:"newClaim()"});
   out.push({t:"Download a backup",s:"Action",go:"downloadBackupJSON()"});
   out.push({t:"Report a problem",s:"Action",go:"openFeedback()"});
@@ -5530,13 +5704,17 @@ function livePillsHtml(){
   var od=L.filter(function(c){ var d=null; try{ d=nextDeadline(liveView(c)); }catch(e){} return d&&d.left<0; }).length;
   return '<span class="livepill a"><b>'+act+'</b> open</span>'
    +(od?'<span class="livepill" style="background:var(--badbg);border-color:#f3d2d2;color:var(--bad)"><b style="color:var(--bad)">'+od+'</b> overdue</span>':'')
-   +(att?'<span class="livepill" style="background:var(--warnbg);border-color:#f3e0c0;color:var(--warn)"><b style="color:var(--warn)">'+att+'</b> need attention</span>':'');
+   +(att?'<span class="livepill clickable" title="Open the claims that need attention" '
+      +'onclick="setScreen(\'board\');setMain(\'attention\')" '
+      +'style="background:var(--warnbg);border-color:#f3e0c0;color:var(--warn);cursor:pointer">'
+      +'<b style="color:var(--warn)">'+att+'</b> need attention</span>':'');
 }
 function crumbHtml(){
   var where=[["desk","Desk"],["board","Board"],["workbench","Workbench"],["actions","Action Center"],
     ["cards","Message Cards"],["auths","Insurer Directory"],["insights","Insights"],["dash","Dashboard"],
     ["products","Policies & Products"],["tutorial","Tutorial"],["admin","Users & Access"],
     ["rules","Rules & Timers"],["procs","Processes"],["settings","Settings & Import"],
+    ["scrutiny","Scrutiny"],["bin","Recycle bin"],
     ["feedback","Feedback"],["tilescreen","Claims"]];
   var lab=(where.filter(function(x){return x[0]===SCREEN;})[0]||["","Board"])[1];
   var tail="";
@@ -5548,7 +5726,7 @@ function crumbHtml(){
 function whoHtml(){
   var me=(typeof CURRENT_USER!=="undefined"&&CURRENT_USER)?CURRENT_USER:"";
   var team=(typeof USERS!=="undefined"&&USERS.length)
-    ? USERS.filter(function(u){ return u.active!==false; }).slice(0,5)
+    ? USERS.filter(function(u){ return u.active!==false; })
     : (me?[{name:me}]:[]);
   if(!team.length)return "";
   return '<div class="who" title="'+esc(team.map(function(u){return u.name||u;}).join(", "))+'">'
@@ -6365,20 +6543,23 @@ function deskToggle(k){
   if(k==="remarks"&&DESK_OPEN[k]){ try{ remarkMarkSeen(); }catch(e){} }
   renderDesk(); if(k==="remarks")renderSidebar(); }
 function renderDesk(){
- var days=deskWindow(), focus=deskFocus(14), ipd=deskIpd(), past=deskPast(), soon=deskSoon();
+ /* 21 Dec: the band, the day strip and the money at risk all read the capped list, so
+    16 claims needing a move were reported as 14. The list is capped; the count is not. */
+ var days=deskWindow(), all=deskFocus(), focus=all.slice(0,14),
+     ipd=deskIpd(), past=deskPast(), soon=deskSoon();
  var omt=null; try{ omt=ombTrackDue(); }catch(e){}
- var atRisk=focus.reduce(function(a,x){ return a+(totalLodged(x.c)||0); },0);
+ var atRisk=all.reduce(function(a,x){ return a+(totalLodged(x.c)||0); },0);
  var h='<div class="alist">'
   +bandHtml("Desk",
     "What is on your table today, hardest thing first. A window about to close comes before a "
    +"file to chase, and a file to chase comes before a follow-up — whatever the claim is worth. "
    +"A claim already filed with the Ombudsman is not here: it is waiting, not working.",
-    focus.length,"need a move today");
+    all.length,"need a move today");
  /* the eleven-day strip */
  h+='<div class="dkstrip">'+days.map(function(d){
    var lbl=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.date.getDay()];
    var cls=d.off===0?" now":(d.off<0?" past":" soon");
-   var n=d.off<0?d.done:(d.off===0?focus.length:d.due);
+   var n=d.off<0?d.done:(d.off===0?all.length:d.due);
    var w=d.off<0?"done":(d.off===0?"to move":"due");
    return '<div class="dkday'+cls+'"><span class="dw">'+lbl+'</span><b>'+d.date.getDate()+'</b>'
      +'<span class="dn">'+(n||"—")+'</span><span class="dl">'+(n?w:"")+'</span></div>'; }).join("")+'</div>';
@@ -6395,6 +6576,8 @@ function renderDesk(){
    +'this round is how we catch it ourselves.</span></span>'
    +'<span class="dkright"><b>'+omt.n+'</b><span class="du">today</span></span>'
    +'<span class="dkbtn"><button class="btn sm" onclick="ombTrackDone()">Checked</button></span></div>';
+ if(all.length>focus.length)h+='<div class="dkmore">Showing the '+focus.length+' hardest of '
+   +all.length+'. Clear some and the rest come up.</div>';
  if(!focus.length)h+='<div class="dkempty">Nothing is due today and nothing is overdue. A good place to be.</div>';
  var lastBand="";
  focus.forEach(function(x,i){
@@ -6948,6 +7131,16 @@ function diseaseNote(name){
 function diseaseListHtml(){
  return '<datalist id="dxlist">'+DISEASES.map(function(d){
    return '<option value="'+esc(d[0])+'"></option>'; }).join("")+'</datalist>'; }
+/* 21 Dec: the rail reveals on hover. Clicking the brand pins it open; below 1000px the
+   rail is hidden entirely, so the top bar carries a button that slides it in. */
+function toggleNavPin(){
+ try{ var on=document.body.classList.toggle("navpin");
+   localStorage.setItem("cd_navpin",on?"1":"0");
+   toast(on?"Sidebar pinned open":"Sidebar follows the cursor again"); }catch(e){} }
+function toggleNavOpen(){ try{ document.body.classList.toggle("navopen"); }catch(e){} }
+function closeNavOpen(){ try{ document.body.classList.remove("navopen"); }catch(e){} }
+try{ if(localStorage.getItem("cd_navpin")==="1")
+  document.addEventListener("DOMContentLoaded",function(){ document.body.classList.add("navpin"); }); }catch(e){}
 function renderSidebar(){
  var acCount=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ if(WORKLISTS[i].fn(c))return true; } return false; }).length;
  var urgent=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ var w=WORKLISTS[i]; if(w.urgent==="bad"&&w.fn(c))return true; } return false; }).length;
@@ -7028,11 +7221,16 @@ function render(){ renderSidebar(); if(SCREEN!=="workbench")wbRelease();
      bd.innerHTML=bandHtml("Board",
        "Every claim the desk is carrying. Hover a card to see the detail without opening it; "
       +"the colour on its left edge is the claim's status.",
-       live,"claims on the board"+(need?(" \u00b7 "+need+" need attention"):"")); })(); document.getElementById("kpis").innerHTML=(isStage(MAIN)?stageTiles(MAIN,stageList(MAIN)):kpiHtml());
+       live,"claims on the board"+(need?(" \u00b7 "+need+" need attention"):"")); })(); /* 21 Dec: the tiles were built from stageList(), so a search matching nothing left seven
+   tiles reading 462 directly above "No claims match these filters". */
+document.getElementById("kpis").innerHTML=(isStage(MAIN)?stageTiles(MAIN,filtered()):kpiHtml());
    var rs=document.getElementById("fResp"); if(rs.options.length<=1){ var staff={}; CLAIMS.forEach(function(c){if(c.resp)staff[c.resp]=1;}); Object.keys(staff).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;rs.appendChild(o);}); }
    var is=document.getElementById("fIns"); if(is&&is.options.length<=1){ var ins={}; CLAIMS.forEach(function(c){if(c.ins)ins[c.ins]=1;}); Object.keys(ins).sort().forEach(function(s){var o=document.createElement("option");o.value=s;o.textContent=s;is.appendChild(o);}); }
    var list=filtered(), b=document.getElementById("board"), tot=mainList(MAIN).length;
-   var anyFilter=gv("q")||gv("fRoute")||gv("fStatus")||gv("fIns")||gv("fResp")||(MAIN==="onboard"&&SUB!=="all");
+   /* 21 Dec: SUB was only tested on the "onboard" tab, so clicking Cashless on any stage
+      left the line above the board reading the whole stage total while 169 cards sat
+      below it. A chip that changes the list is a filter. */
+   var anyFilter=gv("q")||gv("fRoute")||gv("fStatus")||gv("fIns")||gv("fResp")||(SUB&&SUB!=="all");
    var t2=document.getElementById("toolbar2"); if(t2)t2.innerHTML=toolbar2Html(list);
    var SORTLAB={recent:"newest first",urgent:"most urgent first",oldest:"untouched the longest first",
    name:"by name",lodged:"largest claim first",settled:"largest settlement first",ded:"largest deduction first"};
@@ -8284,6 +8482,9 @@ function stripHtml(c,leg,steps){
  return '<div class="strip">'+chips+'</div>'
    +(open_?'<div class="stepopen"><div class="sohd">'+esc(open_.label)+'</div>'+open_.html+'</div>':''); }
 function goStep(leg,id){ PANEL_STEPS[leg]=(PANEL_STEPS[leg]===id)?"":id; if(leg!=="S")PANEL_LEG=leg; drawPanel(); }
+/* the spine selects; it never closes to nothing, because an empty body is not a view */
+function jGo(leg,id){ PANEL_STEPS[leg]=id; if(leg==="A")PANEL_STEP=id;
+ if(leg!=="S")PANEL_LEG=leg; drawPanel(); }
 
 /* ---- 4. everything else, shut until asked for ---- */
 /* Monish, 15 Dec: the panel used to show the stage chain AND a drawer at the same time, so a
@@ -8711,19 +8912,90 @@ function sharedSteps(c){
  if(hasBalanceLeg(realClaim(c)))
    out.unshift({id:"ovc",label:"Key details",ico:"\u270e",sub:"Patient, insurer, route \u2014 the whole claim",html:keyClaimHtml(c)});
  return out; }
+
+/* =====================================================================================
+   THE CLAIM PANEL, REBUILT  (Monish, 21 December 2026)
+   He picked option 2 and option 5 together, so they are one thing:
+
+     - a SPINE down the left, every stage of the chain, where you are, what is done
+     - a BODY on the right showing whichever one you picked
+     - and TODAY at the top of the spine, selected by default, carrying only the
+       questions that are actually open right now
+
+   That removes the duplication the two options would otherwise have had: Today is not a
+   copy of the current stage pinned above it, it is the first thing in the spine. Click a
+   stage and you get that stage. Click Today and you get the work.
+   ===================================================================================== */
+var TODAY_STEP="__today";
+/* the first unlocked stage that still has an unanswered REQUIRED question */
+function todayStage(c){
+ var sts=stagesFor(c);
+ for(var i=0;i<sts.length;i++){
+   var st=sts[i];
+   if(!stageUnlocked(c,st))continue;
+   var open=(st.items||[]).filter(function(it){ return it.req&&!itemDone(c,it); });
+   if(open.length)return {st:st,open:open,all:st.items||[]};
+ }
+ /* nothing required is open - offer the first unlocked stage with anything at all left */
+ for(var j=0;j<sts.length;j++){
+   var s2=sts[j];
+   if(!stageUnlocked(c,s2))continue;
+   var any=(s2.items||[]).filter(function(it){ return !itemDone(c,it); });
+   if(any.length)return {st:s2,open:any,all:s2.items||[],soft:true};
+ }
+ return null; }
+function todayCount(c){ var t=todayStage(c); return t?t.open.length:0; }
+function todayHtml(c){
+ var t=todayStage(c);
+ var na=null; try{ na=nextAction(c); }catch(e){}
+ if(!t){
+   return '<div class="jhero done"><div class="k">Nothing is open on this claim</div>'
+    +'<div class="t">Every question in the chain has an answer.</div>'
+    +'<div class="jnote">Pick any stage on the left to read it back, or record the '
+    +'insurer\u2019s response when it comes.</div></div>'; }
+ var hd=(na&&na.html)?na.html:esc(t.st.name);
+ var h='<div class="jhero'+(t.soft?" soft":"")+'">'
+  +'<div class="k">What this claim needs '+(t.soft?'next':'today')+'</div>'
+  +'<div class="t">'+hd+'</div>'
+  +'<div class="jwhere">in <b>'+esc(t.st.name)+'</b>'
+    +(t.st.hint?(' \u00b7 '+esc(shortHint?shortHint(t.st.hint):t.st.hint)):'')+'</div>';
+ h+='<div class="jqs">'+t.open.map(function(it){ return itemHtml(c,it); }).join("")+'</div>';
+ var dn=t.all.filter(function(it){ return itemDone(c,it); }).length;
+ h+='<div class="jnote">'+dn+' of '+t.all.length+' answered in this stage. '
+   +'Everything before it is done; nothing after it can start until these are answered.</div>';
+ h+='</div>';
+ return h; }
 function journeyHtml(c,leg,steps){
  steps=steps||panelSteps(c); var ids=steps.map(function(s){return s.id;});
  var cur=PANEL_STEPS[leg]||"";
- if(!cur||ids.indexOf(cur)<0)cur=defaultPanelStep(c);
- if(ids.indexOf(cur)<0)cur=defaultStep(c,steps,ids);
+ if(!cur||(cur!==TODAY_STEP&&ids.indexOf(cur)<0))cur=defaultPanelStep(c);
+ if(cur!==TODAY_STEP&&ids.indexOf(cur)<0)cur=defaultStep(c,steps,ids);
  PANEL_STEPS[leg]=cur; if(leg==="A")PANEL_STEP=cur;
- return '<div class="tline">'+steps.map(function(s){
-   var key=leg+":"+s.id;
+ /* the spine, with Today at the top of it */
+ var jh='<div class="jrn"><div class="jspine">';
+ var tc=0; try{ tc=todayCount(c); }catch(e){}
+ jh+='<button class="jsx today'+(cur===TODAY_STEP?' on':'')+'" onclick="jGo(\''+leg+'\',\''+TODAY_STEP+'\')">'
+   +'<span class="jdot">\u25c9</span>'
+   +'<span class="jlab"><b>Today</b><i>'+(tc?(tc+' to answer'):'nothing open')+'</i></span>'
+   +(tc?('<span class="jn hot">'+tc+'</span>'):'<span class="jn">\u2713</span>')+'</button>';
+ jh+=steps.map(function(s){
    var state=s.done?'done':(s.locked?'lock':(s.id===cur?'cur':''));
-   var isOpen=(OPEN_STEP[key]!==undefined)?OPEN_STEP[key]:(s.id===cur);
    var mark=s.done?'\u2713':(s.locked?'\ud83d\udd12':(s.id===cur?'\u25cf':''));
-   var subline=(s.done&&s.id!==cur&&!isOpen)?'':'<div class="ts'+(isOpen?' full':'')+'">'+esc(s.sub||"")+'</div>';
-   return '<div class="tlx '+state+(isOpen?' open':'')+'"><div class="node">'+mark+'</div><div class="tlbody"><div class="tlhead" onclick="togStep(this,\''+key+'\')"><div class="tt">'+esc(s.label)+(s.cv?' <span class="tcv">'+s.cv+'</span>':'')+'</div>'+subline+'</div><div class="tlexp">'+s.html+'</div></div></div>'; }).join("")+'</div>';
+   return '<button class="jsx '+state+(s.id===cur?' on':'')+'" onclick="jGo(\''+leg+'\',\''+s.id+'\')">'
+     +'<span class="jdot">'+mark+'</span>'
+     +'<span class="jlab"><b>'+esc(s.label)+'</b>'+(s.sub?('<i>'+esc(s.sub)+'</i>'):'')+'</span>'
+     +(s.cv?('<span class="jn">'+s.cv+'</span>'):'')+'</button>'; }).join("");
+ jh+='</div><div class="jbody">';
+ if(cur===TODAY_STEP){ try{ jh+=todayHtml(c); }catch(e){ jh+='<div class="gatebox">'+esc(e.message)+'</div>'; } }
+ else {
+   var sel=null; steps.forEach(function(x){ if(x.id===cur)sel=x; });
+   if(!sel)sel=steps[0];
+   if(sel){
+     jh+='<div class="jbh"><div class="jbt">'+(sel.ico?(sel.ico+' '):'')+esc(sel.label)+'</div>'
+       +(sel.sub?('<div class="jbs">'+esc(sel.sub)+'</div>'):'')+'</div>'+sel.html; }
+ }
+ jh+='</div></div>';
+ return jh;
 }
 /* Everything that belongs to the claim rather than to one leg, in one card
    underneath — so it is written once and read once. */
@@ -8767,7 +9039,10 @@ if(typeof document!=="undefined"&&document.addEventListener){
  ["mousedown","focusin","change","input","click","keydown"].forEach(function(ev){
    document.addEventListener(ev,function(e){ var l=legAt(e.target); if(l&&l!==PANEL_LEG)PANEL_LEG=l; },true); });
 }
-function defaultPanelStep(c){ if(c.lifecycle==="active"){ var cs=currentStep(c); if(cs)return 'st_'+cs.stage.id; if(responseReady(c))return 'resp'; } if(c.lifecycle==="ombudsman")return 'esc'; return 'ov'; }
+function defaultPanelStep(c){
+ /* 21 Dec: the panel opens on the work, not on a stage */
+ try{ if(c.lifecycle==="active"&&todayCount(c)>0)return TODAY_STEP; }catch(e){}
+ if(c.lifecycle==="active"){ var cs=currentStep(c); if(cs)return 'st_'+cs.stage.id; if(responseReady(c))return 'resp'; } if(c.lifecycle==="ombudsman")return 'esc'; return 'ov'; }
 function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
  if(PANEL_LEG==="B"&&!hasBalanceLeg(rc))PANEL_LEG="A";
  if(PANEL_LEG==="P"&&!hasPrePost(rc))PANEL_LEG="A";
@@ -8936,7 +9211,15 @@ function prePostFromPolicy(c){ return !!prePostSource(c); }
    A CASHLESS claim is still strictly sequential: main -> cashless balance -> pre & post, because
    the hospital settles with the insurer first and only then is there a balance or a bill to
    claim. He confirmed that on 18 Dec. */
+/* somebody said No, or an old migration said it for them. Either way it can be taken back. */
+function undoNoPrePost(uid){
+ var c=realClaim(byId(uid)||byId(PANEL_UID)); if(!c)return false;
+ if(!c.ppNone)return false;
+ c.ppNone=false; audit(c,"outcome","Pre & post reopened","","there is a pre/post claim after all");
+ save(); drawPanel(); scheduleRender(); toast("\u21a9 Pre & post is open again on this claim"); return true; }
 function canStartPrePost(c){
+ /* ppNone means somebody answered no. The claim panel offers to take that back, so it is
+    not a permanent block - but the chain stops ASKING once it has an answer. */
  c=realClaim(c); if(!c)return false;
  if(c.kind==="prepost")return false;
  if(isBenefit(c))return false;        /* no pre or post period on a benefit */
@@ -9031,6 +9314,9 @@ function foldChildClaims(){
    moved++;
  });
  /* everything else predates the rule and keeps its settled history */
+ /* An old settled claim with no leg is left alone rather than being asked again - but see
+   canStartPrePost(): saying "no pre/post" is now reversible, so this no longer locks the
+   claim out of ever opening one. */
  CLAIMS.forEach(function(c){ if(c.kind!=="prepost"&&!c.pp&&!c.ppNone)c.ppNone=true; });
  if(moved)save();
  return moved; }
@@ -9338,12 +9624,22 @@ function legStatusOf(r,leg){
 function legClosed(r,leg){
   var st=legStatusOf(r,leg);
   if(st==="settled"||st==="inadmissible")return true;
-  if(st==="dispute")return false;
-  if(st==="reject"){ var ct=0; try{ ct=contestedOf(r)||0; }catch(e){} return !(ct>0); }
+  /* 21 Dec: "reject" used to close the leg whenever contestedOf() was not a positive
+     number - and contestedOf() returns NULL, not 0, whenever nobody typed a settled
+     figure. So a flat rejection locked the panel and sealed the escalation ladder shut:
+     the bell said "start the escalation clock" and the button that starts it was dead.
+     A rejection is where the fight begins. It never closes a leg. */
+  if(st==="reject"||st==="dispute")return false;
   return false; }
 function claimLocked(c){
   var r=realClaim(c); if(!r||r.unlocked)return false;
   return legClosed(r,(c&&c._leg)||"A"); }
+/* the stylesheet greys a locked claim out; this is what actually refuses the write.
+   Without it a settled claim could still be edited by any path that is not a mouse. */
+function lockedOut(c){
+  try{ if(!claimLocked(c))return false; }catch(e){ return false; }
+  try{ toast("\ud83d\udd12 This claim is closed \u2014 press Reopen first"); }catch(e){}
+  return true; }
 function unlockClaim(uid){
   var c=byId(uid)||byId(PANEL_UID); if(!c)return;
   c.unlocked=true; audit(c,"outcome","Claim unlocked for editing","","");
@@ -9360,6 +9656,12 @@ function stampHtml(c){
   if(c.pp) bits+='<button class="btn sm" onclick="stageJump(\'pplegs\',\''+esc(c.uid)+'\')">Open the Pre &amp; Post claim card →</button>';
   else if(!c.ppNone) bits+='<button class="btn line sm" onclick="noPrePost(\''+esc(c.uid)+'\');drawPanel();">Skip Pre &amp; Post</button>'
                          +'<button class="btn sm" onclick="startPrePost(\''+esc(c.uid)+'\')">Start Pre &amp; Post</button>';
+  /* 21 Dec: once "no pre/post" was answered - by the user or by an old migration that
+     answered it for 405 claims - there was no way back, and no claim in the book could
+     ever open a leg. Saying no is a decision, not a cage. */
+  else bits+='<button class="btn line sm" onclick="undoNoPrePost(\''+esc(c.uid)+'\')" '
+      +'title="This claim is marked as having no pre or post claim. Press this if one has come in.">'
+      +'+ There is a pre &amp; post claim after all</button>';
   if(c.rb) bits+='<button class="btn line sm" onclick="stageJump(\'balance\',\''+esc(c.uid)+'\')">Open the Balance claim card →</button>';
   return '<div class="stampwrap '+kind+'">'
    +'<div class="stamp">'+esc(lab)+'</div>'
@@ -9564,12 +9866,13 @@ function escBandsHtml(rc,e,at){
  if(ls.length)h+='<div class="lnhad">Already recorded here: '+esc(escRungLine(e,st.id))+'</div>';
  /* the warnings that belong to THIS rung, not floating above the whole ladder */
  if(escDrifting(rc))
-   h+='<div class="lnwarn"><b>'+(e.extensions||0)+((e.extensions||0)===1?"st":((e.extensions||0)===2?"nd":"rd"))
+   h+='<div class="lnwarn"><b>'+(e.extensions||0)+((function(n){ var t=n%10,h=n%100;
+  return (t===1&&h!==11)?"st":((t===2&&h!==12)?"nd":((t===3&&h!==13)?"rd":"th")); })(e.extensions||0))
     +' extension \u00b7 '+escAge(rc)+' days since the insurer\u2019s decision</b> \u2014 on Monish\u2019s review list.</div>';
  var ow=escOmbWindow(rc);
  if(ow&&ow.warn)
    h+='<div class="lnwarn bad">The Ombudsman window closes about a year after the insurer\u2019s final reply '
-    +'\u2014 roughly '+ow.daysLeft+' days left.</div>';
+    +'\u2014 '+(ow.closed?('it closed '+ow.daysGone+' days ago.'):('roughly '+ow.daysLeft+' days left.'))+'</div>';
  h+='<div class="lnbtns">'
   +'<button class="btn sm" onclick="escOutcomeUI(\''+uid+'\')">\u270e Record what happened here</button>'
   +(st.id!=="ombudsman"?('<button class="btn line sm" onclick="escAdvanceUI(\''+uid+'\')">\u2192 Done \u2014 next rung</button>'):'')
@@ -9617,10 +9920,11 @@ function escLadderHtmlOld(c){
      +'</div></div>'; }).join("");
  var warn="";
  if(escDrifting(rc)) warn+='<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">'
-   +'<b>'+(e.extensions||0)+((e.extensions||0)===1?"st":((e.extensions||0)===2?"nd":"rd"))+' extension · '+escAge(rc)+' days since the insurer’s decision</b> — on Monish’s review list.</div>';
+   +'<b>'+(e.extensions||0)+((function(n){ var t=n%10,h=n%100;
+  return (t===1&&h!==11)?"st":((t===2&&h!==12)?"nd":((t===3&&h!==13)?"rd":"th")); })(e.extensions||0))+' extension · '+escAge(rc)+' days since the insurer’s decision</b> — on Monish’s review list.</div>';
  var ow=escOmbWindow(rc);
  if(ow&&ow.warn) warn+='<div class="gatebox" style="background:#fdecec;border-color:#f6c9c9;color:#991b1b">'
-   +'The Ombudsman window closes about a year after the insurer’s final reply — roughly '+ow.daysLeft+' days left.</div>';
+   +'The Ombudsman window closes about a year after the insurer’s final reply — '+(ow.closed?('it closed '+ow.daysGone+' days ago.'):('roughly '+ow.daysLeft+' days left.'))+'</div>';
  var acts='<div class="subadd">';
  /* the outcome can be recorded at ANY rung, whether or not it is time to move on */
  acts+='<button onclick="escOutcomeUI(\''+rc.uid+'\')">✎ Record what happened here</button>';
@@ -9715,6 +10019,93 @@ function escSkipUI(uid){ var c=byId(uid); if(!c||!isAdmin())return;
  var why=prompt("Skipping a step needs a reason:",""); if(!why)return;
  escAdvance(c,"SKIPPED: "+why); save(); drawPanel(); render(); toast("⏭ Step skipped"); }
 
+
+/* =====================================================================================
+   ESCALATION, RUNG BY RUNG  (option 3, 21 December 2026)
+     "it's so clutter when we reach to the escalation point ... make section wise grievance,
+      IRDAI, ombudsman ... and optional social media should be segmented on its own"
+
+   One card per rung. What was filed, when, what they said, the clock on it, and the two
+   fields that belong to THAT rung inside it - not in a run of rows at the bottom where
+   nothing says which rung they describe. The social post sits below the ladder, outside it.
+   ===================================================================================== */
+/* which of the eight ladder rungs a DISPUTE_ITEM belongs to */
+var RUNG_ITEMS={
+ grievance:["m_insGrievance"],
+ file_grv :["m_insGrievance"],
+ irdai    :["m_igms"],
+ file_irdai:["m_igms"],
+ ombudsman:["m_ombudsman"],
+ finish   :["m_ombudsman"]
+};
+/* the three rungs a human actually files at, in order, with the ladder ids that mean them */
+var ESC_RUNGS=[
+ {k:"recon",    n:"Reconsideration with the insurer", ids:["recon"],              item:null},
+ {k:"grievance",n:"Rung 1 \u2014 the insurer\u2019s Grievance cell", ids:["file_grv","grievance"], item:"m_insGrievance"},
+ {k:"irdai",    n:"Rung 2 \u2014 IRDAI / Bima Bharosa", ids:["file_irdai","irdai"], item:"m_igms"},
+ {k:"ombudsman",n:"Rung 3 \u2014 the Insurance Ombudsman", ids:["path","finish","ombudsman"], item:"m_ombudsman"}
+];
+function escItemByKey(k){ for(var i=0;i<DISPUTE_ITEMS.length;i++)if(DISPUTE_ITEMS[i].k===k)return DISPUTE_ITEMS[i]; return null; }
+/* where the ladder stands, as one of the four cards above */
+function escRungState(c,r){
+ var e=null; try{ e=escOf(c); }catch(x){}
+ if(!e||!e.stage)return "ahead";
+ var at=ladderIndex(e.stage);
+ var mine=r.ids.map(ladderIndex).filter(function(i){ return i>=0; });
+ if(!mine.length)return "ahead";
+ var last=Math.max.apply(null,mine), first=Math.min.apply(null,mine);
+ if(at>last)return "done";
+ if(at>=first)return "now";
+ return "ahead"; }
+/* what was recorded at this rung, in the firm's own words */
+function escRungSaid(c,r){
+ var e=null; try{ e=escOf(c); }catch(x){}
+ if(!e||!e.log)return null;
+ var hit=null;
+ e.log.forEach(function(L){ if(r.ids.indexOf(L.stage)>=0&&L.outcome)hit=L; });
+ if(hit)return hit;
+ var any=null; e.log.forEach(function(L){ if(r.ids.indexOf(L.stage)>=0)any=L; });
+ return any; }
+function escRungCardsHtml(c){
+ var e=null; try{ e=escOf(c); }catch(x){}
+ var due=null; try{ due=escDue(c); }catch(x){}
+ var h='';
+ ESC_RUNGS.forEach(function(r){
+   var st=escRungState(c,r), said=escRungSaid(c,r);
+   var it=r.item?escItemByKey(r.item):null;
+   var mark=(st==="done")?"\u2713":((st==="now")?"\u25cf":String(ESC_RUNGS.indexOf(r)));
+   /* the clock, but only on the rung the claim is standing at */
+   var clk='';
+   if(st==="now"&&due&&due.due){
+     var cls=due.overdue?"bad":(due.days<=2?"warn":"ok");
+     clk='<span class="clkpill '+cls+'">'+(due.overdue
+        ?("overdue by "+Math.abs(due.calDays)+" day"+(Math.abs(due.calDays)===1?"":"s"))
+        :(due.days+(due.working?" working":"")+" day"+(due.days===1?"":"s")+" left"))+'</span>'; }
+   else if(st==="done")clk='<span class="clkpill ok">done</span>';
+   else if(st==="ahead")clk='<span class="clkpill mut">not yet</span>';
+   var sub='';
+   if(said){
+     sub=(said.on?("Filed "+esc(said.on)):"")
+       +(said.outcome?(" \u00b7 "+esc(said.outcome)):"")
+       +((said.settled!=null)?(" \u00b7 got "+money(num(said.settled))):"");
+     if(said.note&&!said.outcome)sub=esc(said.note); }
+   else if(st==="ahead")sub="Opens once the rung above has had its time.";
+   else if(st==="now")sub="Standing here now.";
+   h+='<div class="rung '+st+'"><div class="rh"><div class="rn">'+mark+'</div>'
+     +'<div class="rt"><div class="t">'+esc(r.n)+'</div>'
+     +(sub?('<div class="s">'+sub+'</div>'):'')+'</div>'+clk+'</div>';
+   /* the rung's own fields, inside the rung */
+   if(it){
+     h+='<div class="rb2">'+itemHtml(c,it)+'</div>'; }
+   h+='</div>'; });
+ return h; }
+/* the one thing that is not a rung */
+function escOffLadderHtml(c){
+ var it=escItemByKey("m_social"); if(!it)return "";
+ return '<div class="offlad"><div class="h">Off the ladder \u2014 only if they have behaved badly</div>'
+  +itemHtml(c,it)
+  +'<div class="note">Not a rung, and no clock. It sits outside the ladder so it is never '
+  +'mistaken for a step the claim has to pass through.</div></div>'; }
 function disputeSectionHtml(c){ var onBoardDispute=(c.lifecycle==="active"&&hasDisputeOutcome(c)); var show=(c.lifecycle==="ombudsman")||onBoardDispute; if(!show)return ""; var st=DISPUTE_STAGE;
  var foot="";
  if(onBoardDispute){ foot='<div class="gatebox" style="background:#fff4e2;border-color:#fcd9a3;color:#9a3412">Exhaust the insurer’s Grievance cell first. If the amount is recovered, mark the claim <b>Settled</b> above. If the insurer finally refuses, file with the Ombudsman.</div><div class="subadd">'+'<button onclick="moveDispute(\''+c.uid+'\')">⚖ Move to Ombudsman tab</button></div>'; }
@@ -9738,7 +10129,24 @@ function disputeSectionHtml(c){ var onBoardDispute=(c.lifecycle==="active"&&hasD
      +(num(c.d.legitDed)?(' \u2212 '+money(num(c.d.legitDed))+' accepted as fair'):'')+'</div>'
      +(_auto?'':'<div class="subadd"><button onclick="clearRecoverableOverride()" style="background:#eee;color:#444">\u21ba Back to automatic</button></div>')
      +'</div>'; }
- return '<div class="stage'+openCls+'"><div class="shead" onclick="togDom(this)"><div class="ico">'+st.ico+'</div><div><div class="t">Escalation</div><div class="sm">'+(escOf(c)?esc(ladderStage(escOf(c).stage).name)+' \u00b7 five-stage ladder':'Reconsideration \u2192 Grievance \u2192 IRDAI \u2192 Ombudsman')+'</div></div><div class="caret">\u25b8</div></div><div class="sbody">'+LAD+'<div style="margin-top:9px;border-top:1px dashed var(--line);padding-top:7px">'+st.items.map(function(it){return itemHtml(c,it);}).join("")+'</div>'+foot+'</div></div>'; }
+ /* 21 Dec: the five fields used to be one unnamed run of rows under a dashed line, which is
+    what made this screen read as clutter. stageItemsHtml() renders them as named sections
+    with their own counters, one per rung, with the optional item on its own at the end. */
+ var e0=escOf(c);
+ var clockItem=escItemByKey("d_firstComm");
+ var sub=e0?(esc(ladderStage(e0.stage).name)+' \u00b7 rung '+(ladderIndex(e0.stage)+1)+' of '+LADDER.length)
+          :'Reconsideration \u2192 Grievance \u2192 IRDAI \u2192 Ombudsman';
+ return '<div class="stage'+openCls+'"><div class="shead" onclick="togDom(this)"><div class="ico">'+st.ico+'</div><div><div class="t">Escalation</div><div class="sm">'+sub+'</div></div><div class="caret">\u25b8</div></div><div class="sbody">'+LAD
+  +'<div class="escrec">'
+  +(clockItem?('<div class="escday"><div class="escdayh">Where the clock starts</div>'
+      +itemHtml(c,clockItem)
+      +'<div class="note">Every window below is counted from this date.</div></div>'):'')
+  +'<div class="escrech">The ladder, rung by rung</div>'
+  +'<div class="escrecs">What was filed, when, and what they said \u2014 each one inside the rung '
+  +'it belongs to.</div>'
+  +escRungCardsHtml(c)
+  +escOffLadderHtml(c)
+  +'</div>'+foot+'</div></div>'; }
 /* ===== PHASE B — the full tracker-field editor, grouped by the schema =====
    Fields are addressed by index (PANEL_FIELDS) so names containing
    apostrophes or ampersands — "Send: Do's & Don'ts" — can never break the markup. */
@@ -9916,7 +10324,7 @@ function ckGroup(c,it){
  else h+='<button class="mz" title="Not applicable" onclick="ckMore(\''+it.k+'\')">\u22ef</button>';
  return h;
 }
-function setCheck(k,v){ var c=curLeg(); var old=c.d[k]||""; undoPush(c,(findItem(k)||{}).label||k); c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
+function setCheck(k,v){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; undoPush(c,(findItem(k)||{}).label||k); c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
 /* ITEM 19 - a paper belongs to the step that asks for it, not only to a drawer at the bottom.
    Any step carrying file:"Name" gets its own link slot, right there in the chain. */
 /* ---------- a document on EVERY step (Monish, 15 Dec) ----------
@@ -10166,9 +10574,13 @@ function confirmZeroSettlement(c){
  return confirm("Amount Settled ₹0 — has the insurer rejected this claim?\n\n"+
   "Yes  — the claim is recorded as Rejected. Add the reason under Insurer Response.\n"+
   "No   — the figure is left blank until the insurer's answer arrives."); }
-var MONEY_FIELDS={lodged:1,settled:1,legitDed:1,recoverable:1,initAmt:1,notPayable:1,recovered:1};
+/* 21 Dec: this list used to cover seven fields. The six benefit and pre/post money
+   fields were not on it, so a minus sign went straight in. */
+var MONEY_FIELDS={lodged:1,settled:1,legitDed:1,recoverable:1,initAmt:1,notPayable:1,recovered:1,
+ estAmt:1,d_pplodged:1,d_bfcap:1,d_bfused:1,d_bfcost:1,admEst:0};
 /* typing a figure into Wrongly Deducted pins it - the tool stops recalculating that claim */
-function setRecoverable(v){ var c=curLeg(); if(!c)return;
+function setRecoverable(v){
+ if(num(v)!=null&&num(v)<0){ toast("\u26a0 Amounts cannot be negative"); drawPanel(); return; } var c=curLeg(); if(!c)return;
  var n=num(v);
  undoPush(c,"wrongly deducted");
  var old=c.d.recoverable;
@@ -10233,7 +10645,7 @@ function syncClaimFact(c,k,v){
  if(def.top&&c[def.top]!==v){ c[def.top]=v; n++; }
  return n; }
 
-function setData(k,v,type){ var c=curLeg(); var old=c.d[k]==null?"":c.d[k];
+function setData(k,v,type){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]==null?"":c.d[k];
  if(type==="num"&&v!==""&&MONEY_FIELDS[k]){
    var nv=num(v);
    /* CD-010: no claim is for a negative amount */
@@ -10253,7 +10665,7 @@ function setData(k,v,type){ var c=curLeg(); var old=c.d[k]==null?"":c.d[k];
  /* and the pre/post figure opens its own leg */
  if(k==="d_pplodged"){ try{ if(syncPrePostFromSubmission(realClaim(c)))toast("\u2713 Pre & post leg opened with "+money(num(v))); }catch(e){} }
  if(k==="lodged"||k==="settled")recompute(c); save(); drawPanel(); scheduleRender(); }
-function setMile(k,on){ var c=curLeg(); var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
+function setMile(k,on){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
 /* CD-008: this undoes two completed steps. It used to leave only a remark,
    so the reversal was invisible in the claim history. */
 function markDeficient(){ var c=byId(PANEL_UID); if(!c)return;
@@ -10270,7 +10682,11 @@ function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
  return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
 function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
 function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
-function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg(); if(!cv)return; var c=realClaim(cv); var LBL={nm:"Name",id:"Claim & Intimation ID",ins:"Insurer",tpa:"TPA",route:"Route",resp:"Responsible staff",priority:"Priority",statusManual:"Status (manual override)",polLink:"Policy copy link"};
+function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg(); if(!cv)return; if(lockedOut(cv))return; var c=realClaim(cv);
+ /* the header and the chain are the same fact. Writing one and not the other left the
+    chain saying the ID was missing while the outcome gate said it was there. */
+ if(k==="id"){ try{ c.d.claimId=v; }catch(e){} }
+ var LBL={nm:"Name",id:"Claim & Intimation ID",ins:"Insurer",tpa:"TPA",route:"Route",resp:"Responsible staff",priority:"Priority",statusManual:"Status (manual override)",polLink:"Policy copy link"};
  if(k==="id"){
    /* CD-004: warn, never block — insurers do reissue numbers */
    var clash=idClash(c,v);
@@ -10310,14 +10726,24 @@ function queryHtml(c){ var body=(c.queries||[]).map(function(q,i){ var due=parse
    change now says what moved, from what, to what. */
 var QLBL={desc:"What the insurer asked",type:"Query type",dueBy:"Query reply-by date",status:"Query status"};
 function qTag(c,i){ var q=(c.queries||[])[i]; var d=(q&&q.desc)?(" — "+(""+q.desc).slice(0,40)):""; return "Query "+(i+1)+d; }
-function addQuery(){ var c=curLeg(); c.queries=c.queries||[];
- c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:"",status:"Open"});
- audit(c,"query","Query raised","","Query "+c.queries.length+" opened");
- save(); drawPanel(); scheduleRender(); toast("Query added — set the insurer's reply-by date"); }
-function removeQuery(i){ var c=curLeg(); var q=(c.queries||[])[i]||{};
+function addQuery(){ var c=curLeg(); if(lockedOut(c))return; c.queries=c.queries||[];
+ /* every query gets a deadline the moment it is raised, the same as one recorded
+    through the outcome form. Without it the claim said "query open" and ran no clock. */
+ var due=fmtDate(addCalendarDays(TODAY,RULES.queryTat||7));
+ c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:due,status:"Open"});
+ audit(c,"query","Query raised","","reply by "+due);
+ save(); drawPanel(); scheduleRender();
+ toast("Query added — reply by "+esc(due)+". Change the date if they gave another."); }
+function removeQuery(i){ var c=curLeg(); if(lockedOut(c))return;
+ /* the cards carry positional handlers, so deleting one while another is focused used to
+    fire against an index that no longer exists - and write a deletion into the audit trail
+    for a query that never existed. */
+ if(!c.queries||!c.queries[i])return;
+ var q=c.queries[i];
  audit(c,"query","Query deleted",(q.desc||"(no text)")+" · "+(q.status||"")+(q.dueBy?" · reply by "+q.dueBy:""),"");
  c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
-function setQuery(i,k,v){ var c=curLeg(); if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):"";
+function setQuery(i,k,v){ var c=curLeg(); if(lockedOut(c))return;
+ if(!c||!c.queries||!c.queries[i])return; if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):"";
  var old=c.queries[i]?c.queries[i][k]:"";
  var tag=qTag(c,i);
  c.queries[i][k]=v;
@@ -12339,8 +12765,11 @@ function dTile(id,label,count,amount,sub,color,backLab){ sub=tileSub(sub,amount)
     +'<div class="l">'+label+'</div><div class="hint">'+(backLab||"amount")+'</div>'
     +'</div>'
   +'</div>'
-  +'<button class="topen" onclick="event.stopPropagation();openTileScreen(\''+id+'\')" '
-  +'title="Open a section holding only these claims">Open →</button></div>'; }
+  +((typeof TILE_DEFS!=="undefined"&&TILE_DEFS[id])
+     ?('<button class="topen" onclick="event.stopPropagation();openTileScreen(\''+id+'\')" '
+       +'title="Open a section holding only these claims">Open →</button>')
+     :'')
+  +'</div>'; }
 /* a tile's own screen: its stats, a search box, then the cards */
 function tileStats(rows){
  var L=0,S=0,lg=0,ct=0,np=0,n=rows.length;
@@ -13062,7 +13491,9 @@ function refreshNotif(){ NALERTS=[]; CLAIMS.forEach(function(c){ deadlines(c).fo
 /* ---- Phase D: the alerts panel — the four things the tool watches daily ---- */
 function alertGroups(){
  var over=[],soon=[],silent=[],esc2=[];
- CLAIMS.forEach(function(c){
+ /* 21 Dec: this iterated CLAIMS, so the bell kept nagging about claims that had been
+    deleted. Every other list in the tool respects the trash. */
+ liveClaims().forEach(function(c){
   if(c.lifecycle==="settled")return;
   var d=nextDeadline(c);
   if(d&&!d.noAlert){ if(d.left<0)over.push({c:c,n:-d.left,lab:d.label,due:d.due}); else if(d.left<=RULES.dueSoonDays)soon.push({c:c,n:d.left,lab:d.label,due:d.due}); }
@@ -13083,7 +13514,7 @@ function alertGroups(){
          lab:(stg?stg.act:e.stage),stage:(stg?stg.name:e.stage)});
      }
      var ow=escOmbWindow(c);
-     if(ow)esc2.push({c:c,n:1.5e6,omb:true,lab:"Ombudsman window closes in about "+ow.daysLeft+" days"});
+     if(ow)esc2.push({c:c,n:1.5e6,omb:true,lab:(ow.closed?("Ombudsman window closed "+ow.daysGone+" days ago"):("Ombudsman window closes in about "+ow.daysLeft+" days"))});
      if(escDrifting(c))esc2.push({c:c,n:1.4e6,drift:true,lab:"This fight is drifting \u2014 on your review list"});
    }
   }
