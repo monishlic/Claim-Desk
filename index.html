@@ -29,14 +29,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <style>
 :root{
- --bg:#f5f6fb; --card:#ffffff; --ink:#1c2130; --mut:#6b7285; --line:#e7e9f2;
- --acc:#6d5cff; --acc2:#8b5cf6; --grad:linear-gradient(120deg,#6d5cff,#8b5cf6);
- --ok:#16a34a; --okbg:#e8f7ee; --warn:#d97706; --warnbg:#fff4e2; --bad:#dc2626; --badbg:#fdeaea;
- --info:#2563eb; --infobg:#e8f0fe; --pend:#64748b; --pendbg:#eef1f6;
- --shadow:0 1px 3px rgba(26,33,64,.06),0 6px 24px rgba(26,33,64,.06); --r:14px;
+ /*dup*/     ; /*dup*/       ; /*dup*/      ; /*dup*/      ; /*dup*/       ;
+ /*dup*/      ; /*dup*/       ; /*dup*/                                       ;
+ /*dup*/     ; /*dup*/       ; /*dup*/       ; /*dup*/         ; /*dup*/      ; /*dup*/        ;
+ /*dup*/       ; /*dup*/         ; /*dup*/       ; /*dup*/         ;
+ /*dup*/                                                            ; /*dup*/ ;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{/*dup*/                                                                                        ;/*dup*/             ;/*dup*/         ;/*dup*/         ;line-height:1.5;/*dup*/                           ;text-rendering:optimizeLegibility}
 h1,h2,h3,.mtitle{letter-spacing:-.021em}
 .card,.kpi,.ff,.fbcard{box-shadow:0 1px 2px rgba(26,33,64,.05),0 8px 24px rgba(26,33,64,.055)}
 .btn{letter-spacing:-.01em}
@@ -50,13 +50,13 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:16px}
 .brand small{display:block;font-weight:500;font-size:10.5px;color:var(--mut);letter-spacing:.3px}
 .topsp{flex:1}
-.bell{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;color:var(--mut)}
-.bell:hover{background:#f0eeff}
+.bell{position:relative;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px;/*dup*/         }
+.bell:hover{/*dup*/           }
 .bell .dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--bad);display:none}
 .bell.has .dot{display:block}
-.btn{background:var(--grad);color:#fff;font-weight:700;padding:9px 15px;border-radius:10px;font-size:13px;box-shadow:var(--shadow)}
-.btn.sm{padding:6px 11px;font-size:12px}
-.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn{/*dup*/               ;/*dup*/   ;/*dup*/        ;/*dup*/         ;/*dup*/           ;/*dup*/       ;box-shadow:var(--shadow)}
+.btn.sm{/*dup*/         ;/*dup*/       }
+.btn.line{/*dup*/        ;border:1px solid var(--line);/*dup*/         }
 .app{display:flex;min-height:100vh}
 /* ---------- the rail (Monish, 15 Dec) ----------
    The sidebar is now a 64px icon rail that opens to 244px on hover. It is position:FIXED and
@@ -70,15 +70,15 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    the lag Monish felt on 15 Dec, on a tool holding four claims. Clipping is a compositor
    job: no layout, no reflow of the page beside it. clip-path also clips hit-testing, so only
    the visible 64px reacts to the pointer, exactly as before. 244 - 180 = 64. */
-.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:244px;flex:none;
- background:var(--card);border-right:1px solid var(--line);height:100vh;
- display:flex;flex-direction:column;padding:14px 8px;overflow:hidden}
+.sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;/*dup*/    ;flex:none;
+ /*dup*/               ;/*dup*/                           ;height:100vh;
+ /*dup*/     ;/*dup*/              ;/*dup*/         ;/*dup*/        }
 /* the negative inset lets the drop shadow out: clip-path clips the element's own shadow too, so
    inset(0 0 0 0) would cut it off flush and the open rail would look pasted on */
 
 /* if clip-path is not available, fall back to the old behaviour rather than a 244px rail
    sitting permanently on top of the page */
-.main{margin-left:244px}
+.main{/*dup*/          }
 /* a scrollbar inside a 64px rail looks like a fault. The list is short; let it scroll silently. */
 .snav{scrollbar-width:none;-ms-overflow-style:none}
 .snav::-webkit-scrollbar{width:0;height:0}
@@ -90,29 +90,29 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .sidebar .sg{margin:12px 10px 4px}
 .snav button{position:relative;overflow:hidden}
 .snav button .ic{color:var(--c,var(--mut));font-size:15px}
-.snav button.on{background:var(--cbg,#f0eeff);color:var(--c,var(--acc))}
+.snav button.on{/*dup*/                      ;/*dup*/                  }
 .snav button.on .ic{color:var(--c,var(--acc))}
-.snav button.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
- border-radius:0 3px 3px 0;background:var(--c,var(--acc))}
-.snav button.on .bg{background:var(--c,var(--acc))}
-.sbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;padding:4px 6px 12px;border-bottom:1px solid var(--line);margin-bottom:8px}
-.sbrand small{display:block;font-weight:500;font-size:10px;color:var(--mut)}
-.sbrand .logo{width:36px;height:36px;flex:0 0 36px;border-radius:0;background:none;border:0;display:grid;place-items:center;padding:0}
-.snav{flex:1;overflow-y:auto}
-.snav .sg{font-size:10px;text-transform:uppercase;color:var(--mut);letter-spacing:.6px;margin:14px 10px 6px;font-weight:700}
-.snav button{display:flex;width:100%;gap:10px;padding:10px 11px;border-radius:10px;font-weight:700;font-size:13px;color:var(--ink);align-items:center;text-align:left;margin-bottom:2px}
-.snav button:hover{background:#f6f6fc}
-.snav button.on{background:#f0eeff;color:var(--acc)}
+.snav button.on::before{content:"";position:absolute;left:0;/*dup*/;/*dup*/   ;/*dup*/  ;
+ border-radius:0 3px 3px 0;/*dup*/                       }
+.snav button.on .bg{/*dup*/                       }
+.sbrand{/*dup*/     ;/*dup*/           ;/*dup*/ ;font-weight:800;font-size:15px;/*dup*/             ;/*dup*/                            ;margin-bottom:8px}
+.sbrand small{/*dup*/      ;/*dup*/        ;/*dup*/       ;/*dup*/         }
+.sbrand .logo{/*dup*/   ;/*dup*/    ;/*dup*/      ;/*dup*/        ;background:none;border:0;display:grid;place-items:center;padding:0}
+.snav{/*dup*/;/*dup*/        }
+.snav .sg{/*dup*/       ;text-transform:uppercase;/*dup*/         ;/*dup*/            ;/*dup*/             ;font-weight:700}
+.snav button{display:flex;width:100%;/*dup*/ ;/*dup*/          ;/*dup*/           ;/*dup*/        ;/*dup*/       ;/*dup*/         ;align-items:center;text-align:left;margin-bottom:2px}
+.snav button:hover{/*dup*/           }
+.snav button.on{/*dup*/           ;/*dup*/         }
 .snav button .ic{width:20px;text-align:center;flex:none}
 .snav button .lb{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.snav button .bg{font-size:11px;font-weight:800;background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 8px;min-width:22px;text-align:center}
-.snav button.on .bg{background:var(--acc);color:#fff}
-.snav button .bg.warn{background:#fff4e2;color:var(--warn)} .snav button .bg.bad{background:#fdeaea;color:var(--bad)}
-.sfoot{padding-top:10px;border-top:1px solid var(--line)}
-.sfoot .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 0}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.mtop{display:flex;align-items:center;gap:12px;height:58px;padding:0 22px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
-.mtitle{font-weight:800;font-size:18px}
+.snav button .bg{/*dup*/       ;/*dup*/        ;/*dup*/           ;/*dup*/         ;border-radius:20px;/*dup*/        ;/*dup*/       ;text-align:center}
+.snav button.on .bg{/*dup*/              ;/*dup*/   }
+.snav button .bg.warn{/*dup*/           ;/*dup*/          } .snav button .bg.bad{/*dup*/           ;/*dup*/         }
+.sfoot{padding-top:10px;/*dup*/                         }
+.sfoot .btn{display:flex;align-items:center;justify-content:center;gap:7px;/*dup*/       }
+.main{flex:1;/*dup*/    ;display:flex;flex-direction:column}
+.mtop{display:flex;align-items:center;/*dup*/ ;/*dup*/    ;/*dup*/       ;/*dup*/               ;/*dup*/                            ;position:sticky;top:0;z-index:40}
+.mtitle{/*dup*/        ;/*dup*/       }
 .instbtn{display:none;align-items:center;gap:6px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font:800 12px/1 Inter,system-ui,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer}
 .instbtn:hover{background:#f3f1ff}
 .instbtn.on{display:inline-flex}
@@ -135,24 +135,29 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* ---- iOS segmented control: ONE connected track, not five separate buttons ----
    Monish: "the tabs are not looking good, we can make them more professional". A segmented
    control reads as one choice among several; five floating buttons read as five things to do. */
-.maintabs{display:inline-flex;gap:2px;padding:3px;margin:14px 0 0;background:#eceaf4;
- border-radius:11px;max-width:100%;overflow-x:auto}
-.maintabs button{padding:8px 15px;border-radius:9px;font-weight:650;font-size:13.5px;
- color:var(--mut);background:transparent;border:0;white-space:nowrap;letter-spacing:-.01em;
+.maintabs{/*dup*/            ;/*dup*/;/*dup*/    ;/*dup*/        ;/*dup*/           ;
+ /*dup*/           ;max-width:100%;/*dup*/        }
+.maintabs button{/*dup*/         ;/*dup*/          ;/*dup*/        ;/*dup*/         ;
+ /*dup*/         ;/*dup*/               ;/*dup*/ ;/*dup*/           ;letter-spacing:-.01em;
  transition:background .16s,color .16s,box-shadow .16s}
-.maintabs button:hover{color:var(--ink)}
-.maintabs button.on{background:var(--card);color:var(--ink);font-weight:750;
- box-shadow:0 1px 3px rgba(26,33,64,.14),0 0 0 .5px rgba(26,33,64,.04)}
-.maintabs button .cnt{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;
- color:var(--mut)}
-.maintabs button.on .cnt{color:var(--sec,var(--acc))}
-.subtabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 2px}
+.maintabs button:hover{/*dup*/         }
+.maintabs button.on{/*dup*/               ;/*dup*/         ;/*dup*/        ;
+ /*dup*/                                                              }
+.maintabs button .cnt{display:inline-block;/*dup*/        ;/*dup*/       ;/*dup*/        ;
+ /*dup*/         }
+.maintabs button.on .cnt{/*dup*/                    }
+/* 22 Dec - F-011. Was: display:flex;overflow-x:auto. A flex item's min-width:auto plus
+   white-space:nowrap means a chip can never shrink, so the row could only scroll and cut
+   the last category off. Measured: it truncates the moment the chips exceed the box
+   (8 chips / 1004px in a 980px box). The number of chips depends on the book, so the
+   defect appears and disappears with the data. Wrapping removes the threshold entirely. */
+.subtabs{display:flex;flex-wrap:wrap;/*dup*/;overflow-x:visible;/*dup*/           }
 .subtabs button{padding:6px 13px;border-radius:20px;font-weight:600;font-size:12.5px;color:var(--mut);background:var(--card);border:1px solid var(--line);white-space:nowrap;transition:.14s}
 .subtabs button:hover{border-color:#cfd3e4}
-.subtabs button.on{background:var(--secbg,#f0eeff);color:var(--sec,var(--acc));border-color:transparent;font-weight:750}
+.subtabs button.on{/*dup*/                        ;/*dup*/                    ;/*dup*/                 ;/*dup*/        }
 .subtabs button .cnt{margin-left:5px;font-size:11px;color:var(--mut)}
 .subtabs button.on .cnt{color:var(--acc)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));/*dup*/ ;/*dup*/      }
 .kpis>*{min-width:0}
 .kpi .n{overflow-wrap:anywhere}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow)}
@@ -163,7 +168,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .kpi.a .n{color:var(--acc)} .kpi.w .n{color:var(--warn)} .kpi.b .n{color:var(--bad)} .kpi.g .n{color:var(--ok)}
 .toolbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
 .search{flex:1;min-width:200px;position:relative}
-.search input{width:100%;padding:10px 12px 10px 34px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.search input{width:100%;/*dup*/                    ;/*dup*/                     ;/*dup*/           ;/*dup*/               }
 .search:before{content:"🔍";position:absolute;left:11px;top:9px;opacity:.5}
 .toolbar select{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .fcount{font-size:12px;color:var(--mut);font-weight:600;margin:0 0 12px;padding-left:2px}
@@ -184,23 +189,23 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    bottom-right at z-index 3. That is the overlap Monish photographed on 15 Dec.
    The bottom padding reserves the strip the button lives in, so text can never reach it. */
 .ftile{position:relative;perspective:1000px}
-.ftin{display:grid;position:relative;width:100%;min-height:104px;
+.ftin{display:grid;position:relative;width:100%;/*dup*/         ;
  transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d;cursor:pointer}
 .ftin.on{transform:rotateY(180deg)}
 .ff{grid-area:1/1;min-width:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
- padding:12px 14px 34px;box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:center}
+ padding:12px 14px 34px;box-shadow:var(--shadow);display:flex;flex-direction:column;/*dup*/               }
 .ff.back{transform:rotateY(180deg)}
-.ff .n{font-size:22px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}
-.ff .l{font-size:11.5px;font-weight:700;color:var(--mut);margin-top:3px;overflow-wrap:anywhere}
-.ff .hint{font-size:10px;color:var(--mut);opacity:.75;margin-top:5px;overflow-wrap:anywhere}
-.ftile .topen{position:absolute;right:9px;bottom:9px;z-index:3;border:1px solid var(--acc);
- background:#fff;color:var(--acc);font:800 11px/1 Inter,system-ui,sans-serif;
- padding:5px 9px;border-radius:7px;cursor:pointer}
-.ftile .topen:hover{background:var(--acc);color:#fff}
+.ff .n{/*dup*/       ;/*dup*/        ;/*dup*/        ;overflow-wrap:anywhere}
+.ff .l{/*dup*/         ;/*dup*/        ;/*dup*/         ;/*dup*/       ;overflow-wrap:anywhere}
+.ff .hint{/*dup*/       ;/*dup*/         ;/*dup*/    ;/*dup*/       ;overflow-wrap:anywhere}
+.ftile .topen{position:absolute;/*dup*/  ;/*dup*/   ;z-index:3;/*dup*/                    ;
+ /*dup*/        ;/*dup*/         ;font:800 11px/1 Inter,system-ui,sans-serif;
+ /*dup*/        ;/*dup*/          ;cursor:pointer}
+.ftile .topen:hover{/*dup*/              ;/*dup*/   }
 /* the plain KPI cards share the row with the tiles, so they must agree on height and on the
    fact that long text wraps rather than spills */
-.kpis .kpi{min-height:104px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.kpis .kpi{/*dup*/         ;display:flex;flex-direction:column;justify-content:center;min-width:0}
 .kpis .kpi .n,.kpis .kpi .l{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){ .ftin{transition:none} }
 /* ---- section identity (Monish, 15 Dec) ----
@@ -214,27 +219,19 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    hues, plus a soft off-canvas glow at the top right so the colour dissolves instead of ending.
    Saturation stays low on the page; the band is still the only strong surface. */
 .main{--sec:#6d5cff;--secbg:#f0eeff;--sec2:#8b5cf6;
- background:
-  radial-gradient(1400px 520px at 92% -180px,color-mix(in srgb,var(--sec2) 20%,transparent),transparent 72%),
-  linear-gradient(180deg,
-    color-mix(in srgb,var(--sec) 12%,transparent) 0,
-    color-mix(in srgb,var(--sec2) 7%,transparent) 260px,
-    color-mix(in srgb,var(--sec) 3%,transparent) 460px,
-    transparent 620px)}
-.band{position:relative;overflow:hidden;border-radius:16px;margin:14px 0 4px;padding:17px 20px;
- color:#fff;background:
-  radial-gradient(120% 180% at 100% 0,rgba(255,255,255,.22),transparent 58%),
-  linear-gradient(118deg,var(--sec) 0,color-mix(in srgb,var(--sec) 45%,var(--sec2)) 46%,var(--sec2) 100%);
- box-shadow:0 10px 30px color-mix(in srgb,var(--sec) 32%,transparent)}
+ /*dup*/                                                                                                                                                                                                                                                                                                                                         }
+.band{position:relative;overflow:hidden;/*dup*/           ;/*dup*/          ;/*dup*/          ;
+ color:#fff;/*dup*/                                                                                                                                                                                            ;
+ /*dup*/                                                             }
 .band::after{content:"";position:absolute;right:-50px;top:-80px;width:230px;height:230px;
  border-radius:50%;background:rgba(255,255,255,.09)}
 /* each tile carries a whisper of the section's colour so a row of cards is not seven white boxes */
 .ff{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
 .kpis .kpi{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
-.band h1{font-size:21px;font-weight:750;letter-spacing:-.02em;margin:0 0 3px}
-.band p{font-size:12.5px;line-height:1.5;opacity:.9;margin:0;max-width:62ch}
+.band h1{/*dup*/       ;/*dup*/        ;/*dup*/              ;margin:0 0 3px}
+.band p{/*dup*/         ;line-height:1.5;/*dup*/   ;margin:0;max-width:62ch}
 .band .fig{position:absolute;right:22px;top:50%;transform:translateY(-50%);text-align:right}
-.band .fig b{display:block;font-size:30px;font-weight:780;letter-spacing:-.02em;line-height:1}
+.band .fig b{display:block;/*dup*/       ;/*dup*/        ;letter-spacing:-.02em;line-height:1}
 .band .fig span{font-size:10.5px;font-weight:700;opacity:.82;letter-spacing:.3px;text-transform:uppercase}
 @media(max-width:760px){ .band .fig{position:static;transform:none;text-align:left;margin-top:9px} }
 
@@ -279,26 +276,26 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .panel.locked .pbody .stampwrap,.panel.locked .pbody .stampwrap *{pointer-events:auto;opacity:1}
 
 /* ---- one active copy, mirrors elsewhere (18 Dec) ---- */
-.card.mirror{opacity:.78;background:#fbfbfe;border-style:dashed}
-.card.mirror:hover{opacity:1}
-.card.mirror .c3next{background:#f4f4f8}
+.card.mirror{/*dup*/    ;/*dup*/           ;/*dup*/            }
+.card.mirror:hover{/*dup*/  }
+.card.mirror .c3next{/*dup*/           }
 .mirrorbar{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 18px;font-size:10.5px;
- font-weight:700;color:var(--mut);background:#f1f0f7;border-bottom:1px solid var(--line)}
-.mirrorbar b{color:var(--sec)}
-.mirrorbar .go{margin-left:auto;color:var(--sec);font-weight:800}
+ /*dup*/        ;/*dup*/         ;/*dup*/           ;/*dup*/                            }
+.mirrorbar b{/*dup*/         }
+.mirrorbar .go{/*dup*/         ;/*dup*/         ;/*dup*/        }
 
 /* ---- colour by route and line of business (18 Dec) ----
    "all look same whether they are in cashless whether they are in reimbursement". The left edge
    and a wash across the identity column now say what kind of claim it is before you read a word. */
-.card.rt-cash   { --rt:#2563eb; --rtbg:#e8f0fe; }
-.card.rt-reimb  { --rt:#0d9488; --rtbg:#e6f2f0; }
-.card.rt-motor  { --rt:#ea580c; --rtbg:#ffedd5; }
-.card.rt-fire   { --rt:#dc2626; --rtbg:#fdeaea; }
-.card.rt-marine { --rt:#0369a1; --rtbg:#e0f2fe; }
-.card.rt-benefit{ --rt:#7c3aed; --rtbg:#f3eeff; }
-.card.rt-travel { --rt:#0891b2; --rtbg:#e0f7fa; }
-.card[class*="rt-"] .c3who{background:linear-gradient(100deg,color-mix(in srgb,var(--rt) 9%,var(--card)) 0,var(--card) 72%)}
-.card[class*="rt-"] .barline{background:var(--rt)}
+.card.rt-cash   { /*dup*/     ; --rtbg:#e8f0fe; }
+.card.rt-reimb  { /*dup*/     ; --rtbg:#e6f2f0; }
+.card.rt-motor  { /*dup*/     ; --rtbg:#ffedd5; }
+.card.rt-fire   { /*dup*/     ; --rtbg:#fdeaea; }
+.card.rt-marine { /*dup*/     ; --rtbg:#e0f2fe; }
+.card.rt-benefit{ /*dup*/     ; --rtbg:#f3eeff; }
+.card.rt-travel { /*dup*/     ; --rtbg:#e0f7fa; }
+.card[class*="rt-"] .c3who{/*dup*/                                                                                         }
+.card[class*="rt-"] .barline{/*dup*/             }
 .card.c3 .routebadge.cash{background:#e8f0fe;color:#1d4ed8}
 .card.c3 .routebadge.reimb{background:#e6f2f0;color:#0f766e}
 
@@ -339,7 +336,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .who .av.me{outline:2px solid var(--acc);outline-offset:1px}
 .who .wl{font-size:11px;color:var(--mut);font-weight:700;line-height:1}
 @media(max-width:1100px){ .who .wl{display:none} }
-.subrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.subrow{/*dup*/     ;/*dup*/           ;/*dup*/ ;/*dup*/       ;justify-content:space-between}
 .subrow>.subtabs{flex:1 1 auto;min-width:0}
 .subrow>#viewsw{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .subrow .subtabs{flex:1;min-width:0}
@@ -422,7 +419,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    was dead. The colours stay; the behaviour comes back. */
 .sidebar{width:244px;clip-path:none;
  background:#0f172a!important;border-right:1px solid #1e293b!important;
- padding:0!important;color:#cbd5e1!important;
+ padding:0 0 70px!important;color:#cbd5e1!important;
  transition:width .18s cubic-bezier(.4,0,.2,1);
  display:flex;flex-direction:column;overflow:hidden}
 .main{margin-left:244px;transition:margin-left .18s cubic-bezier(.4,0,.2,1);min-width:0}
@@ -436,11 +433,11 @@ body.navmin .sidebar .uinfo{display:none}
 body.navmin .sidebar .snav button{justify-content:center;padding:9px 0}
 body.navmin .sidebar .sfoot{padding:0 10px 12px!important}
 body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!important}
-.sbrand{order:-2;background:transparent;color:#fff;margin:0!important;
+.sbrand{order:-2;background:transparent;/*dup*/   ;margin:0!important;
  padding:15px 14px 13px!important;border-bottom:1px solid #1e293b!important;
  display:flex;align-items:center;gap:10px}
 .sbrand div{font-weight:800;font-size:13.5px;letter-spacing:-.01em;line-height:1.25}
-.sbrand small{display:block;color:#7c8aa5;font-size:9.5px;font-weight:600;margin-top:1px}
+.sbrand small{display:block;/*dup*/      ;font-size:9.5px;font-weight:600;margin-top:1px}
 .sbrand .logo{width:30px;height:30px;flex:0 0 30px;border-radius:8px;overflow:hidden}
 .sfoot{order:-1;padding:12px 12px 4px!important;border-top:0!important}
 .sfoot .btn{width:100%;background:rgba(255,255,255,.09)!important;color:#fff!important;
@@ -448,23 +445,24 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
  font-weight:700;font-size:12.5px;border-radius:9px;padding:9px 0!important}
 .sfoot .btn:hover{background:rgba(255,255,255,.16)!important}
 .snav{padding:2px 9px 10px;overflow-y:auto;flex:1 1 auto}
-.snav .sg{font-size:9px;letter-spacing:.8px;color:#5b6880!important;margin:13px 9px 4px!important}
+.snav .sg{/*dup*/      ;/*dup*/            ;color:#8292a6!important;margin:13px 9px 4px!important}
 .snav button{color:#c3cddd!important;font-size:12.5px;padding:7px 10px!important;
- border-radius:8px;gap:11px;font-weight:600}
+ /*dup*/          ;gap:11px;/*dup*/        }
 .snav button:hover{background:rgba(255,255,255,.07)!important;color:#fff!important}
 .snav button.on{background:rgba(255,255,255,.12)!important;color:#fff!important;font-weight:700}
-.snav button.on::before{background:var(--acc)}
+.snav button.on::before{/*dup*/              }
 .snav button .ic{opacity:.92}
 /* the mockup shows plain counts on the rail, not filled pills */
-.snav button .bg{background:transparent!important;color:#64748b!important;font-size:11px;
- font-weight:700;padding:0!important;min-width:0}
-.snav button.on .bg{background:transparent!important;color:#cbd5e1!important}
-.snav button .bg.bad{color:#f87171!important}
+.snav button .bg{background:transparent!important;color:#8292a6!important;font-size:11px;
+ /*dup*/        ;padding:0!important;min-width:0}
+.snav button.on .bg{background:transparent!important;color:#ffffff!important}
+.snav button .bg.bad{color:#fca5a5!important}
+.snav button.on .bg.bad{color:#ffffff!important}
 .userchip{margin:4px 10px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
- border-radius:10px;padding:9px 11px}
-.userchip .av{background:var(--acc);color:#fff}
-.userchip .un{color:#e2e8f0} .userchip .lo{color:#8b98b0;cursor:pointer}
-.userchip .lo:hover{color:#e2e8f0}
+ border-radius:10px;/*dup*/         }
+.userchip .av{/*dup*/              ;/*dup*/   }
+.userchip .un{color:#e2e8f0} .userchip .lo{/*dup*/      ;/*dup*/       }
+.userchip .lo:hover{/*dup*/      }
 @media(max-width:1000px){
  /* it slides in over the page instead of vanishing with nothing in its place */
  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:140;clip-path:none;
@@ -483,18 +481,18 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .sbrand{cursor:pointer}
 
 /* --- top bar --- */
-.mtop{height:56px;gap:14px;background:var(--card);border-bottom:1px solid var(--line)}
-.mtitle{font-size:15px;font-weight:800;letter-spacing:-.01em;flex:none}
+.mtop{/*dup*/    ;/*dup*/ ;/*dup*/               ;/*dup*/                            }
+.mtitle{/*dup*/       ;/*dup*/        ;letter-spacing:-.01em;flex:none}
 /* the search is the main thing in this bar. Without a floor it collapsed to sixty pixels the
    moment the live pills had anything to say. */
-.topsearch{flex:1 1 380px;min-width:240px;max-width:560px;position:relative;display:flex;align-items:center}
-.topsearch input{width:100%;border:1px solid var(--line);border-radius:10px;background:#f7f8fc;
- padding:8px 70px 8px 32px;font-size:12.5px;color:var(--ink);outline:none}
+.topsearch{/*dup*/       ;min-width:240px;/*dup*/        ;position:relative;/*dup*/     ;/*dup*/           }
+.topsearch input{width:100%;/*dup*/                     ;border-radius:10px;/*dup*/           ;
+ padding:8px 70px 8px 32px;/*dup*/         ;/*dup*/         ;/*dup*/     }
 .topsearch input:focus{background:var(--card);border-color:var(--acc);
  box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 14%,transparent)}
-.topsearch .mag{position:absolute;left:11px;font-size:12px;opacity:.5;pointer-events:none}
-.topsearch kbd{position:absolute;right:9px;font:700 10px/1 ui-monospace,monospace;background:#eef1f6;
- border:1px solid var(--line);border-radius:5px;padding:3px 6px;color:var(--mut);pointer-events:none}
+.topsearch .mag{position:absolute;left:11px;/*dup*/       ;opacity:.5;pointer-events:none}
+.topsearch kbd{position:absolute;right:9px;/*dup*/                               ;/*dup*/           ;
+ /*dup*/                     ;/*dup*/          ;/*dup*/        ;/*dup*/         ;pointer-events:none}
 .livepills{display:flex;gap:6px;flex:0 1 auto;min-width:0;overflow:hidden}
 @media(max-width:1280px){ .livepills{display:none} }
 /* the breadcrumb already names the screen - the mockup has no second copy of it beside */
@@ -521,13 +519,13 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 
 /* --- stage tabs as an underline row --- */
 .maintabs{background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
- border-radius:0!important;padding:0!important;margin:14px 0 0!important;gap:2px}
+ border-radius:0!important;padding:0!important;margin:14px 0 0!important;/*dup*/}
 .maintabs button{background:transparent!important;border:0!important;border-radius:0!important;
- padding:11px 14px!important;color:var(--mut);font-weight:700;font-size:13px;
- border-bottom:2px solid transparent!important;flex:0 1 auto}
+ padding:11px 14px!important;/*dup*/         ;/*dup*/        ;/*dup*/       ;
+ border-bottom:2px solid transparent!important;/*dup*/      }
 .maintabs button:hover{color:var(--ink);background:#f7f8fc!important}
 .maintabs button.on{color:var(--acc)!important;background:transparent!important;
- border-bottom-color:var(--acc)!important;font-weight:800}
+ border-bottom-color:var(--acc)!important;/*dup*/        }
 .maintabs button .cnt{background:#eef1f6;color:var(--mut);border-radius:20px;padding:1px 7px;
  font-size:10.5px;font-weight:800;margin-left:6px}
 .maintabs button.on .cnt{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
@@ -535,37 +533,37 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 /* --- the filter row --- */
 /* 22 Dec: the view switch and the density switch sat on top of the stage tabs with
    nothing between them. They get their own clear space on the right. */
-.subrow{align-items:center;margin:14px 0 6px;gap:16px;row-gap:10px}
+.subrow{/*dup*/           ;margin:14px 0 6px;/*dup*/ ;row-gap:10px}
 .subrow .viewsw,.subrow .densw{flex:0 0 auto}
 @media(max-width:1000px){ .subrow{flex-direction:column;align-items:stretch}
  .subrow>#viewsw{justify-content:flex-start} }
-.subtabs{padding:0!important;gap:7px}
+.subtabs{padding:0!important;/*dup*/}
 .subtabs button{border-radius:20px;padding:5px 12px;font-size:12px;background:var(--card);border:1px solid var(--line)}
-.subtabs button.on{background:color-mix(in srgb,var(--acc) 11%,var(--card));color:var(--acc);
- border-color:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:800}
+.subtabs button.on{/*dup*/                                                 ;/*dup*/         ;
+ /*dup*/                                                   ;/*dup*/        }
 
 /* --- the tiles --- */
-.kpis{gap:11px}
+.kpis{/*dup*/ }
 .ftile{min-height:0}
 .ftin{min-height:92px}
 .ff{padding:12px 14px 12px!important;border-radius:12px!important;justify-content:flex-start!important}
-.ff .n{font-size:24px;letter-spacing:-.03em;line-height:1.05}
-.ff .l{font-size:11px;font-weight:700;margin-top:2px;color:var(--ink)}
-.ff .hint{font-size:10.5px;margin-top:2px;opacity:1;color:var(--mut)}
-.ftile .topen{opacity:0;transition:opacity .14s;bottom:7px;right:7px;padding:3px 7px;font-size:10px}
+.ff .n{/*dup*/       ;/*dup*/              ;line-height:1.05}
+.ff .l{/*dup*/       ;/*dup*/        ;margin-top:2px;/*dup*/         }
+.ff .hint{/*dup*/         ;margin-top:2px;opacity:1;/*dup*/         }
+.ftile .topen{opacity:0;transition:opacity .14s;bottom:7px;right:7px;/*dup*/        ;font-size:10px}
 .ftile:hover .topen{opacity:1}
 .ftile.alert .ff{border-color:#f3e0c0;background:linear-gradient(170deg,#fffbf2 0,var(--card) 70%)}
 .ftile.alert .ff::after{content:"\26a0";position:absolute;top:10px;right:12px;font-size:11px;color:var(--warn)}
 .kpis .kpi{padding:12px 14px;border-radius:12px;min-height:92px}
 /* ---- the claim row, built to the 18 Dec mockup ---- */
-.card.c3{padding:0;overflow:hidden;border-radius:14px}
+.card.c3{padding:0;/*dup*/        ;/*dup*/           }
 .c3grid{display:grid;align-items:stretch}
 /* the columns and their breakpoints are set once, at the very end of the stylesheet, after the
    theme - see "the claim row's grid, re-asserted after the theme". Putting them here does not
    work: the theme block sits between here and the end and has overridden them before. */
 
 /* WHO */
-.c3who{padding:14px 16px 13px 18px;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.c3who{/*dup*/                    ;min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .c3top{display:flex;align-items:flex-start;gap:11px}
 .c3who .av{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
  font-weight:800;font-size:12.5px;color:#fff;background:var(--rt,var(--acc));letter-spacing:.5px}
@@ -582,9 +580,9 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .idline .routebadge.reimb{background:#e6f2f0;color:#0f766e}
 .idmeta{font-size:11.5px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card.c3 .chips{display:flex;flex-wrap:wrap;gap:5px}
-.card.c3 .chips span{font-size:10.5px;font-weight:700;color:var(--mut);background:#f5f6fa;
- border:1px solid var(--line);border-radius:7px;padding:2px 8px;max-width:100%;
- overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.c3 .chips span{font-size:10.5px;/*dup*/        ;/*dup*/         ;/*dup*/           ;
+ /*dup*/                     ;/*dup*/          ;/*dup*/        ;max-width:100%;
+ /*dup*/        ;/*dup*/               ;/*dup*/           }
 .card.c3 .chips span.m{color:var(--ink)}
 
 /* PROGRESS */
@@ -609,16 +607,16 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .spills .sp.more{background:transparent;border-style:dashed}
 
 /* MONEY */
-.c3mid{padding:14px 16px;border-left:1px solid var(--line);min-width:0;
+.c3mid{/*dup*/          ;/*dup*/                          ;min-width:0;
  display:flex;flex-direction:column;gap:8px;justify-content:center}
-.card.c3 .money{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
- border:1px solid var(--line);border-radius:11px;overflow:hidden}
-.card.c3 .money .cel{background:var(--card);padding:9px 10px;min-width:0}
-.card.c3 .money .cel b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.c3 .money{/*dup*/     ;/*dup*/                            ;/*dup*/;/*dup*/               ;
+ /*dup*/                     ;/*dup*/           ;/*dup*/        }
+.card.c3 .money .cel{/*dup*/               ;/*dup*/         ;/*dup*/    }
+.card.c3 .money .cel b{display:block;/*dup*/         ;/*dup*/        ;/*dup*/              ;
+ /*dup*/           ;/*dup*/        ;/*dup*/               }
 /* label on top, figure under it, the recovery share on its own line - the mockup's order */
-.card.c3 .money .cel span{display:block;font-size:9.5px;font-weight:700;color:var(--mut);
- letter-spacing:.2px;margin-bottom:2px}
+.card.c3 .money .cel span{display:block;/*dup*/        ;font-weight:700;/*dup*/         ;
+ /*dup*/            ;margin-bottom:2px}
 .card.c3 .money .cel i{display:block;font-style:normal;font-size:10px;font-weight:800;
  color:var(--ok);margin-top:1px}
 .card.c3 .money .cel.bad i{color:var(--bad)}
@@ -632,7 +630,7 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .xrow b.ok{color:var(--ok)} .xrow b.bad{color:var(--bad)}
 
 /* NEXT */
-.c3next{background:#fafbff;border-left:1px solid var(--line);padding:13px 15px;min-width:0;
+.c3next{/*dup*/           ;/*dup*/                          ;/*dup*/          ;/*dup*/    ;
  display:flex;flex-direction:column;justify-content:center;gap:6px}
 .duebadge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:10.5px;
  font-weight:800;border-radius:7px;padding:3px 9px;white-space:nowrap}
@@ -665,7 +663,7 @@ body.dens-compact .c3next .act{-webkit-line-clamp:2}
 .card.rt-ci     { --rt:#be123c; } .card.rt-group  { --rt:#4f46e5; }
 .card.rt-other  { --rt:#64748b; }
 .card[class*="rt-"] .barline{background:var(--rt)}
-.card[class*="rt-"] .c3who{background:linear-gradient(100deg,color-mix(in srgb,var(--rt) 7%,var(--card)) 0,var(--card) 68%)}
+.card[class*="rt-"] .c3who{/*dup*/                                                                                         }
 
 /* one active copy, mirrors elsewhere */
 .card.mirror{opacity:.78;background:#fbfbfe;border-style:dashed}
@@ -708,15 +706,15 @@ body.dens-compact .c3next .act{-webkit-line-clamp:2}
    the right. Monish, 18 Dec: the stage icon was being clipped out of sight - the label had no
    min-width of its own, so on the longest tab the text pushed the icon past the overflow edge.
    The icon is now a fixed-width flex item that cannot be squeezed, and only the label ellipses. */
-.maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
-.maintabs::-webkit-scrollbar{height:0}
-.maintabs button{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;
- gap:6px;white-space:nowrap;overflow:hidden;padding-left:10px;padding-right:10px}
-.maintabs button .sic{flex:0 0 auto;margin:0;font-size:13px;line-height:1;opacity:.9}
-.maintabs button .lbt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.maintabs{/*dup*/     ;/*dup*/   ;/*dup*/         ;/*dup*/        ;/*dup*/             ;/*dup*/}
+.maintabs::-webkit-scrollbar{/*dup*/ }
+.maintabs button{/*dup*/   ;min-width:0;/*dup*/     ;/*dup*/           ;/*dup*/               ;
+ /*dup*/;/*dup*/           ;overflow:hidden;padding-left:10px;padding-right:10px}
+.maintabs button .sic{/*dup*/      ;margin:0;/*dup*/       ;/*dup*/      ;/*dup*/   }
+.maintabs button .lbt{/*dup*/      ;min-width:0;/*dup*/        ;/*dup*/               }
 .maintabs button .cnt{flex:0 0 auto}
 @media(max-width:1250px){ .maintabs{flex-wrap:wrap} .maintabs button{flex:1 1 190px} }
-.maintabs button .sic{margin-right:6px;opacity:.85}
+.maintabs button .sic{margin-right:6px;/*dup*/    }
 .stagetiles{margin:12px 0 2px}
 /* where a claim moved on to - shown on the CLOSED card, one click to follow it */
 .movenote{display:flex;align-items:center;gap:8px;margin-top:7px;padding:6px 9px;border-radius:9px;
@@ -773,13 +771,13 @@ body.dens-compact .c3next .act{-webkit-line-clamp:2}
 .wbrow.on{background:var(--secbg,#f0eeff)}
 .wbrow .sp{flex:0 0 3px;align-self:stretch;border-radius:3px;background:var(--acc)}
 .wbrow .wbmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.wbrow .wbnm{font-weight:750;font-size:13.5px;letter-spacing:-.01em;overflow:hidden;
- text-overflow:ellipsis;white-space:nowrap}
-.wbrow .wbsub{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wbrow .wbnm{font-weight:750;font-size:13.5px;letter-spacing:-.01em;/*dup*/        ;
+ text-overflow:ellipsis;/*dup*/           }
+.wbrow .wbsub{/*dup*/       ;color:var(--mut);/*dup*/        ;text-overflow:ellipsis;/*dup*/           }
 .wbrow .pill{flex:0 0 auto;font-size:10px;padding:2px 7px}
 .wbwork{flex:1;min-width:0}
 /* the same #panel element, placed inline instead of sliding in from the right */
-.panel.inline{position:static;width:auto;height:auto;max-height:calc(100vh - 230px);
+.panel.inline{position:static;width:auto;height:auto;/*dup*/                       ;
  transform:none;box-shadow:var(--shadow);border:1px solid var(--line);border-radius:var(--r);
  overflow:hidden;z-index:auto}
 /* the hover face card - fixed, so the list can never move because of it */
@@ -841,36 +839,36 @@ body.dens-standard .c3next{padding:11px 14px}
 .produce{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .produce .pl{width:100%;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 /* ---- the Desk ---- */
-.dkstrip{display:flex;gap:7px;margin:14px 0 14px;overflow-x:auto;padding-bottom:2px}
-.dkday{flex:1 1 0;min-width:62px;background:var(--card);border:1px solid var(--line);border-radius:12px;
- padding:9px 6px;text-align:center;box-shadow:var(--shadow)}
-.dkday .dw{display:block;font-size:9.5px;font-weight:800;color:var(--mut);letter-spacing:.5px;text-transform:uppercase}
-.dkday b{display:block;font-size:19px;font-weight:780;letter-spacing:-.02em;line-height:1.25}
-.dkday .dn{display:block;font-size:12.5px;font-weight:800;color:var(--mut)}
-.dkday .dl{display:block;font-size:9px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+.dkstrip{/*dup*/     ;/*dup*/;margin:14px 0 14px;overflow-x:auto;padding-bottom:2px}
+.dkday{flex:1 1 0;/*dup*/       ;/*dup*/               ;/*dup*/                     ;/*dup*/           ;
+ /*dup*/        ;/*dup*/          ;/*dup*/                 }
+.dkday .dw{display:block;/*dup*/        ;/*dup*/        ;/*dup*/         ;/*dup*/            ;/*dup*/                 }
+.dkday b{display:block;/*dup*/       ;/*dup*/        ;/*dup*/              ;/*dup*/         }
+.dkday .dn{display:block;/*dup*/         ;/*dup*/        ;/*dup*/         }
+.dkday .dl{display:block;/*dup*/      ;/*dup*/         ;text-transform:uppercase;letter-spacing:.4px}
 .dkday.past{opacity:.75}
 .dkday.past .dn{color:var(--ok)}
 .dkday.soon .dn{color:var(--warn)}
-.dkday.now{background:linear-gradient(140deg,var(--sec),var(--sec2));color:#fff;border-color:transparent;
- box-shadow:0 8px 22px color-mix(in srgb,var(--sec) 30%,transparent)}
+.dkday.now{/*dup*/                                                  ;color:#fff;/*dup*/                 ;
+ /*dup*/                                                            }
 .dkday.now .dw,.dkday.now .dn,.dkday.now .dl{color:#fff;opacity:.95}
-.dkcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 0 2px;margin-bottom:12px}
-.dkhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 16px 8px;border-bottom:1px solid var(--line)}
-.dkhead b{font-size:15px;letter-spacing:-.01em}
-.dkhead .dksub{font-size:11.5px;color:var(--mut)}
-.dkhead .dkfig{margin-left:auto;font-size:12px;font-weight:800;color:var(--bad)}
-.dkrow{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.dkcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:4px 0 2px;/*dup*/           }
+.dkhead{/*dup*/     ;/*dup*/             ;/*dup*/ ;/*dup*/       ;/*dup*/              ;/*dup*/                            }
+.dkhead b{/*dup*/       ;/*dup*/              }
+.dkhead .dksub{/*dup*/         ;/*dup*/         }
+.dkhead .dkfig{/*dup*/         ;/*dup*/       ;/*dup*/        ;/*dup*/         }
+.dkrow{/*dup*/     ;/*dup*/           ;/*dup*/ ;/*dup*/          ;/*dup*/                         }
 .dkrow:first-of-type{border-top:0}
-.dkno{flex:0 0 22px;height:22px;border-radius:50%;background:var(--secbg);color:var(--sec);
- display:grid;place-items:center;font-size:11px;font-weight:800}
-.dkmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.dknm{font-weight:750;font-size:13.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.dkact{font-size:12px;color:var(--mut);line-height:1.45}
-.dkright{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:1px}
+.dkno{/*dup*/      ;height:22px;border-radius:50%;background:var(--secbg);/*dup*/         ;
+ display:grid;place-items:center;/*dup*/       ;/*dup*/        }
+.dkmain{/*dup*/;/*dup*/    ;display:flex;flex-direction:column;gap:2px}
+.dknm{/*dup*/        ;/*dup*/         ;/*dup*/     ;/*dup*/           ;/*dup*/;/*dup*/       }
+.dkact{/*dup*/       ;/*dup*/         ;/*dup*/         }
+.dkright{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
 .dkright b{font-size:13.5px;font-weight:800}
-.dkright .od{font-size:11px;font-weight:800;color:var(--bad)}
-.dkright .du{font-size:11px;font-weight:800;color:var(--warn)}
-.dkbtn{flex:0 0 auto;display:flex;gap:6px}
+.dkright .od{font-size:11px;font-weight:800;/*dup*/         }
+.dkright .du{font-size:11px;font-weight:800;/*dup*/          }
+.dkbtn{/*dup*/      ;/*dup*/     ;/*dup*/}
 .dkempty{padding:16px;color:var(--mut);font-size:12.5px}
 .dkfold{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);
  background:var(--card);border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer;
@@ -930,7 +928,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .fbtn #filtN:empty{display:none}
 .filterpanel{display:none}
 .filterpanel.on{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;
- padding:12px 13px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+ padding:12px 13px;/*dup*/                     ;/*dup*/               ;/*dup*/               }
 .filterpanel .toolbar2{width:100%;margin:0}
 .board{padding-bottom:40px}
 .bcols{display:flex;gap:14px;align-items:flex-start}
@@ -955,7 +953,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .docrow .chip.off{opacity:.45;cursor:not-allowed}
 .dochint{font-size:10.5px;color:var(--mut);margin:3px 0 2px;padding-left:2px}
 /* ---- the assistant ball and the feedback sheet ---- */
-.fbball{position:fixed;right:22px;bottom:22px;z-index:120;width:48px;height:48px;border-radius:50%;
+.fbball{position:fixed;/*dup*/   ;/*dup*/    ;/*dup*/    ;width:48px;height:48px;border-radius:50%;
  border:0;cursor:pointer;background:var(--grad);color:#fff;font-size:17px;line-height:1;
  box-shadow:0 6px 22px rgba(109,92,255,.42);
  transition:transform .16s,box-shadow .16s,opacity .16s}
@@ -1013,8 +1011,8 @@ body.dens-standard .c3next{padding:11px 14px}
  .chead::after{content:"\25bc";position:absolute;right:2px;bottom:-3px;font-size:9px;color:var(--mut);opacity:.45}
  .card.peek .chead::after{content:"\25b2"}
 }
-.ring{--p:0;flex:none;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),#eceaf7 0);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--acc)}
-.ring i{background:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal}
+.ring{--p:0;flex:none;/*dup*/   ;/*dup*/    ;border-radius:50%;/*dup*/                                                          ;display:grid;place-items:center;font-size:11px;font-weight:800;/*dup*/         }
+.ring i{background:#fff;/*dup*/   ;/*dup*/    ;border-radius:50%;display:grid;place-items:center;font-style:normal}
 .cname{flex:1;min-width:0}
 .cname .nm{font-weight:800;font-size:15px;line-height:1.2;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .cname .nm:hover{color:var(--acc)}
@@ -1036,7 +1034,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .amt .v{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .amt .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .amt.lodged{background:#f4f1ff;border-color:#e4ddff} .amt.ded.has .v{color:var(--bad)}
 .metarow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding-left:10px}
-.chip{font-size:11px;background:#f3f4fa;border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--mut);font-weight:600}
+.chip{font-size:11px;/*dup*/           ;/*dup*/                     ;border-radius:8px;/*dup*/        ;/*dup*/         ;font-weight:600}
 .chip b{color:var(--ink);font-weight:700}
 .chip.pp{background:#f3eefe;border-color:#e6e2fb;color:var(--acc)}
 .chip.q{background:#fff4e2;border-color:#fcd9a3;color:var(--warn)}
@@ -1055,12 +1053,12 @@ body.dens-standard .c3next{padding:11px 14px}
 .cact .reopen{background:#eef1f6;color:var(--mut)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mut)} .empty .big{font-size:40px;margin-bottom:10px}
 .scrim{position:fixed;inset:0;background:rgba(20,22,40,.42);backdrop-filter:blur(2px);z-index:100;display:none} .scrim.on{display:block}
-.panel{position:fixed;top:0;right:0;height:100%;width:min(52vw,980px);min-width:min(100%,560px);background:var(--bg);z-index:101;box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
-.pctx2{padding:11px 16px;border-bottom:1px solid var(--line);background:var(--card)}
-.pctx2 .amts{display:flex;gap:8px;margin:0 0 8px}
-.pctx2 .amts .a{flex:1;min-width:0;background:#f7f7fb;border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(52vw,980px);min-width:min(100%,560px);/*dup*/             ;z-index:101;/*dup*/                                ;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
+.pctx2{/*dup*/          ;/*dup*/                            ;/*dup*/               }
+.pctx2 .amts{/*dup*/     ;/*dup*/;margin:0 0 8px}
+.pctx2 .amts .a{flex:1;min-width:0;/*dup*/           ;/*dup*/                     ;/*dup*/           ;/*dup*/    ;text-align:center}
 .pctx2 .amts .a.ded.has{background:#fff5f5;border-color:#f6c9c9}
-.pctx2 .amts .a .v{font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pctx2 .amts .a.ded.has .v{color:var(--bad)} .pctx2 .amts .a .k{font-size:9px;color:var(--mut);margin-top:2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pctx2 .amts .a .v{/*dup*/        ;/*dup*/         ;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pctx2 .amts .a.ded.has .v{color:var(--bad)} .pctx2 .amts .a .k{/*dup*/      ;/*dup*/         ;/*dup*/       ;/*dup*/        ;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctx2 .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pctx2 .pz{background:#f0eeff;color:var(--acc);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
 /* Journey timeline (concept 1) */
 .tline{position:relative}
@@ -1126,7 +1124,7 @@ body.dens-standard .c3next{padding:11px 14px}
 /* the three-way switch: Cashless | Both | Remaining */
 .legcap{text-align:center;font-size:11.5px;color:var(--mut);margin:0 0 7px}
 .legcap b{color:var(--ink)}
-.legseg{display:flex;justify-content:center;gap:4px;background:#efeefb;border:1px solid #e3e0f6;border-radius:12px;padding:4px;margin:0 auto 15px;width:-moz-max-content;width:max-content;max-width:100%;flex-wrap:wrap}
+.legseg{display:flex;justify-content:center;gap:4px;background:#efeefb;border:1px solid #e3e0f6;border-radius:12px;padding:4px;margin:0 auto 15px;/*dup*/               ;width:max-content;max-width:100%;flex-wrap:wrap}
 .lsg{border:0;background:transparent;font:800 12px/1 Inter,system-ui,sans-serif;color:var(--mut);padding:9px 13px;border-radius:9px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:.14s}
 .lsg:hover{color:var(--ink)}
 .lsg.on{background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.10)}
@@ -1242,7 +1240,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .premarks .remhd{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px}
 .premarks .remlist{max-height:94px;overflow:auto;margin-bottom:7px}
 .premarks .cmt{margin:5px 0;padding:7px 9px}
-.phead{background:var(--card);border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:flex-start;gap:12px}
+.phead{/*dup*/               ;/*dup*/                            ;padding:14px 18px;display:flex;align-items:flex-start;gap:12px}
 .phead .x{font-size:22px;color:var(--mut);line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer;display:grid;place-items:center} .phead .x:hover{background:#f0eeff}
 .phead .shield{margin-left:auto;margin-right:4px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer;line-height:1} .phead .shield:hover{background:#f0eeff;border-color:#d9d2ff} .phead .shield.on{background:var(--grad);border-color:transparent}
 .covpanel{position:fixed;top:0;right:0;height:100%;width:min(430px,100%);background:var(--bg);z-index:102;box-shadow:-12px 0 36px rgba(20,22,40,.16);border-right:1px solid var(--line);transform:translateX(24px);opacity:0;pointer-events:none;transition:transform .2s,opacity .2s;display:flex;flex-direction:column}
@@ -1262,7 +1260,7 @@ body.dens-standard .c3next{padding:11px 14px}
 /* Monish, 17 Dec: "the whole scroll for the chain is in a small window... it hardly shows 3 to 4
    steps". The panel is now full height on every screen, and the chain itself is given real
    spacing instead of being packed. */
-.pbody{overflow:auto;overscroll-behavior:contain;padding:18px 22px 44px;flex:1}
+.pbody{overflow:auto;overscroll-behavior:contain;/*dup*/               ;flex:1}
 .pbody .stage{margin-bottom:12px}
 .pbody .shead{padding:13px 15px}
 .pbody .sbody{padding:4px 15px 14px}
@@ -1300,13 +1298,13 @@ body.dens-standard .c3next{padding:11px 14px}
 .shead .cv{margin-left:auto;font-size:11px;font-weight:700;color:var(--mut)}
 .sbody{padding:4px 14px 14px;display:none} .stage.open .sbody{display:block}
 .shead .caret{transition:transform .15s;color:var(--mut);margin-left:6px} .stage.open .caret{transform:rotate(90deg)}
-.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed var(--line)} .item:first-child{border-top:none}
-.item .lab{flex:1;font-size:13px;font-weight:600} .item .lab small{font-weight:500;color:var(--mut);font-size:11px} .item .st{font-size:14px}
-.ck{display:flex;gap:4px}
-.ck button{padding:4px 11px;border-radius:7px;border:1px solid var(--line);font-size:11px;font-weight:700;background:#fff;color:var(--mut);white-space:nowrap}
-.ck button.mz{padding:4px 7px;color:var(--mut)}
-.ck button.y.on{background:var(--okbg);border-color:var(--ok);color:var(--ok)} .ck button.n.on{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
-.ck button.p.on{background:var(--pendbg);border-color:var(--pend);color:var(--pend)} .ck button.na.on{background:#eef1f6;border-color:var(--pend);color:var(--pend)}
+.item{/*dup*/     ;/*dup*/           ;/*dup*/ ;padding:9px 0;border-top:1px dashed var(--line)} .item:first-child{border-top:none}
+.item .lab{/*dup*/;/*dup*/       ;font-weight:600} .item .lab small{font-weight:500;color:var(--mut);font-size:11px} .item .st{font-size:14px}
+.ck{/*dup*/     ;/*dup*/}
+.ck button{/*dup*/         ;/*dup*/          ;/*dup*/                     ;/*dup*/       ;/*dup*/        ;/*dup*/        ;/*dup*/         ;white-space:nowrap}
+.ck button.mz{/*dup*/        ;/*dup*/         }
+.ck button.y.on{/*dup*/               ;border-color:var(--ok);/*dup*/        } .ck button.n.on{/*dup*/                ;border-color:var(--bad);/*dup*/         }
+.ck button.p.on{/*dup*/                 ;border-color:var(--pend);/*dup*/          } .ck button.na.on{background:#eef1f6;border-color:var(--pend);color:var(--pend)}
 .sub{margin:4px 0 2px;padding:10px 12px;background:#faf9ff;border:1px solid #ece9fb;border-radius:11px}
 .sub .sl{font-size:11px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
 .subf{margin:7px 0}
@@ -1315,7 +1313,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .subf input,.subf select,.subf textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
 .iedit{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
 .milebtn{margin-top:8px;width:100%;padding:9px;border-radius:9px;font-weight:700;font-size:12.5px;background:var(--grad);color:#fff} .milebtn.undo{background:#f0eeff;color:var(--acc)} .milebtn[disabled]{opacity:.5;cursor:not-allowed}
-.gatebox{background:#fff7ed;border:1px solid #fed7aa;border-radius:11px;padding:11px 13px;margin-top:8px;font-size:12px;color:#9a3412}
+.gatebox{/*dup*/           ;/*dup*/                 ;border-radius:11px;/*dup*/          ;margin-top:8px;/*dup*/       ;/*dup*/      }
 .convbtn{width:100%;margin-top:10px;padding:9px;border-radius:9px;background:#fff4e2;border:1px solid #fcd9a3;color:#9a3412;font-weight:700;font-size:12px}
 .subcard,.qcard{background:#f7f6ff;border:1px solid #e6e2fb;border-radius:12px;padding:11px 12px;margin:8px 0}
 .qcard{background:#fff9f0;border-color:#f6dcae}
@@ -1352,7 +1350,7 @@ body.dens-standard .c3next{padding:11px 14px}
    box-shadow:0 -12px 40px rgba(20,22,40,.26);transition:transform .24s}
  .panel.on,.panel.split.on{transform:none}
  .covpanel{top:auto;bottom:0;left:0;right:0;width:100%;
-   height:86vh;height:86dvh;max-height:86vh;max-height:86dvh;
+   /*dup*/    ;height:86dvh;/*dup*/        ;max-height:86dvh;
    border-radius:18px 18px 0 0;border-right:0;transform:translateY(24px);
    box-shadow:0 -12px 36px rgba(20,22,40,.22)}
  .panel::before,.covpanel::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:4px;
@@ -1371,46 +1369,46 @@ body.dens-standard .c3next{padding:11px 14px}
 .logincard .lk{margin-top:14px;font-size:12.5px;color:var(--acc);cursor:pointer;font-weight:700}
 .logincard .msg{min-height:18px;margin-top:12px;font-size:12.5px;font-weight:600}
 .logincard .msg.err{color:var(--bad)} .logincard .msg.ok{color:var(--ok)}
-.userchip{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px;border-top:1px solid var(--line)}
+.userchip{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px;/*dup*/                         }
 .userchip .av{width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
-.userchip .un{font-weight:700;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .userchip .lo{font-size:11px;color:var(--mut);cursor:pointer;font-weight:700}
-</style>
-<style id="cd-theme-v2">
+.userchip .un{font-weight:700;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .userchip .lo{font-size:11px;/*dup*/         ;cursor:pointer;font-weight:700}
+
+
 
 :root {
-  --bg: #f4f6fb;
-  --card: #ffffff;
-  --ink: #0f172a;
-  --mut: #64748b;
-  --line: #e2e8f0;
-  --rail: #0f172a;
+  /*dup*/      ;
+  /*dup*/        ;
+  /*dup*/       ;
+  /*dup*/       ;
+  /*dup*/        ;</style>
+<style id="cd-theme-v2">  --rail: #0f172a;
   --rail-mut: #94a3b8;
   --rail-hover: rgba(255,255,255,.07);
-  --acc: #4f46e5;
+  /*dup*/       ;
   --acc2: #7c3aed;
   --grad: linear-gradient(125deg, #4f46e5 0%, #6d5cff 52%, #7c3aed 100%);
-  --ok: #15803d;    --okbg: #ecfdf5;
-  --warn: #b45309;  --warnbg: #fffbeb;
-  --bad: #b91c1c;   --badbg: #fef2f2;
+  /*dup*/      ;    --okbg: #ecfdf5;
+  /*dup*/        ;  --warnbg: #fffbeb;
+  /*dup*/       ;   --badbg: #fef2f2;
   --info: #1d4ed8;  --infobg: #eff6ff;
   --pend: #475569;  --pendbg: #f1f5f9;
   --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px -2px rgba(15,23,42,.05);
   --shadow-hover: 0 10px 28px -6px rgba(15,23,42,.12), 0 2px 6px rgba(15,23,42,.04);
-  --r: 14px;
+  /*dup*/  ;
 }
 
 body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  /*dup*/              ;
+  /*dup*/          ;
+  /*dup*/                                                                           ;
   font-size: 14px;
-  -webkit-font-smoothing: antialiased;
+  /*dup*/                            ;
 }
 
 /* ── Dark Navy Floating Icon Rail (zero layout shift on hover) ── */
 .sidebar {
-  background: linear-gradient(180deg, #0b1120 0%, #0f172a 100%);
-  border-right: 1px solid rgba(255,255,255,.06);
+  /*dup*/                                                      ;
+  /*dup*/                                      ;
   box-shadow: none;
 }
 .sidebar:hover,
@@ -1418,22 +1416,22 @@ body {
   box-shadow: 16px 0 44px rgba(2,6,23,.28);
 }
 .sbrand {
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  /*dup*/                                       ;
   color: #f8fafc;
 }
 .sbrand small { color: #94a3b8; }
-.snav .sg { color: #64748b; letter-spacing: .8px; font-size: 9.5px; }
+.snav .sg { /*dup*/       ; letter-spacing: .8px; font-size: 9.5px; }
 .snav button {
-  color: #cbd5e1;
+  /*dup*/       ;
   font-weight: 600;
   border-radius: 10px;
-  padding: 9px 11px;
+  /*dup*/          ;
   transition: background .15s, color .15s;
 }
-.snav button:hover { background: var(--rail-hover); color: #ffffff; }
+.snav button:hover { /*dup*/                      ; /*dup*/       ; }
 .snav button.on {
-  background: color-mix(in srgb, var(--c, #6366f1) 20%, transparent);
-  color: #ffffff;
+  /*dup*/                                                           ;
+  /*dup*/       ;
 }
 .snav button.on::before {
   background: var(--c, #818cf8);
@@ -1441,24 +1439,24 @@ body {
   top: 7px; bottom: 7px;
 }
 .snav button .bg {
-  background: rgba(255,255,255,.10);
-  color: #e2e8f0;
+  /*dup*/                          ;
+  /*dup*/       ;
   font-weight: 700;
 }
-.snav button.on .bg { background: var(--c, #6366f1); color: #fff; }
-.snav button .bg.bad { background: rgba(239,68,68,.22); color: #fca5a5; }
+.snav button.on .bg { /*dup*/                      ; /*dup*/    ; }
+.snav button .bg.bad { background: rgba(239,68,68,.22); /*dup*/       ; }
 .snav button .bg.warn { background: rgba(245,158,11,.22); color: #fcd34d; }
-.sfoot { border-top: 1px solid rgba(255,255,255,.08); }
+.sfoot { /*dup*/                                    ; }
 .userchip { border-top: 1px solid rgba(255,255,255,.08); color: #e2e8f0; }
 .userchip .lo { color: #94a3b8; }
 .userchip .lo:hover { color: #fff; }
 
 /* ── Sticky Top Header ── */
 .mtop {
-  background: rgba(255,255,255,.88);
+  /*dup*/                          ;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  /*dup*/                             ;
   height: 56px;
 }
 .mtitle { font-size: 17px; font-weight: 750; color: var(--ink); }
@@ -1467,10 +1465,7 @@ body {
 
 /* ── Subtle Section Wash & Deeper Hero Band ── */
 .main {
-  background:
-    radial-gradient(1200px 420px at 90% -140px, color-mix(in srgb, var(--sec2) 11%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--sec) 5%, transparent) 0, transparent 420px),
-    var(--bg);
+  /*dup*/                                                                                                                                                                                                                                        ;
 }
 .band {
   border-radius: 16px;
@@ -1490,26 +1485,26 @@ body {
 
 /* ── Refined Stage Tabs & Chips ── */
 .maintabs {
-  background: #e9edf5;
-  padding: 4px;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  /*dup*/            ;
+  /*dup*/     ;
+  /*dup*/            ;
+  /*dup*/                  ;
   margin-top: 12px;
 }
 .maintabs button {
-  padding: 8px 12px;
-  border-radius: 9px;
-  font-size: 13px;
-  font-weight: 600;
-  color: #475569;
+  /*dup*/          ;
+  /*dup*/           ;
+  /*dup*/        ;
+  /*dup*/         ;
+  /*dup*/       ;
 }
 .maintabs button.on {
-  background: #ffffff;
-  color: var(--ink);
+  /*dup*/            ;
+  /*dup*/          ;
   font-weight: 750;
   box-shadow: 0 2px 6px rgba(15,23,42,.08), 0 0 0 1px rgba(15,23,42,.04);
 }
-.subtabs { padding: 10px 0 4px; gap: 6px; }
+.subtabs { /*dup*/            ; gap: 6px; }
 .subtabs button {
   background: #fff;
   border: 1px solid var(--line);
@@ -1519,9 +1514,9 @@ body {
   color: #475569;
 }
 .subtabs button.on {
-  background: color-mix(in srgb, var(--sec) 10%, #ffffff);
-  color: var(--sec);
-  border-color: color-mix(in srgb, var(--sec) 30%, transparent);
+  /*dup*/                                                ;
+  /*dup*/          ;
+  /*dup*/                                                      ;
   font-weight: 750;
 }
 
@@ -1585,14 +1580,14 @@ body {
 /* ── Subtle, Structured C3 Claim Cards (all data preserved) ── */
 .card.c3 {
   background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  transition: border-color .16s, box-shadow .16s, transform .16s;
+  /*dup*/                      ;
+  /*dup*/            ;
+  /*dup*/                  ;
+  /*dup*/                                                       ;
 }
 .card.c3:hover {
-  border-color: color-mix(in srgb, var(--sec) 42%, var(--line));
-  box-shadow: var(--shadow-hover);
+  /*dup*/                                                      ;
+  /*dup*/                        ;
   transform: translateY(-1px);
 }
 .card.c3 .barline {
@@ -1621,8 +1616,8 @@ body {
   border: 1px solid #e2e8f0;
   background: #e2e8f0;
 }
-.card.c3 .money .cel { padding: 8px 11px; background: #fbfcfe; }
-.card.c3 .money .cel b { font-size: 14px; font-weight: 750; }
+.card.c3 .money .cel { /*dup*/          ; background: #fbfcfe; }
+.card.c3 .money .cel b { /*dup*/        ; font-weight: 750; }
 .card.c3 .money .cel span { font-size: 9px; color: #64748b; letter-spacing: .5px; }
 .card.c3 .chips span {
   background: #f8fafc;
@@ -1646,7 +1641,7 @@ body {
 .panel {
   background: #f8fafc;
   border-left: 1px solid var(--line);
-  box-shadow: -16px 0 48px rgba(15,23,42,.16);
+  /*dup*/                                    ;
 }
 .phead {
   background: #ffffff;
@@ -1658,17 +1653,17 @@ body {
   box-shadow: var(--shadow);
 }
 .dkday {
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
+  /*dup*/            ;
+  /*dup*/                      ;
+  /*dup*/                  ;
 }
 .dkday.now {
-  background: var(--grad);
-  box-shadow: 0 8px 22px -4px rgba(79,70,229,.38);
+  /*dup*/                ;
+  /*dup*/                                        ;
 }
 
-</style>
-<style id="cd-theme-v2-reconcile">
+
+
 /* The theme above is Gemini's, adopted on Monish's instruction of 18 Dec. Two of its rules undo
    work from 17-18 Dec, so they are re-asserted here - this block must stay AFTER the theme.
      1. it repaints every tile flat white, which erases the section tint
@@ -1677,16 +1672,9 @@ body {
 .ff{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
 .kpis .kpi{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
 .main{
- background:
-  radial-gradient(1400px 520px at 92% -180px,color-mix(in srgb,var(--sec2) 20%,transparent),transparent 72%),
-  linear-gradient(180deg,
-    color-mix(in srgb,var(--sec) 12%,transparent) 0,
-    color-mix(in srgb,var(--sec2) 7%,transparent) 260px,
-    color-mix(in srgb,var(--sec) 3%,transparent) 460px,
-    transparent 620px),
-  var(--bg)}
-/* A tab is as wide as its own name. Sharing the width seven ways clipped "Main Claim" and
-   "Cashless Balance" into "Main Cl…" - the row scrolls instead. */
+ /*dup*/                                                                                                                                                                                                                                                                                                                                                      }
+/* A tab is as wide as its own name. Sharing the width seven ways clipped "Main Claim" and</style>
+<style id="cd-theme-v2-reconcile">   "Cashless Balance" into "Main Cl…" - the row scrolls instead. */
 .maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
 .maintabs::-webkit-scrollbar{height:0}
 .maintabs button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
@@ -1792,19 +1780,19 @@ body.dens-compact .rowrem{margin:3px 0 0;padding:4px 8px;font-size:10.5px}
    SECTIONS INSIDE A STAGE  (18 Dec)
    "divide them in section very smoothly as the section should feel stages"
    ===================================================================== */
-.sgrp{border:1px solid var(--line);border-radius:11px;padding:4px 12px 8px;margin:0 0 10px;
- background:linear-gradient(170deg,#fbfcfe,var(--card) 70%)}
+.sgrp{/*dup*/                     ;/*dup*/           ;padding:4px 12px 8px;margin:0 0 10px;
+ /*dup*/                                                   }
 .sgrp:last-child{margin-bottom:2px}
 .sgrp.done{background:linear-gradient(170deg,#f6fbf8,var(--card) 70%);border-color:#dbeee4}
-.sgh{display:flex;align-items:center;gap:9px;padding:8px 0 7px;margin:0 0 2px;
- border-bottom:1px dashed var(--line)}
-.sgt{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.sgh{/*dup*/     ;/*dup*/           ;/*dup*/;/*dup*/          ;/*dup*/       ;
+ /*dup*/                             }
+.sgt{/*dup*/       ;/*dup*/        ;/*dup*/            ;/*dup*/                 ;/*dup*/         }
 .sgrp.done .sgt{color:#166534}
-.sgn{margin-left:auto;font-size:10px;font-weight:800;color:var(--mut);
+.sgn{/*dup*/         ;/*dup*/       ;/*dup*/        ;/*dup*/         ;
  background:#eef1f6;border-radius:20px;padding:2px 9px}
 .sgrp.done .sgn{background:var(--okbg);color:#166534}
-.sgrp .item{border-bottom:1px solid #f1f3f9}
-.sgrp .item:last-child{border-bottom:0}
+.sgrp .item{/*dup*/                        }
+.sgrp .item:last-child{/*dup*/        }
 /* an optional question is counted like the rest now, so it has to say it is optional */
 .optq{font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
  color:var(--mut);background:#eef1f6;border-radius:5px;padding:1px 6px;margin-left:6px;
@@ -1943,7 +1931,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
  display:flex;gap:14px;flex-wrap:wrap;background:var(--okbg);border:1px solid #b7ebcb;color:#166534}
 .inspsum.warn{background:#fff4e2;border-color:#fcd9a3;color:#9a3412}
 .inspsum.bad{background:#fdecec;border-color:#f6c9c9;color:#991b1b}
-.inspf{border:1px solid var(--line);border-left-width:3px;border-radius:0 10px 10px 0;
+.inspf{border:1px solid var(--line);/*dup*/              ;border-radius:0 10px 10px 0;
  padding:9px 13px;margin:0 0 8px;background:var(--card)}
 .inspf.stop{border-left-color:#dc2626;background:#fffbfb}
 .inspf.warn{border-left-color:#d97706;background:#fffdf7}
@@ -2017,16 +2005,16 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .binleft span{display:block;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:700}
 .binrow.soon .binleft b{color:#92400e} .binrow.gone .binleft b{color:#991b1b}
 .binacts{flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap}
-.btn.line.sm.danger{color:#991b1b;border-color:#f6c9c9}
+.btn.line.sm.danger{/*dup*/      ;/*dup*/             }
 .btn.line.sm.danger:hover{background:#fef2f2}
 .binempty{font-size:12.5px;color:var(--mut);padding:22px 4px;text-align:center;line-height:1.6}
 /* ---------- 22 Dec: the real selectors. A figure is never cut. ---------- */
 /* The money cells are .card.c3 .money .cel > b, not .amts .a .v - my earlier rules were
    aimed at a class the row does not use, which is why "\u20b91,62,..." survived three goes. */
-.card.c3 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.card.c3 .money{display:grid;/*dup*/                                      ;gap:6px}
 .card.c3 .money .cel{min-width:0;padding:8px 9px}
-.card.c3 .money .cel b{white-space:nowrap;overflow:visible;text-overflow:clip;
- font-size:clamp(11px,.95vw,14.5px);letter-spacing:-.03em}
+.card.c3 .money .cel b{white-space:nowrap;/*dup*/         ;/*dup*/           ;
+ /*dup*/                           ;letter-spacing:-.03em}
 .card.c3 .money .cel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card.c3 .xrows .xrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .card.c3 .xrows .xrow b{white-space:nowrap}
@@ -2080,7 +2068,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .jhero .jguide{color:#047857;opacity:.85}
 .jhero.soft .jguide{color:var(--warn-d);opacity:.85}
 /* a stat card with nothing in it does not shout an em dash the size of a number */
-.stc.mut .stv{font-size:15px;color:#94a3b8;font-weight:700;letter-spacing:-.01em}
+.stc.mut .stv{font-size:15px;/*dup*/      ;font-weight:700;letter-spacing:-.01em}
 .stc.mut .stv i{display:none}
 /* the pills row on a claim never runs under the buttons beside it */
 .panel .phead .pills{row-gap:6px}
@@ -2091,7 +2079,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .item .lab{flex:1 1 220px;min-width:0}
 .item .ck{flex:0 0 auto}
 /* the stage group header's count never touches its title */
-.sgh{gap:12px}
+.sgh{/*dup*/ }
 /* the day strip never produces a half card */
 .dkstrip{min-width:0}
 .dkday{min-width:0}
@@ -2114,7 +2102,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .stc.acc{background:linear-gradient(180deg,#faf9ff,#f5f3ff);border-color:var(--acc-b)}
 /* an attribute pill, coloured by what KIND of fact it carries */
 .pz.prog{background:var(--info-w);border-color:var(--info-b);color:var(--info-d)}
-.pz.ok{background:var(--ok-w);border-color:var(--ok-b);color:var(--ok-d)}
+.pz.ok{/*dup*/               ;/*dup*/                 ;/*dup*/          }
 .pz.ins{background:var(--info-w);border-color:var(--info-b);color:var(--info-d)}
 .pz.st-reject,.pz.st-dispute{background:var(--bad-w);border-color:var(--bad-b);color:var(--bad-d)}
 .pz.st-settled{background:var(--ok-w);border-color:var(--ok-b);color:var(--ok-d)}
@@ -2162,10 +2150,10 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
  scrollbar-width:none} .jspine::-webkit-scrollbar{display:none}
  .jsx{flex:0 0 auto;min-width:168px} .jsx .jlab i{display:none} }
 .jsx{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;font:inherit;cursor:pointer;
- border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;min-width:0;
+ border:1px solid var(--line);background:#fff;/*dup*/           ;/*dup*/         ;min-width:0;
  transition:border-color .13s,background .13s,box-shadow .13s}
 .jsx:hover{border-color:var(--acc)}
-.jsx.on{border-color:var(--acc);background:#faf9ff;box-shadow:0 0 0 2.5px rgba(109,74,255,.1)}
+.jsx.on{border-color:var(--acc);background:#faf9ff;/*dup*/                                   }
 .jsx.done{background:#fafdfb;border-color:#d8f0e4}
 .jsx.done.on{background:#f3fbf7}
 .jsx.lock{opacity:.58;cursor:default}
@@ -2190,7 +2178,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .jsx.today.on{border-color:var(--acc);background:#faf9ff}
 .jbody{min-width:0}
 .jbh{margin-bottom:10px}
-.jbt{font-size:16px;font-weight:800;letter-spacing:-.022em;line-height:1.3}
+.jbt{/*dup*/       ;font-weight:800;/*dup*/               ;line-height:1.3}
 .jbs{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:2px;max-width:66ch}
 /* Today */
 .jhero{border:1px solid #c7f0d8;background:linear-gradient(180deg,#f5fdf9,#eefbf3);
@@ -2460,9 +2448,8 @@ button.ladrow:hover{background:#eef2f7}
 @media(max-width:760px){
  .alist>.phead h1,#boardBand>.phead h1,#actionScreen>.phead h1{font-size:19px}
  .pbadge{white-space:normal} }
-</style>
 
-<style id="cd-theme-v3">
+
 /* =====================================================================================
    CLAIMS DESK — the enhanced skin (Monish, 22 December 2026)
 
@@ -2476,11 +2463,12 @@ button.ladrow:hover{background:#eef2f7}
    Desk no longer ranks that way.
    ===================================================================================== */
 :root{
- --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --card:#ffffff; --bg:#f1f5f9;
+ --ink:#0f172a; --mut:#5b6775; --line:#e2e8f0; --card:#ffffff; --bg:#f1f5f9;
  --acc:#6d4aff; --acc-d:#5b34e8; --acc-w:#f3f0ff; --acc-b:#ded5ff;
  --ok:#10b981; --ok-w:#ecfdf5; --ok-b:#a7f3d0; --ok-d:#047857;
- --warn:#f59e0b; --warn-w:#fffbeb; --warn-b:#fde68a; --warn-d:#92400e;
- --bad:#ef4444; --bad-w:#fef2f2; --bad-b:#fecaca; --bad-d:#991b1b;
+ --warn:#f59e0b; --warn-w:#fffbeb; --warn-b:#fde68a; --warn-d:#92400e;</style>
+
+<style id="cd-theme-v3"> --bad:#ef4444; --bad-w:#fef2f2; --bad-b:#fecaca; --bad-d:#991b1b;
  --info-w:#eff6ff; --info-b:#bfdbfe; --info-d:#1d4ed8;
  --r:12px; --r-lg:16px;
  --sh:0 1px 2px rgba(15,23,42,.04);
@@ -2492,7 +2480,7 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 
 /* ---------- 1. the sidebar ---------- */
 .sidebar .sbrand{display:flex;align-items:center;gap:11px;padding:16px 14px 14px!important}
-.sidebar .sbrand .logo img{width:34px;height:34px;border-radius:9px;display:block}
+.sidebar .sbrand .logo img{width:100%;height:100%;object-fit:contain;border-radius:9px;display:block}/* F-016, 24 Dec: was width/height:34px inside a 30px .logo box carrying overflow:hidden, so 4px was sliced off the brand mark on all 17 screens. The image now fills its own box. */
 .sidebar .sbrand div{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1.25}
 .sidebar .sbrand small{display:block;font-size:10.5px;font-weight:600;color:#94a3b8;
  letter-spacing:.01em;margin-top:1px}
@@ -2612,8 +2600,8 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 .dknm{font-size:14px;font-weight:800;letter-spacing:-.015em;display:flex;align-items:center;
  gap:8px;flex-wrap:wrap}
 .dkact{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:2px}
-.dkright{flex:0 0 auto;display:flex;align-items:center;gap:10px}
-.dkright>b{font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+/* .dkright: merged into the single declaration above - 22 Dec. The old rule set align-items:center on a column flex container, which centres the cross axis, i.e. horizontally. That is what left every rupee figure on its own left edge. */
+.dkright>b{font-size:14.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dkright .od,.dkright .du{font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 11px;
  border:1px solid;white-space:nowrap}
 .dkright .od{background:var(--bad-w);color:var(--bad-d);border-color:var(--bad-b)}
@@ -2715,10 +2703,314 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
  border-radius:var(--r-lg);padding:14px 16px}
 
 /* ---------- 14. tabs ---------- */
-.maintabs button,.subtabs button,.ptabs button{border-radius:999px;font-weight:700;font-size:12.5px;
+/* The group had also been supplying these three to .maintabs button. Stated
+   explicitly so that leaving the group changes nothing on screen. */
+.maintabs button{color:var(--mut);font-size:12.5px;font-weight:700}
+/* .maintabs button removed from this group on 25 Dec: the main tabs are an
+   underline row, not pills. It was only losing this fight because of
+   !important flags further up - the contradiction is now gone. */
+.subtabs button,.ptabs button{border-radius:999px;font-weight:700;font-size:12.5px;
  padding:7px 14px;border:1px solid transparent;background:transparent;color:var(--mut)}
-.maintabs button.on,.subtabs button.on{background:var(--acc-w);color:var(--acc-d);border-color:var(--acc-b)}
-.maintabs button:hover,.subtabs button:hover{color:var(--ink)}
+.subtabs button.on{background:var(--acc-w);color:var(--acc-d);border-color:var(--acc-b)}
+.subtabs button:hover{color:var(--ink)}
+
+
+/* F-011, the parent: .subrow lays the chip strip beside the view and density switches.
+   The chips are the navigation and must win the space; the switches wrap under them. */
+.subrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px}
+.subrow>.subtabs,.subrow>#subtabs{flex:1 1 420px;min-width:0}
+.subrow>.viewsw,.subrow>#viewsw{flex:0 0 auto;margin-left:auto}
+
+
+/* F-014: names the leg an instruction belongs to */
+.legtag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;
+ text-transform:uppercase;color:var(--mut);background:var(--bg);border:1px solid var(--line);
+ border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px;white-space:nowrap}
+
+
+/* =====================================================================
+   24 Dec - the claim panel becomes a centred pop-up (Monish's call, option 2).
+
+   Why this and not a wider slide-in: the slide-in was position:fixed with no</style>
+<style>   matching inset on .main (F-012), so 961px of main content sat underneath it
+   and every child container reported a width that was a lie. A centred sheet
+   has nothing underneath to reserve space for, so F-012, the Inspect-pane
+   collision below 926px and the order-pane 380px overlap all stop existing
+   rather than needing three separate corrections.
+
+   Desktop only. At <=700px the existing bottom-sheet rule still wins.</style>
+<style>   ===================================================================== */
+@media(min-width:701px){
+  :root{ --panel-w:min(1520px,94vw); --panel-h:min(940px,92vh); --panel-r:16px; }
+
+  .panel{
+    position:fixed; left:50%; top:50%; right:auto;</style>
+<style>    width:var(--panel-w); height:var(--panel-h);
+    min-width:0; max-width:94vw; max-height:92vh;
+    border-radius:var(--panel-r); border:1px solid var(--line);
+    box-shadow:0 30px 90px rgba(15,23,42,.38), 0 2px 10px rgba(15,23,42,.12);
+    transform:translate(-50%,-50%) scale(.985);
+    opacity:0; visibility:hidden; pointer-events:none;
+    transition:transform .19s cubic-bezier(.4,0,.2,1), opacity .16s linear, visibility 0s .2s;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .panel.on{
+    transform:translate(-50%,-50%) scale(1);
+    opacity:1; visibility:visible; pointer-events:auto;
+    transition:transform .19s cubic-bezier(.4,0,.2,1), opacity .16s linear, visibility 0s 0s;
+  }
+  /* the split view simply gets the same sheet - it was already the wider variant */
+  .panel.split{ width:var(--panel-w); }
+  /* rounded corners must not clip the header's own background */
+  .panel .phead{ border-radius:var(--panel-r) var(--panel-r) 0 0; }
+
+  /* a sheet needs a real scrim, not a hint of one */
+  .scrim{ background:rgba(15,23,42,.52); backdrop-filter:blur(3px); }
+
+  /* The two docked panes used to be positioned off the slide-in's left edge
+     (.insppane right:calc(min(52vw,980px)+14px), .orderpane right:600px).
+     Those anchors are meaningless now. Both dock to the sheet's own left edge
+     and sit above it, which is where "docked beside the chain" always meant. */
+  .insppane, .orderpane{
+    right:auto;
+    left:calc((100vw - var(--panel-w))/2 + 14px);
+    top:calc((100vh - var(--panel-h))/2 + 62px);
+    max-height:calc(var(--panel-h) - 88px);
+    z-index:122;
+  }
+  .insppane{ width:min(430px,30vw); }
+  .orderpane{ width:min(340px,26vw); }
+}
+/* F-007, second attempt. The first moved the ball from the Open button onto the
+   claim cards (measured: covered div.card.c3 by 40x48px at every width). Moving a
+   viewport-fixed element never fixes an overlay, because a full-bleed content area
+   has no empty corner - it only changes what gets covered. The fix is to RESERVE a
+   seat for it. The sidebar is the one column whose height the content does not use,
+   so it gets padding at its foot and the ball sits in that reserved space, covering
+   nothing. Same button, same feature, same behaviour. */
+.fbball{ right:auto; left:18px; bottom:16px; z-index:65; }
+/* below 1000px the sidebar slides off-canvas, so the content reserves the seat instead */
+@media(max-width:1000px){
+  .main{ padding-bottom:76px; }
+  .fbball{ left:16px; bottom:16px; }
+}
+
+
+/* =====================================================================
+   F-017 - 24 Dec. Measured in the real browser at 1526x686: 978 findings on
+   Board, 9 on Action Center. A rupee figure cut to "₹7,55,69…", a date cut to
+   "20-Dec-20…", and the fixed label "Claim amount" cut to "Claim amou…".
+
+   Cause: the 22 Dec rules that were meant to stop this were written for
+   .c3mid descendants (.c3mid .amt .v, .c3mid .dbox .v). The card actually
+   renders .amtrow and .datarow inside .cbin, so those rules have been applying
+   to nothing for two days. Same error as the earlier .amts .a .v attempt -
+   right intent, wrong ancestor. These target the component itself.
+
+   Rule: a figure, a date and a fixed label are never ellipsised. If the box is
+   too narrow the type shrinks, and if it is narrower still the boxes wrap onto
+   a second line. Nothing is ever silently cut, because a truncated number still
+   reads as a number.
+   ===================================================================== */
+.amtrow,.datarow{ flex-wrap:wrap; }</style>
+<style>.amt,.dbox{ flex:1 1 92px; min-width:92px; height:auto; min-height:50px; }
+.amt .v,.dbox .v{
+  overflow:visible; text-overflow:clip;
+  font-size:clamp(10.5px,.92vw,13.5px); letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;
+}
+.amt .k,.dbox .k{
+  overflow:visible; text-overflow:clip;
+  font-size:clamp(8.5px,.72vw,9.5px);
+}
+
+/* The insurer+policy line and the step line carry variable-length text, so they
+   cannot be guaranteed a width. Measured 48-81px lost on idmeta and 65-78px on
+   pgsub - enough to hide which policy a claim is on. They wrap to a second line
+   instead of hiding the end of the sentence. */
+.c3who .idmeta, .c3prog .pgsub{
+  white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; text-overflow:clip;
+}
+
+/* Workbench: the claim ID is how a claim is identified, and up to 74px of it was
+   being cut ("Star Health · CIR/20…"). The patient name was losing 15px. Both get
+   a second line only when they actually need one, so short rows do not grow. */
+.wbrow .wbsub{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; line-height:1.3; }
+.wbrow .wbnm{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; }
+
+/* Insights: 2px of a card escaping its own container. */
+.alist .dkcard{ /*dup*/    ; }
+
+
+/* =====================================================================
+   F-002 / F-018 - 25 Dec. The last 61 Board findings, measured: .c3mid > .money
+   overflowing by 2-17px with NO ellipsis - i.e. a rupee figure sliced with no
+   sign it was sliced.
+
+   Cause, finally: .card.c3 .money carries overflow:hidden (from its first of
+   three declarations, there to clip the rounded corners). Its cells carry
+   overflow:visible, so a long figure escapes the cell and is then clipped by
+   the parent - with the ellipsis switched off. The 22 Dec "fix" for truncation
+   re-introduced truncation, silently. This was logged as F-002 and never closed.
+
+   The real constraint: at 1526px the .c3mid column gives each of the three
+   money cells about 59px, and "₹15,28,735" needs about 80px at 14.5px type.
+   No font size solves that without becoming unreadable. So the grid stops
+   insisting on three columns and wraps instead - two cells of ~95px on one row,
+   the third below. The figure is always whole.
+   ===================================================================== */</style>
+<style>.card.c3 .money{
+  grid-template-columns:repeat(auto-fit,minmax(78px,1fr));
+  overflow:visible;
+}
+.card.c3 .money .cel b{
+  font-size:clamp(11px,.86vw,14.5px);
+  overflow:visible; text-overflow:clip;
+}
+
+/* Workbench: down from 74px to 3-7px, but still clipping the claim ID.
+   The sub line keeps its two-line allowance and loses the last few pixels of
+   letter-spacing rather than the last characters of the ID. */
+.wbrow .wbsub{ letter-spacing:-.01em; font-size:10.5px; }
+
+/* Insights: 2px of the card escaping its own container. */
+.alist .dkcard{ min-width:0; overflow-x:clip; }
+
+
+/* =====================================================================
+   F-019 - 25 Dec. The last 8 Board findings: hospital names and diagnoses in
+   .c3who .chips cut by 30-84px - "🏥 BHARATIYA AROGYA …", "🏥 P D HINDUJA NATIO…",
+   ": Acute Exacerbation…".
+
+   A chip is meant to be compact, so at first glance this looks like acceptable
+   truncation. It is not: the hospital and the diagnosis are how a claim is
+   recognised at a glance, and losing 84px of "BHARATIYA AROGYA NIDHI" leaves two
+   different hospitals looking identical on the Board. Same reasoning as the claim
+   ID on Workbench.
+
+   .chips already wraps, so the chip gets a second line of its own rather than the
+   card being made taller for every row. Short chips are untouched.
+   ===================================================================== */
+.card.c3 .chips span{
+  white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; text-overflow:clip;</style>
+<style>  line-height:1.32; word-break:break-word;
+}
+/* the Insights card was escaping its own container by 2px: the border sits
+   outside the content box unless the box accounts for it */
+#intel-behaviour, .alist .dkcard{ box-sizing:border-box; }
+.alist .dkcard>*{ min-width:0; max-width:100%; }
+</style>
+<style>
+/* =====================================================================
+   Accessibility, 25 Dec. The audit found exactly ONE :focus rule in the whole
+   stylesheet (.mpsearch:focus). Every other control falls back to the browser's
+   default ring, which on a dense UI over coloured backgrounds is easy to lose.
+   One visible, consistent focus ring, using :focus-visible so it appears for
+   keyboard users and not on mouse clicks. Nothing changes for mouse users.
+   ===================================================================== */
+:where(button,a[href],input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+  border-radius:inherit;
+}
+/* the dark sidebar needs a ring that reads against navy */
+.sidebar :where(button,a[href],[tabindex]):focus-visible{
+  outline:2px solid #ffffff;
+  outline-offset:1px;
+}
+</style>
+<style>
+/* Contrast, 25 Dec. Measured on the live DOM and checked independently:
+   --mut #64748b on --bg #f1f5f9 was 4.34:1 against the 4.5:1 AA requirement,
+   and the same grey on the navy sidebar was 3.75:1. The token is now #5b6775
+   (5.26:1); inside the sidebar the muted greys lift to #8292a6 (5.62:1).
+   Same hue, same visual weight, legible. */
+.sidebar .snav button .ic{opacity:1}
+</style>
+<style>
+/* =====================================================================
+   Contrast, 26 Dec. Measured on the live DOM and checked by hand:
+     --ok   #10b981 as text on white = 2.54:1   (needs 4.5:1)
+     --warn #f59e0b as text on white = 2.15:1
+     --bad  #ef4444 on its own tint  = 3.44:1
+   The design system ALREADY has the right colours - --ok-d #047857 is 5.48:1,
+   --warn-d 7.09:1, --bad-d 8.31:1. The bright tokens are for fills, dots and
+   borders; they were being used for TEXT. No new colour is invented here, and
+   the hue and hierarchy are unchanged - only the text tone is corrected.
+   One substitution, ~1,600 measured instances.
+   ===================================================================== */
+.c3grid .spills .sp.ok,
+.cbody .cbin .nextbox.ok .ar,
+.cbody .cbin .cact button.set,
+.card.c3 .money .cel.ok b,
+.alist .stcrow button.stc.mut .stv,
+.alist .stage .sbody > div,
+.stage .sbody > div > span            { color:var(--ok-d) }
+
+.itab td.warn,
+.alist .dkstrip .dkday.soon .dw,
+.alist .dkstrip .dkday.soon .dn       { color:var(--warn-d) }
+
+.alist .dkstrip .dkday.past .dw,
+.alist .dkstrip .dkday.past b,
+.alist .dkstrip .dkday.past .dn       { color:var(--mut) }
+
+/* near-misses: 4.30 and 4.01 against 4.5 - a small step, same hue */
+.pill.dispute                          { color:var(--warn-d) }
+.card.c3 .mirrorbar b,
+.card.c3 .mirrorbar .go                { color:var(--acc-d) }
+.kpis .ftile button.topen              { color:var(--acc-d) }
+
+/* the search glyph was 2.45:1 - it is an affordance, not decoration */
+.topsearch .mag                        { color:var(--mut) }
+</style>
+<style>
+/* the two status lines my earlier selector missed - both --ok on white at 2.54:1 */
+.alist .stage .sbody > div, .stage .sbody > div > span,
+.stage .sbody > div > b { color:var(--ok-d) }
+</style>
+<style>
+/* Final contrast pass, 26 Dec. Each measured on the live DOM; the design system's
+   own dark variants are used, so no new colour enters the palette. */
+.card.c3 .money .cel.ok i,
+.card.c3 .money .cel.ok b              { color:var(--ok-d) }      /* 2.47:1 x353 */
+.card.c3 .c3next .actsub.warn          { color:var(--warn-d) }    /* 2.08:1 x15  */
+.cbody .cbin .cact button.dis          { color:var(--bad-d) }     /* 4.30:1 x39  */
+/* REVERTED 26 Dec: .c3who .av is white on var(--rt,var(--acc)). White on the
+   accent is 5.15:1 and passes; the 3.74:1 readings were specific route tints.
+   Forcing --acc-d made dark purple sit on purple - 1.31:1, far worse than the
+   near-miss it replaced. The route tints are the thing to darken, not the text. */
+.phead .ptitle .pbadge b               { color:var(--acc-d) }     /* 3.07-4.38:1 */
+.alist .wlgrid button.wltile .wn       { color:var(--ink) }       /* 2.91:1      */
+.stage .sbody > div,
+.stage .sbody > div > span,
+.stage .sbody > div > div > div        { color:var(--ok-d) }      /* 2.54-3.03:1 */
+</style>
+<style>
+/* =====================================================================
+   26 Dec - the Remark button crushed between WhatsApp and Open.
+   The file's own comment already names the cause: "pushing Open to the right
+   edge is what chopped the Remark button beside it." Two rules have been
+   fighting over it ever since - .card.c3 .rowacts .op{margin-left:0} and
+   .c3next .rowacts .op{margin-left:auto}, equal specificity, source order
+   deciding. Settled here: the three buttons sit together and wrap as a group.
+   Nothing is pushed to an edge, so nothing gets squeezed against one.
+   ===================================================================== */
+.c3next .rowacts .op,
+.c3next .rowacts .btn.op,
+.card.c3 .rowacts .op          { margin-left:0 !important; }
+.c3next .rowacts,
+.card.c3 .rowacts              { display:flex; flex-wrap:wrap; gap:6px; row-gap:6px;
+                                 align-items:center; justify-content:flex-end; min-width:0; }
+.c3next .rowacts > *,
+.card.c3 .rowacts > *          { flex:0 0 auto; white-space:nowrap; }
+/* the Remark control is a labelled button, never the 24px icon box */
+.rowacts .rm                   { width:auto !important; min-width:0; height:auto !important;
+                                 padding:6px 10px; }
 </style>
 </head>
 <script>var APP_LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACKCAMAAABVe7KfAAABIFBMVEUAAAAeOYXz9/cSrnjWdwkPKXcftYTo8PGh5djk8fAtSJBUaqVc0avf7+6aq9Kt6OWosOHgiiNqk6+lqbLqq1o0x5au2tZka6b21Z9nqK2u2NR3eHr046yhr8t9fftVaJd68vB4jsRryKpo36+IlrhhpqJ35sSh5bYPGXKNmrehrclYbJvbpGDssGvrz6YUdXwA///ssacAAP9tn9JtmKWGl7wmp3P7xXeH0LqE07r/9n3u1a6GzbgzXp8ZWXc4sop//3//f38yzJp0ybD/AAcPoW6uqGfvdwn//wDVo2TbuIr5tPn/AP8A/3//f//ovIbiu4cqtKwA/wAaM24iIp45T4atZgrOjDsAfwA5UY85sIy+WQGpf2q6ii/OjDsqsH5bGyfTAAAAYHRSTlMA/Q78/Pn8YfCd/Pj35vUKCvzuC/b+pQnwCGUDCqMCZAP+pgublvwRDVlon50QnwMBDAEGWOQQ/53kAl9ZBvCbAgIFZQFRCQYBY1kEAQIClN8FAWIEZAeWAo5L8QgbeIVfcnHrAAAW/ElEQVR42sVcB2PbOM+mmciktizZkuWROHaGs3e6d6/j9r53f///X3wPQEmWR9q7jivvmjRDxCMQBB4AZIX4mCFpiC84WHr0BeXjf1sK+eVeX6qhP0wu8i8GwPZdy92WG/0vAmBDCqUblnWtxJexxI1IqMBqWIEtIvklFkCGANAoAITy75QcZY9OhehLWQCQpIFHG1kITJ97JNEMR05LYJEGwrC0giz7nO/e78swIueX5NgA+NzTjx8/hgbykW0DG36WZRenffnZdJ9NBSQHQew+9n38zWvS8FJsyMBx48C3oYNHYfjtZ5FPypf2MN5yXceJe9LWXmet2emsdbyxLYfaAgT3MKXXf/TpbVLKqVBqfydwLcusu9LNNR741NG2tPknTny42VN44NNCgL3B7fo6diyr4ViNa1ummkUXCNYYQQPDarhBsKnkpwxScgP/yf0AknlYrg/9r80PIBi6s19Q2BbJxztIeUYfkvCcjMxplNMHy/LXPH2qYvMrUJLjAlBWLMMH4yjYhiTTg+FhXoPAlUJ7pf5nCFKhYqMCp0EGOZQcsD9QEd/A3ZXGL20yvUapgACSvLWlQbtxuFX8kkO2cEhcgYU/n/wl5jQqhMtIkTHJYTATjxEopTvL8teacE1BpSZAcLUvYYp7ysjO/wwGRJgk64uLM3J3Q3IsUm67dfGNYF/6zaUFIADeQ7npOiUCUtYWEIjU13lIGjg7y/O9d2xPKc8uONLgb6fwdy45WekHpM7GTLW+mujm2oolwE5QUjvWDADbq5CpF3vaV4kMJyOKGmer16Mvo7xYdl8furHjBEP8tb78hMDdl195ndUAdsei59bkO+QUYENwmZ4X3/MLsZNZ7KrLn7Js20533IBs3nL5/Rtz4i3Hl+Hu2urRXPOUiOsLRoYQ94zTbHq78U5q24VFhEsEV8LTbm4j0pBwTOKmGeTPvT5tQVuObwNA3ujcn7cYWgUlbB2vMQZPaz1+0SPj3lsAMN33EeTcRiHRcq4R4rS1OFu8cgtWvmBMIaGxiIBmIvnNJm9XwPDT+VXA+2+7c485h/jeNU1mLUyW3q6Atc6TMDx0ViBg19mcjbXdVIQzHewRRMe8rePQRqJwlwwXtclRYHy7BmAEqUy3FgHQUwnhLqWTru6K0WSO4Wt2IeTwyQKCoSyi2wIAlex03gGgsyvk4mOYMIbpph5LLkB4O+L5LJ+JiNGUa++6WwHCrYiCuS1tXuVQ2O8wAZo/Fb+4S7gtGGKeau15nU6TMXSeyJ9WAYD4w8D2yYlvOo2lV9mysaffJZ788Wa89GDD2aaQ5qfae2I00Hkibs5WAAh8eUlBMJP78dICsGV4nXdrQMuDYBk5njxjOjuZwBgIQSzFjLwmoQFgudfyAt4wTyJ7eRbeGr3m2rsBeBO16lEsXpSfifCU9gMZoldPqwGAbddyhyK7zJIwEsNFW2ay9RvFofcAuFG+tQyAps7lXjgxXAb70K8BiEIjEL8l+/DdU6ncFXNY8ZXU7wcgh41V2osVsQNZOjKvDgDpzjCeAYjE/WBZAbSQB+F7ATRTOXWW7dchZwCq/FRIsx0XAWyXAE4jMZXRY2fFS2AzTbx3A8BPfTV1VwIIErwapI4NAL0AgHRuxaQB6AkRZQUCS6ub9wPQKotXwXfcTGQEwHiyWwCkso8cIAtca5UG/PcCwNh9IQNn+XE4eA2+lT8XMwBVSE4uCwBbKTIAeAzHPDJ72HwayqvOewF4/5K+8aE1U0CEgX/fF9EkZwDN2wEksFNMwBEB9J7ywAb/FTr8RdxtVvlQByzHK+NrgYs+el/hBTiwlDNgCg50FtxhOFkFIK8AIJvIxX5Mj+I5143jGI+7/C6OO5W6kN3xmjGRi9h6jEgDHw/n2ixAPBG0DVg4/qcZeIqGqSS8F4DI5CHEubH2k9MEI0uIoDoMQJmoToxC3YDZFQWKMMxDG6GmiLRSEDd2XJDqac5TZL52wS3jobjEEnjvAEDJNWZ1/bSWz4Ch75NjiDMGoHW+x7yWKiTmvSQT+oe+7zEvEyBWgZ9Hc1OkSO4ORf5eG6AKRMzZrZhmG1l2ufGIJ0iDOEh62tPjnpn2+ajSwNNw75S+pdRDvUsA4uBQUY4ufoVnz3ImvFLtXG/DCt8H4EIc2PRsNsMfSfB15IfDSOmxTa8+IUZnynRGA+Rlw59ISuohmxnSb2GGKkOXIWKcTA/EaLUGan5ggx7Klni7+VrZQvyjzG1qAKIyDb4hBbKHWcqATAXtaV0Dy6648IT5GceNDR4jkyLju+Qjvwv78h0AoAdTQc/Lp0Y8WEUySihDXO0Jh7NYAINhvUdRlCRRVCyFhDVfiLNR+Ga+UmrNV0rl6Ocz+uUSUWgGG61M+uL0uXjSuSUaWlU4RpL2qK69LCmyubmVWQnAlAPw5QCZ4E+1377hvFT2EQvYmS0B2GIA2/Lb0JiGtNUBjZ5imySVfLuqVmytrBXLapIeDWX2hHgeypdFcWUeADMiAhAkXI5SB5ykbcXxVhD4weY+Fwo25k3zVgB9OeJJHv4LmXk5Xlz1eG8j811b0kDEnBAI4mEylbLn69hU44rBJUjYwsZcXs0AGksA8DvQc4hJSv7a5LSM8rE9YkQ6bi5qwLBiywns7BXIs8uEohBexDIXjlXen+tRGQBMlWtZFlU2zuGYY6/IgUyMIibeQfiwCQH5SzC0s3AegIt0oChHWdZcjm0YqRv7qr6/awBqPjckbzGOvWZNdJmRNRFAtaISc3MNicl3or4EvmvqIa61iotwTHaDmAwyXAAQK1HsOgAZQby32ykUX+Zis4ImAhkrQT8R+U09N1T2UAkZbK0UX2FwAh+WVKx4AaAxA0AfMfcyZyHq4JW0AZFUqPRK7i11mqIgXiF+jt9Zju7JzAisA9goHeHDxdQNa+/FXJgAa4hjJIfsBF8u18IR2mpM8FZNOHDXcoMQ1ADs5cb7KX+RM8L4te+zjV5c4ufEGowblkslmrlqJBW+mU0tIgHbg7FMwzkboO4JtZCW5Gv9EEHbPjk5wvjhxPdVeJrqZlMvdNrIew5L+Q7J3tLBJo9AB3EdBdWdAsreRb8AcM0Ohqxfe2v1AqKn73HlXvq+3+3eabfa7fbRka3kDm2GynJZfibTuJQC8YfbaeGAhW3bw8O4vjdAeYMhcts8NJ4Qea5SocDm6qzN9j6UP6Y5npMGoIIfjtrt9X+vt9rdoweqd0/fNTHPjHBWoOAyM3c9QIgwfjUu/dpxZ1yfKjgwhEfsih2Q7Z7WqaS8tVPtuWbznr3ACpTdbrfWMbr+MZSlxEhWBhjJwyobJX8EFoUlvcCgWkGUycTW8/kWlb5yQx8V+RUgsL1mtemb5PNGcvDq/mt2n4PB+TG8nE8IWuvt7muYI7KUokQBVQyLXMxqbF3BIPK85KQvwQOiPq3Sfj3fgWMEyRe9wN1kvwaqagtQUgbQpK8kpaKD1+K/9+WAAbx6hklUt7VOGNrHyvdDUboPUnGh//hAijpXy6KIKs3AKHvB1qxmB9q/bUvMInpF8Qkytak9IPdn9Q/m+Zw8pxjZbRsEX88a//hcJaPugZiubAQn1LRCnKhtVDc4QMztUd3R83ZjKlXbu+z2UrsoBaj//fG/r1W16aV8LRgBVqF9LO7fLxygSAKXa3RgxXMBX4S9fYwenu/TtkfONNuRFpdAr+DebPuuRz1EKpbD03k9vH34EhrvdlstmD2WoywHUdrRZTtodZU8NjQLJlYYmFMw7IJXROIgoMwqKEI3WHY061xhu6R2CrE9IQsnBAS+h6+JAp5LiXddN1ZfzGn08qC7zjooZ+VktMF9Bo6HqgRw2hebLhVOqeTOXcucSu9uWVCM92n9ERsmI5pX2jHs4BwpA9IGXtdC/nr7x2MxKBcbpve2TZYIQxTHBQBt2hzODsXj/dJBnGZi0+Hy6HUkLs1qZeyxC3NVKXZbD8RX2inh1h3aCyIHIYNA6bPBM4LC3uhd7/nyvMvfxyI8G7wRF7m8MivgxFfiKnCFIEaMfDPP+psuuR0wRWRYTM8jOB9/iwJFcCBS2B/5OrF3j7Z9Dk9MLVR2sQDQLcSvV9rew7uSrfoFgK8FAIiMFM0VjABemqoQswJiCUDOUQfaM6AmV1C5H3Lp/54Hy5tQuG9CFZQ6GACteQAJfGbTuytPjEds/SB/H3Cl3jElFB8+xbKoUUW5AeUkhwbAdZInnOtKE7fAniJJRkekl0r/vn6I9/M86iKH3IqYB2CW4OdcPITTQBwyANZJlKCjMKUPlpuIbkGvD0WDVcbX18XaUKFithdIB4qm0qZ976XkbEdnIZbA0xMxKr1bIWa99eOAzU3cYNc2qa1S7I+uTUBLAI57IEnl7qbIcjFENu9URZ76XiDmodj+lGkdNInlJeF3MEJ6/9FTXitSgRHTaivxrNDdXeIIablB2icGgC4AIGsilQfq9FTsuPM1SpjddTRriKcU0ZU5v4DXTsDLEdA9yC8SK4EIAKdHu60NW5PCnDnR3KuoAPwAzdQATBV1qC1spSmy5YbjzHXgnNIbYJ4Xa8QofG04d6d5Qy/ncco/EoUCiEv43R+7HBfEcUKZeW+XG0vCLgAcGQDlEjAUp7GVIrWZbyFZ3MViAJXTwyJ7FYBKfulyX8IXft3tEhXyT45JAzK/MUXS2wFk0AAZ4xC8lzXQWNYA5f8vWD78z5gRrJEGCvlPi70K/fugH8Vod0/42JHJS2tLQAA2TuWVU546YFriHiL0DAOipG5ZZcXYwgJHxJ009hrSm3AiTCsM4U+mXp3pJgM4fAgu/BBh6CrxtACwy0bYKgFcFI6oQU3R37hQQy1TebB5dbV/aH7gbm5eIUPmWELMs0ws+RwLTN+/29RaVgEeW+5BsQUrZ3jnBD+665nu5qBbX4JIHnCIQ84B1sNB2X9VekIG4F5X5FFwz6ij6QzRFcK0PX7yf2MqVKZK/dg15wXkM6na1dsTHW7fQfCzQzHmdBnLV3hpbMNzfkIbAEGkuFXquEpehln2qH9oNBInWZ7lYV9MxN4Y/hZLAHXSRyab98gXKb/1b0IwOK8Hwlbbt/0TdQIAPyamTN0Zy1I/d054t2QiMx4P/I50YXoL8mI6LaNhnIjsQha+xDNLAK9+D5HwRpJ8P7K7PKMv3wzqcajVPv+GjrOQJb4yGtAPi2BUeEJiRGHAlMzSKqFmIXRBAX6alUtAAMrcHy9sbKCnezklwyT/0sg3YWcBgLjPGmm1/mMA+GpQ/phjQY0TWltDapcS1+lDYj8TO7QXnAAbMCkdfNq3EdEo/CsZPic4sGq7ktjuAkEtEre6ND3FpRY04DF3PS4t9Ad5fM5n1DgvJQTXdp8zNIf6Bv1ERNuUnW3D/hOjf5j9mPpeRDx4/SkkqQczgTAskninAtA+UjbLbw1IA57dH5wU8ttvxfGbIi+wzUagPvcOJaTkaOTi6RLBLbfdu/jUjHsPX7zoQT6Wo1pTg6CtlH3UNimI2QdMQltKjHe9tIpRTEsLzwEi3isQYA3TAEzwkHdUFFF6huiMSDKRdHyLO+/ntApMx2kxyOmt1weRUHJEs++QU0JM3NFpTTst0tXLsrAExt0wCBRTHuLHe+Ji47TfP91AHEOmRPHeRL+Uin2dTrND5pgi2sz2fWWKr7+e/x6xkpz6YdUO7Q7E/ZKsh7avMt4AdOJCyis+wJPMEzGvzP2au3ZxlmvXh9XCHmpWWCwDEuMH3W4dAwC8NB6iNcfT2ApDBVM6MEf1+AyWVNGvWV7WO2+49MPJv0EAx0cIYNEqhrKw8dTRbBlo9e90H+Cbb9tUFuBw1H6LLc/r36os4H5pZsj07yJbVeb0jOUOD3qqqn+PTjFTj8WXRTf2xbbHoLlQiblL/15BaL89hi7tk6OjP/6gsgQStbdHM/kwCfFqpuEcMUbfKH+HMhFaB38opvuqqLkj/5/VnJpU+gDv3EOOofyyVDtjYDUI3e5/fy8OxMlXX/tMkKrdamhSMZ6GiHJ8NlT5yBMth2ujMa0uCEA6q/wU8mE1fc4+q1rx/YEog2zN9MHHwIgePLB9kl7bF1iA/8wViUa5JC17ZNJi39dBoH3/KvlG2gh1zU6t6EaFJ8in+kEuKwAhghCZYnt9DgOBMDYwJ329hc07WPAzP0s6I4dcd5zyiV0K/fbdMVUXa1VPc3zU1IbrGgiLw/ZHJvGcrYNBsb6wOAibS2d/wWZNlcvb1d5XPKi0WC+28lmoneqQINX9agCK6wbdeafUmpfOr9/uqlWXEiQjYG1TUZlKmmv1w0em0JvKsuCxsmfEHmFB5MJotU+UGKwogpyFptLZnDvyVBffjGEhExn2N+QtDYtn8lhuqG59uZfkdx+cUfFg5blx5Pl7VGteCYBTcflzKJOpqWCtalhILkmdLKzDnJeG+T277VAjraTqpeVCzA5egfhq/VDJuVN49YbF7NuSHN6Dk24V81qVGZBjeIBJBt/ceqjyezkhQ3rxxNstW/LUpd/V44d2cVxaquEvB5jlG7Exu1+wl9SNiSCok6P2HcoMqt14587RW5rk9eA9p0r5Zex0POYau+eNx2Obs6sR0i7sHh2ANlMdpwYgmdfp4NxURgECcjGoRnzCkwzee7KVTnxObsS3ggqbvk8HIL+X4h8TUx0AUTsEebpOwGJq5frlTq88/92ckvRpsGzx8ljKN3/qZO3ou9Fo8p0Q55zTQe9nfdPARdYaEQA3gxtMkn6P8ojf5HS6OMe3Es6ZSrRCfv+9xJq/Pj4+f3ZfPvvTh6rDvUlo00iHwfYMdTZNdhC0HSrEJJm4MvWER6erbwEpf5ymqU2u9fVgMPirt6ik77vB1hZ48baUxUaL+txXsAwpVZRPuPsi66+Wr4m37e562v+A61jQnx2Y5mHDRfgxxBwAbGosOfHB/v5V7Da4nLCiuCvlM+UX7aPmvfBDrhtQoSgoKqjImUzPkt7rmom7uxVzPkUkctmyYTiqKp7rD7yPBrX3ypN5Ljd5SA+zopbBhkw9WbxScsbrHxdRDPLn/MRfWISsSJy5QaFY06QIW1cdnBjyl7UbchVlJj//0JtYSEUOXO4RWKZTVWRyajPeIs4UuPsr9T/iyF7T/wfftADy7aJZZLnlVPRHDQ8P/3mYqlvOiszk737kfcQkw7YzfRJqrpuLfXwkpuDTctUlSGri8DEJyP/mI+9DZlM6c22VJ1PBn+m020V4eXp6+ugykksJZIgMzqvdfAk/8qbLRT+LDrZKHcAUo8j0Lvp9/GQ5BFAprOodas7GPvamDd7yIGhwTwkuKZbi9tuF0tStau//Se47RdQwY0ukqv4/ewxBrgzkUt3dbVaN2092H1ZeCrvqrDvBDkHoL7oW+ZRe3y+7x81Yf8L7uLSyvuOUpzkCyhs26t5FhjnidWjqB+WdH/HprmHCKcO1x7PjqdQ7iEJwl9Lzkvp9sr6CQFMrKf+UV2HJBVH6brprDdfVtRt1IV0U6GmTQpnkEWlt/mmvfyYJ+TeqYdBhSXhmd5sP9kWSmKKyd2KvEu+9UJ/jOrYEBbTpEkrDQIiD7bKI0OODGUXpgDqXYrL3ea58Ut+yunRnOXpIVZ9JqpuzA1N02GjvM12Elt8TTwvqfZRYU/peu2Oi4Xonyee6hCzlKf4Mdb1/HMfN2u0GPyzJ2+eCEPLp1KqJblmPZ6eV9FjRuYzPfAebIQyDoIRQeV4+o/W3XIOX5uhvceatSF6Z+fxNt/DpRiB5Rj5uTUsA09e9kK8v/E1X4OWGuAAM34ctPKaj1iAqe+Jv/fcwWJZSB4eB1ilXNcPwb/43CKS85L5ZyplvGIovMMrDWPA9b8SXAXAhzR3Sj5jk/wGRMOObC1xj6wAAAABJRU5ErkJggg==";var APP_LOCKUP="data:image/png;base64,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";</script>
@@ -3428,9 +3720,9 @@ var DISPUTE_STAGE={id:"disp",name:"What has been filed, and when",
 var PREPOST=[
  {id:"ppfile",name:"Collect & Submit",ico:"📋",hint:"Collect the pre/post bills, reports & prescriptions within the policy\u2019s own pre/post period, then submit to the insurer / TPA \u2014 IN ONE GO, never in parts",items:[
    {k:"d_ppClaimNo",label:"Pre-Post Claim No.",type:"text",col:"Pre-Post Claim No.",req:false},
-   CK("c_ppcollect","Collect: Pre/Post papers (bills, reports, prescriptions)","Collect: Pre-Post Papers (75 Days)",false),
-   CK("c_ppOneGo","Rule: submitting in ONE GO \u2014 nothing held back for later","",true),
-   CK("c_ppsubmit","Submit the pre/post file to insurer / TPA","",false)
+   CK("c_ppcollect","Collect: Pre/Post papers (bills, reports, prescriptions)","Collect: Pre-Post Papers (75 Days)",true),
+   CK("c_ppOneGo","Rule: submitting in ONE GO \u2014 nothing held back for later","",false),
+   CK("c_ppsubmit","Submit the pre/post file to insurer / TPA","",true)
  ]},
  {id:"ppappr",name:"Approval",ico:"✅",hint:"Then record Settled / Partial / Rejected / Query in Insurer Response",items:[
    CK("c_ppappr","Pre/Post file acknowledged by insurer","",true)
@@ -4569,7 +4861,11 @@ var MONN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec
 function parseDate(v){ if(!v)return null; if(v instanceof Date)return v; v=(""+v).trim(); if(!v)return null;
  var m=v.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/); if(m){var mo=m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase();return new Date(+m[3],MON[mo],+m[1]);}
  var d=new Date(v); return isNaN(d.getTime())?null:d; }
-function fmtDate(d){ if(!d)return ""; if(!(d instanceof Date))d=parseDate(d); if(!d)return ""; return d.getDate()+"-"+MONN[d.getMonth()]+"-"+d.getFullYear(); }
+function fmtDate(d){ if(!d)return ""; if(!(d instanceof Date))d=parseDate(d);
+  /* O16: an Invalid Date used to fall straight through and produce
+     "NaN-undefined-NaN". Nothing downstream can tell that apart from a real date. */
+  if(!d||isNaN(d.getTime()))return "";
+  return d.getDate()+"-"+MONN[d.getMonth()]+"-"+d.getFullYear(); }
 function daysBetween(a,b){ return Math.round((a-b)/86400000); }
 function num(v){ if(v===null||v===undefined||v==="")return null; var n=parseFloat((""+v).replace(/[,₹\s]/g,"")); return isNaN(n)?null:n; }
 function money(n){ if(n===null||n===undefined||n==="")return "—"; n=num(n); if(n===null)return "—"; return "₹"+Math.round(n).toLocaleString("en-IN"); }
@@ -4684,13 +4980,25 @@ function submitKey(c){ if(c&&c._leg==="P")return "c_ppsubmit"; if(c&&c._leg==="B
 function intimKey(c){ if(c&&c._leg==="P")return "c_ppcollect"; if(c&&c._leg==="B")return "b_setlLetter"; if(c.kind==="prepost")return "c_ppcollect"; if(c.cat==="fire")return "m_fireintim"; if(c.cat==="marine")return "m_marintim"; if(c.cat==="motor")return "m_motintim"; if(isCustomLine(c.cat))return "m_intim_x"; return effRoute(c)==="cashless"?"m_preauthform":"m_intimate"; }
 function submittedToInsurer(c){ return itemDone(c,findItem(submitKey(c))); }
 function phaseStatus(c){
+ /* 23 Dec - F-013. The pre & post leg was tested against "c_collect", a step belonging to
+    the MAIN claim chain that does not exist in PREPOST at all, so itemDone() was false
+    forever and every pre & post leg reported "Collection Pending" permanently - after
+    collection, after submission, even after the insurer acknowledged it. submitKey() and
+    intimKey() were both made leg-aware; this gate was missed. P now has its own branch
+    using its own chain's keys, exactly as B does. */
+ if(c&&c._leg==="P"){
+   if(!itemDone(c,findItem("c_ppcollect")))return "collection";
+   if(!submittedToInsurer(c))return "submission";
+   return "inprocess";
+ }
+
  if(c&&c._leg==="B"){                      /* the remaining-amount leg is never "intimation" */
    if(!itemDone(c,findItem("b_setlLetter")))return "collection";
    if(!submittedToInsurer(c))return "submission";
    return "inprocess"; }
  if(!itemDone(c,findItem(intimKey(c))))return "intimation";
  var er=effRoute(c);
- if(c.kind!=="prepost"&&(er==="reimb"||c.cat==="fire"||c.cat==="marine")){ var ck=c.cat==="motor"?"c_motrepair":(c.cat==="fire"?"c_firepapers":(c.cat==="marine"?"c_marpapers":"c_collect")); if(!itemDone(c,findItem(ck)))return "collection"; }
+ if(c.kind!=="prepost"&&c._leg!=="P"&&(er==="reimb"||c.cat==="fire"||c.cat==="marine")){ var ck=c.cat==="motor"?"c_motrepair":(c.cat==="fire"?"c_firepapers":(c.cat==="marine"?"c_marpapers":"c_collect")); if(!itemDone(c,findItem(ck)))return "collection"; }
  if(!submittedToInsurer(c))return "submission";
  return "inprocess";
 }
@@ -4705,6 +5013,15 @@ function curStatus(c){
 function dispStatus(c){ if(c.lifecycle==="ombudsman")return "ombudsman"; return curStatus(c); }
 /* merged: Partially Settled + Inappropriate + Disputed → one status "In Dispute" (fighting the insurer for the legit amount). "Query" and "In Process" (old "Waiting") are distinct. */
 var STLAB={ppending:"Pre & Post pending",settled:"Settled",inadmissible:"Inadmissible",inprocess:"In Process",query:"Query",reject:"Rejected",dispute:"In Dispute",collection:"Collection Pending",intimation:"Intimation",submission:"Submission Pending",ombudsman:"Ombudsman",partial:"In Dispute",inappropriate:"In Dispute",disputed:"In Dispute"};
+/* 23 Dec - F-014. "Collection Pending" on a card whose main claim is settled told the staff
+   nothing about WHICH leg was pending. Every status the card shows now names its leg, so an
+   instruction can never be read against the wrong one. */
+function legName(v){ var L=v&&v._leg;
+  if(L==="P")return "Pre & post"; if(L==="B")return "Remaining amount"; return "Main claim"; }
+function legStatusLabel(c){
+  var v=liveView(c), st=dispStatus(c), lab=STLAB[st]||st;
+  return (v&&v._leg) ? (legName(v)+" \u00b7 "+lab) : lab; }
+
 
 /* CD-014: the same key is deliberately shared by more than one chain (an
    admission date is an admission date). What was wrong was two chains labelling
@@ -4957,7 +5274,23 @@ function sinceListHtml(c){
  }).join("")+'</div>';
 }
 /* the single next action for a claim, in plain words + timing */
-function nextAction(c){ c=liveView(c);
+/* 23 Dec - F-014. nextAction() already reasons about the correct leg (it starts from
+   liveView), but it never SAID which leg, so "Collection Pending" on a card whose main
+   claim was settled read as a statement about the main claim. The work is unchanged; it
+   is now labelled. One wrapper, so every one of the function's return paths is covered. */
+function nextAction(c){
+  var out=nextActionRaw(c);
+  try{
+    var v=liveView(c);
+    if(out&&v&&v._leg){
+      var n=legName(v);
+      if(out.row)  out.row  = n+" \u00b7 "+out.row;
+      if(out.html) out.html = '<span class="legtag">'+esc(n)+'</span> '+out.html;
+    }
+  }catch(e){}
+  return out;
+}
+function nextActionRaw(c){ c=liveView(c);
  if(c.lifecycle==="settled")return {cls:"ok",ar:"✓",row:"Nothing outstanding",html:"Claim settled & closed"};
  var _e=escOf(c);
  if(_e){ var _d=escDue(c), _s=ladderStage(_e.stage);
@@ -6239,7 +6572,7 @@ function c3Face(c){
          +'<span class="routebadge '+(effRoute(c)==="cashless"?"cash":"reimb")+'">'
          +(hasBalanceLeg(c)?"CASHLESS + REMAINING":(isReimbBalance(c)?"CASHLESS \u2192 REIMB BALANCE":(effRoute(c)==="cashless"?"CASHLESS":"REIMBURSEMENT")))
          +'</span>'
-         +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></div>'
+         +'<span class="pill '+ds+'">'+legStatusLabel(c)+'</span></div>'
      +'</div></div>'
    +'<div class="idmeta">'+esc(c.ins||"\u2014")
      +(pol?' \u00b7 Policy '+esc(pol):'')
@@ -6637,7 +6970,7 @@ function wbRow(c){
   +'<span class="sp s-'+ds+'"></span>'
   +'<span class="wbmain"><span class="wbnm">'+esc(c.nm)+'</span>'
   +'<span class="wbsub">'+esc(c.ins||"—")+(idv?(' · '+esc(idv)):'')+'</span></span>'
-  +'<span class="pill '+ds+'">'+STLAB[ds]+'</span></button>'; }
+  +'<span class="pill '+ds+'">'+legStatusLabel(c)+'</span></button>'; }
 /* Monish, 17 Dec: "whenever we open a claim it doesn't show a response... non-responsive".
    He was right. This only called drawPanel(), which was enough while the panel lived INLINE in
    the work area and was always on screen. Now that it is a drawer on every screen, drawing into
@@ -7018,7 +7351,7 @@ function renderDesk(){
      h+='<div class="dkband"><b>'+esc(x.band.lb)+'</b>'
       +(x.band.why?('<span>'+esc(x.band.why)+'</span>'):'')+'</div>'; }
    h+='<div class="dkrow"><span class="dkno">'+(i+1)+'</span>'
-    +'<span class="dkmain"><span class="dknm">'+esc(x.c.nm)+' <span class="pill '+ds+'">'+STLAB[ds]+'</span>'
+    +'<span class="dkmain"><span class="dknm">'+esc(x.c.nm)+' <span class="pill '+ds+'">'+legStatusLabel(x.c)+'</span>'
     +(x.ask?' <span class="askpill">\u26a1 '+esc(x.ask.by||"Admin")+' asked</span>':'')
     +(x.omb?' <span class="ombpill">\u2696 hearing</span>':'')
     +(x.toOmb?' <span class="ombpill">\u2696 '+x.toOmb.days+' days at IRDAI</span>':'')+'</span>'
@@ -11091,14 +11424,21 @@ function syncPrePostFromSubmission(c){
  return true; }
 /* the facts that belong to the claim itself, and where each one is also written.
    A key not in this table is an event, and events are never copied. */
+/* O2, 25 Dec. admEst/dchEst are the ESTIMATED dates given to the insurer at
+   pre-authorisation; d_admDate/d_dchDate are what actually happened. They were
+   mirrored into each other as though they were one fact, both labelled simply
+   "Admission date". Measured on the real book: 854 of 854 pairs identical -
+   every estimate had been overwritten. The sync is now one-way. An estimate may
+   seed the actual (useful at pre-auth, when the actual is not yet known); the
+   actual never writes back over the estimate. */
 var SYNC_FIELDS={
  hosp:        {label:"Hospital",            also:["c_bfprovider"],        F:["Hospital Name"]},
  c_bfprovider:{label:"Lab / clinic",        also:["hosp"],                F:["Hospital Name"]},
  diag:        {label:"Diagnosis",           also:[],                      F:["Diagnosis"]},
- d_admDate:   {label:"Admission date",      also:["admEst"],              F:["Admission Date"]},
- admEst:      {label:"Admission date",      also:["d_admDate"],           F:["Admission Date"]},
- d_dchDate:   {label:"Discharge date",      also:["dchEst"],              F:["Discharge Date"]},
- dchEst:      {label:"Discharge date",      also:["d_dchDate"],           F:["Discharge Date"]},
+ d_admDate: {label:"Admission date (actual)", also:[],     F:["Admission Date"]},
+ admEst:    {label:"Admission date (estimated)", also:["d_admDate"], F:["Admission Date"]},
+ d_dchDate: {label:"Discharge date (actual)", also:[],     F:["Discharge Date"]},
+ dchEst:    {label:"Discharge date (estimated)", also:["d_dchDate"], F:["Discharge Date"]},
  claimId:     {label:"Claim & intimation ID",also:[],                     F:["Intimation ID","Claim ID"],top:"id"},
  policyNo:    {label:"Policy number",       also:[],                      F:["Policy No."]},
  doctor:      {label:"Treating doctor",     also:[],                      F:["Treating Doctor"]},
@@ -11131,7 +11471,11 @@ function setData(k,v,type){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[
      audit(c,"outcome","Amount Settled set to ₹0","","confirmed: insurer rejected the claim");
    }
  }
- if(type==="num")c.d[k]=v===""?null:num(v); else if(type==="date")c.d[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else c.d[k]=v;
+ if(type==="num")c.d[k]=v===""?null:num(v); else if(type==="date"){ /* O16, 25 Dec: this appended "T00:00:00" and assumed ISO.
+    Given a dd-MMM-yyyy value it built an Invalid Date, and fmtDate then wrote the
+    literal string "NaN-undefined-NaN" - which, being non-empty, made itemDone()
+    count the step as COMPLETE. parseDate already understands both formats. */
+    c.d[k]=v?fmtDate(parseDate(v)):""; } else c.d[k]=v;
  var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]==null?"":c.d[k]);
  if(k==="claimId")c.id=v;
  /* one value, everywhere on this claim - never across claims, never onto an event */
@@ -11150,11 +11494,11 @@ function markDeficient(){ var c=byId(PANEL_UID); if(!c)return;
  c.cm=c.cm||[]; c.cm.push({who:auditWho()||"System",when:fmtDate(new Date()),tx:"Papers found deficient — sent back to Collection."});
  save(); drawPanel(); scheduleRender(); toast("⟲ "+esc(c.nm)+" — papers deficient, back to Collection Pending"); }
 function editField(c,k,label,type){ var v=c[k]==null?"":c[k];
- if(type==="route")return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)"><option value="reimb"'+(c.route==="reimb"?" selected":"")+'>Reimbursement</option><option value="cashless"'+(c.route==="cashless"?" selected":"")+'>Cashless</option></select></div>';
+ if(type==="route")return '<div class="fld"><label>'+label+'</label><select aria-label="'+esc(label)+'" onchange="setTop(\''+k+'\',this.value)"><option value="reimb"'+(c.route==="reimb"?" selected":"")+'>Reimbursement</option><option value="cashless"'+(c.route==="cashless"?" selected":"")+'>Cashless</option></select></div>';
  if(type==="staff"){ var SL=staffList();
-   var o='<option value="">—</option>'+SL.map(function(s){return '<option'+(c.resp===s?" selected":"")+'>'+esc(s)+'</option>';}).join(""); if(c.resp&&SL.indexOf(c.resp)<0)o+='<option selected>'+esc(c.resp)+'</option>'; return '<div class="fld"><label>'+label+'</label><select onchange="setTop(\''+k+'\',this.value)">'+o+'</select></div>'; }
- return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
-function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
+   var o='<option value="">—</option>'+SL.map(function(s){return '<option'+(c.resp===s?" selected":"")+'>'+esc(s)+'</option>';}).join(""); if(c.resp&&SL.indexOf(c.resp)<0)o+='<option selected>'+esc(c.resp)+'</option>'; return '<div class="fld"><label>'+label+'</label><select aria-label="'+esc(label)+'" onchange="setTop(\''+k+'\',this.value)">'+o+'</select></div>'; }
+ return '<div class="fld"><label>'+label+'</label><input aria-label="'+esc(label)+'"'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setTop(\''+k+'\',this.value)"/></div>'; }
+function editDField(c,k,label,type){ var v=c.d[k]==null?"":c.d[k]; if(type==="date")return '<div class="fld"><label>'+label+'</label><input type="date" aria-label="'+esc(label)+'" value="'+esc(toISO(v))+'" onchange="setData(\''+k+'\',this.value,\'date\')"/></div>'; if(type==="num")return '<div class="fld"><label>'+label+'</label><input type="number" aria-label="'+esc(label)+'" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+k+'\',this.value,\'num\')"/></div>'; return '<div class="fld"><label>'+label+'</label><input aria-label="'+esc(label)+'"'+sugAttr(k,label)+' value="'+esc(v)+'" onchange="setData(\''+k+'\',this.value,\'text\')"/></div>'; }
 function editStatusField(c){ var opts=[["","Auto ("+STLAB[curStatus(c)]+")"],["inprocess","In Process"],["collection","Collection Pending"],["query","Query"],["reject","Rejected"],["dispute","In Dispute"],["settled","Settled"]]; return '<div class="fld"><label>Status (auto — use Insurer Response to record; override only if needed)</label><select onchange="setTop(\'statusManual\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(c.statusManual===o[0]?" selected":"")+'>'+o[1]+'</option>';}).join("")+'</select></div>'; }
 function setTop(k,v){ if(WIZ&&!PANEL_UID){ WIZ.c[k]=v; return; } var cv=curLeg(); if(!cv)return; if(lockedOut(cv))return; var c=realClaim(cv);
  /* the header and the chain are the same fact. Writing one and not the other left the
@@ -11284,7 +11628,7 @@ var WIZSTEPS=[
  {t:"Link to the main claim",p:"Pick the main claim this Pre/Post belongs to — they are related by the Claim & Intimation ID.",skipIf:function(c){return c.kind!=="prepost"||!isHealth(c);},f:function(c){ var mains=CLAIMS.filter(function(m){return m.kind!=="prepost"&&idOf(m);}); if(!mains.length)return '<div style="color:var(--bad);font-size:13px">No main claim has a Claim &amp; Intimation ID yet. Create / intimate the main claim first, then add its Pre/Post.</div>'; var opts='<option value="">— select main claim —</option>'+mains.map(function(m){return '<option value="'+esc(idOf(m))+'"'+(c.parentId===idOf(m)?' selected':'')+'>'+esc(m.nm)+' · '+esc(idOf(m))+'</option>';}).join(""); return '<div class="fld"><label>Main claim (Claim &amp; Intimation ID)</label><select onchange="wizPickParent(this.value)">'+opts+'</select></div>'+(c.parentId?'<div style="font-size:12.5px;color:var(--mut);margin-top:8px">Linked to <b>'+esc(c.parentId)+'</b> — patient, insurer &amp; route copied from it (editable next).</div>':''); },valid:function(c){return !!c.parentId;},vmsg:"Select the main claim to link to"},
  {t:"Who is the claim for?",p:"The patient, or the insured / owner. Attach the policy copy link so clicking the name opens it.",f:function(c){ return editField(c,"nm",isHealth(c)?"Patient Name":(c.cat==="motor"?"Insured / Owner name":"Insured Name"),"text")+editField(c,"polLink","Policy Copy link (optional)","text"); },valid:function(c){return c.nm.trim().length>0;}},
  {t:"Which route?",p:"Cashless and reimbursement run different processes.",skipIf:function(c){return ["fire","marine","travel","pa","ci","benefit","other"].indexOf(c.cat)>=0;},f:function(c){ var cash=c.cat==="motor"?["🚗 Cashless","Garage network, insurer pays garage"]:["🏥 Cashless","Insurer pays hospital"]; var reim=c.cat==="motor"?["₹ Reimbursement","Owner pays garage, claims back"]:["₹ Reimbursement","Client pays, claims back"]; return '<div class="seg"><button class="'+(c.route==="cashless"?"on":"")+'" onclick="wizSet(\'route\',\'cashless\')">'+cash[0]+'<br><small style="font-weight:500;color:var(--mut)">'+cash[1]+'</small></button><button class="'+(c.route==="reimb"?"on":"")+'" onclick="wizSet(\'route\',\'reimb\')">'+reim[0]+'<br><small style="font-weight:500;color:var(--mut)">'+reim[1]+'</small></button></div>'; },valid:function(c){return !!c.route;}},
- {t:"Policy & product",p:"Pick the policy product and insurer. Attach the policy copy link so coverage can be checked. The Claim & Intimation ID is captured later, at intimation.",f:function(c){ var popts='<option value="">— select product —</option>'+(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){return '<option value="'+x.id+'"'+(c.d.productId===x.id?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join(""); return '<div class="fld"><label>Policy product</label><select onchange="wizSetProduct(this.value)">'+popts+'</select></div><div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div><div class="fld"><label>Policy No.</label><input value="'+esc(c.F["Policy No."]||"")+'" onchange="WIZ.c.F[\'Policy No.\']=this.value"/></div>'+editField(c,"polLink","Policy Copy link (optional)","text")+'<div class="two">'+editField(c,"resp","Responsible staff","staff")+'<div class="fld"><label>Priority</label><select onchange="wizSet(\'priority\',this.value)"><option>High</option><option selected>Medium</option><option>Low</option><option>Critical</option></select></div></div>'; },valid:function(c){return true;}}
+ {t:"Policy & product",p:"Pick the policy product and insurer. Attach the policy copy link so coverage can be checked. The Claim & Intimation ID is captured later, at intimation.",f:function(c){ var popts='<option value="">— select product —</option>'+(typeof PRODUCTS!=="undefined"?PRODUCTS:[]).map(function(x){return '<option value="'+x.id+'"'+(c.d.productId===x.id?" selected":"")+'>'+esc(x.name)+' — '+esc(x.insurer||"")+'</option>';}).join(""); return '<div class="fld"><label>Policy product</label><select onchange="wizSetProduct(this.value)">'+popts+'</select></div><div class="two">'+editField(c,"ins","Insurer","text")+editField(c,"tpa","TPA","text")+'</div><div class="fld"><label>Policy No.</label><input aria-label="Policy No." value="'+esc(c.F["Policy No."]||"")+'" onchange="WIZ.c.F[\'Policy No.\']=this.value"/></div>'+editField(c,"polLink","Policy Copy link (optional)","text")+'<div class="two">'+editField(c,"resp","Responsible staff","staff")+'<div class="fld"><label>Priority</label><select onchange="wizSet(\'priority\',this.value)"><option>High</option><option selected>Medium</option><option>Low</option><option>Critical</option></select></div></div>'; },valid:function(c){return true;}}
 ];
 function wizLast(){ for(var i=WIZSTEPS.length-1;i>=0;i--){ if(!(WIZSTEPS[i].skipIf&&WIZSTEPS[i].skipIf(WIZ.c)))return i; } return WIZSTEPS.length-1; }
 function drawWiz(){ var c=WIZ.c, s=WIZSTEPS[WIZ.step]; var shown=WIZSTEPS.filter(function(st){return !(st.skipIf&&st.skipIf(c));}); var pos=0; for(var i=0;i<=WIZ.step&&i<WIZSTEPS.length;i++){ if(!(WIZSTEPS[i].skipIf&&WIZSTEPS[i].skipIf(c)))pos++; }
@@ -11387,7 +11731,7 @@ function policyBlockHtml(c){
   +'<div class="two"><div class="fld"><label>Policy product</label>'
   +'<select onchange="setClaimProduct(\''+esc(c.uid)+'\',this.value)">'+opts+'</select></div>'
   +'<div class="fld"><label>Co-pay on this policy (%)</label>'
-  +'<input type="number" min="0" max="100" value="'+esc(c.d.coPay==null?"":c.d.coPay)+'" '
+  +'<input aria-label="Co-pay on this policy (%)" type="number" min="0" max="100" value="'+esc(c.d.coPay==null?"":c.d.coPay)+'" '
   +'placeholder="from the schedule" onchange="setData(\'coPay\',this.value,\'num\')"/></div></div>'
   +'<div class="plhint">'
   +(p?('Linked to <b>'+esc(p.name)+'</b>'+(sl.length?(' · '+sl.length+' sub-limit'+(sl.length===1?'':'s')+' recorded'):' · no sub-limits recorded yet')):'No policy linked, so the wording cannot be checked on this claim.')
@@ -12005,8 +12349,8 @@ function renderAdmin(){
   +'<div style="font-size:12px;color:var(--mut);margin-bottom:10px">Signed in as <b>'+esc(CURRENT_USER||"—")+'</b>'+(isAdmin()?' · <span style="color:var(--acc);font-weight:700">Admin</span>':' · Staff')+'</div>'
   +'<div style="font-size:11.5px;color:var(--mut);margin-bottom:8px">Nobody can look your key up — not even an admin. If you lose it, ask an admin to reset it.</div>'
   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px">'
-  +'<div class="subf"><label>New access key</label><input id="myNew" autocomplete="off" placeholder="at least 6 characters"/></div>'
-  +'<div class="subf"><label>Repeat it</label><input id="myNew2" autocomplete="off"/></div></div>'
+  +'<div class="subf"><label for="myNew">New access key</label><input id="myNew" autocomplete="off" placeholder="at least 6 characters"/></div>'
+  +'<div class="subf"><label for="myNew2">Repeat it</label><input id="myNew2" autocomplete="off"/></div></div>'
   +'<button class="btn" style="margin-top:10px" onclick="changeMyKey()">Change my access key</button></div></div>';
  if(!isAdmin()){
   h+='<div class="stage"><div class="sbody" style="display:block;padding:15px 16px"><div style="font-size:12.5px;color:var(--mut)">Only an admin can add people or reset someone else\'s passkey. Ask Monish.</div></div></div></div>';
@@ -13496,7 +13840,7 @@ function ruleRow(k,label,hint,suffix){
  return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'
   +'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px">'+esc(label)+'</div>'
   +(hint?'<div style="font-size:11.5px;color:var(--mut);margin-top:1px">'+hint+'</div>':'')+'</div>'
-  +'<input value="'+esc(v)+'" onchange="setRule(\''+k+'\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/>'
+  +'<input value="'+esc(v)+'" aria-label="'+esc(label)+'" onchange="setRule(\''+k+'\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/>'
   +(suffix?'<div style="font-size:11.5px;color:var(--mut);width:34px">'+suffix+'</div>':'<div style="width:34px"></div>')+'</div>';
 }
 /* ---------- PHASE 6 UI: the Processes editor (admin only) ---------- */
@@ -13667,16 +14011,16 @@ function renderRules(){
    +ruleRow("dueSoonDays","“Due soon” window","Highlight deadlines falling within this many days","days")
    +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Reminders when the tool is closed</div><div style="font-size:11.5px;color:var(--mut)">A notification each morning listing what you are late on — arrives with no tab open.</div></div>'
    +(pushState()==="on"?'<button class="btn line sm" onclick="disablePush()">Switch off</button>':(pushState()==="unsupported"?'<span style="font-size:11.5px;color:var(--mut)">not supported here</span>':(pushState()==="blocked"?'<span style="font-size:11.5px;color:var(--bad)">blocked in the browser</span>':'<button class="btn sm" onclick="enablePush()">Turn on</button>')))+'</div>'
-   +(isAdmin()?('<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Push key (admin)</div><div style="font-size:11.5px;color:var(--mut)">Firebase → Project settings → Cloud Messaging → Web Push certificates → key pair</div></div><input value="'+esc(RULES.vapidKey||"")+'" placeholder="B…" onchange="setRule(\'vapidKey\',this.value)" style="width:230px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-size:11.5px"/></div>'
+   +(isAdmin()?('<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Push key (admin)</div><div style="font-size:11.5px;color:var(--mut)">Firebase → Project settings → Cloud Messaging → Web Push certificates → key pair</div></div><input aria-label="Push key (admin)" value="'+esc(RULES.vapidKey||"")+'" placeholder="B…" onchange="setRule(\'vapidKey\',this.value)" style="width:230px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-size:11.5px"/></div>'
    +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Test the morning check</div><div style="font-size:11.5px;color:var(--mut)">Runs it now and reports what it found and who it reached.</div></div><button class="btn line sm" onclick="testReminders()">Run now</button></div>'):'')
    +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Desktop alerts</div><div style="font-size:11.5px;color:var(--mut)">A pop-up from your computer when a deadline passes or an escalation falls due. Works while the tool is open in a tab.</div></div>'
    +((typeof Notification!=="undefined"&&Notification.permission==="granted")?'<span style="font-size:11.5px;font-weight:800;color:var(--ok)">On</span>':'<button class="btn line sm" onclick="askNotify()">Turn on</button>')+'</div>'
-   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Daily digest time</div><div style="font-size:11.5px;color:var(--mut)">Morning summary (needs the optional background helper)</div></div><input value="'+esc(RULES.digestTime)+'" onchange="setRule(\'digestTime\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/><div style="width:34px;font-size:11.5px;color:var(--mut)">IST</div></div>'
+   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Daily digest time</div><div style="font-size:11.5px;color:var(--mut)">Morning summary (needs the optional background helper)</div></div><input aria-label="Daily digest time" value="'+esc(RULES.digestTime)+'" onchange="setRule(\'digestTime\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/><div style="width:34px;font-size:11.5px;color:var(--mut)">IST</div></div>'
    +'</div></div>';
  h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
    +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">✉ Signature &amp; access</div>'
    +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">The phone number that appears at the bottom of client messages, and the key needed to create a new staff login.</div>'
-   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">MSFPS phone number</div><div style="font-size:11.5px;color:var(--mut)">Appended to client message cards</div></div><input value="'+esc(RULES.msfpsPhone)+'" placeholder="+91 …" onchange="setRule(\'msfpsPhone\',this.value)" style="width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:700"/></div>'
+   +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">MSFPS phone number</div><div style="font-size:11.5px;color:var(--mut)">Appended to client message cards</div></div><input aria-label="MSFPS phone number" value="'+esc(RULES.msfpsPhone)+'" placeholder="+91 …" onchange="setRule(\'msfpsPhone\',this.value)" style="width:170px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:700"/></div>'
    
    +'<div style="display:flex;align-items:center;gap:12px;padding:10px 0"><div style="flex:1"><div style="font-weight:700;font-size:13.5px">Login service</div><div style="font-size:11.5px;color:var(--mut)">The Cloudflare Worker address that checks access keys. Sign-in will not work without it.</div></div><input value="'+esc(RULES.workerUrl||"")+'" placeholder="https://….workers.dev" onchange="setRule(\'workerUrl\',this.value)" style="width:230px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font-weight:600;font-size:12px"/></div>'
    +'</div></div>';
@@ -14132,7 +14476,7 @@ function grabShot(){
           silently losing the whole report */
        if(FB_SHOT.length>700000){ FB_SHOT=""; document.getElementById("fbShotMsg").textContent="That picture was too large — the note will be sent without it."; return; }
        document.getElementById("fbShotMsg").textContent="Picture attached.";
-       document.getElementById("fbShotWrap").innerHTML='<img class="fbshot" src="'+FB_SHOT+'"/>';
+       document.getElementById("fbShotWrap").innerHTML='<img class="fbshot" alt="Screenshot attached to this feedback report" src="'+FB_SHOT+'"/>';
      },260); };
  }).catch(function(){ document.getElementById("fbShotMsg").textContent="No picture taken — you can still send the note."; }); }
 
@@ -14573,7 +14917,7 @@ function fbCard(f){
   +'<div class="fbwho">'+esc(f.user||"someone")+' · '+esc(f.when||"")+'</div>'
   +'<div class="fbnote">'+esc(f.note||"")+'</div>'
   +ctxLines(f)
-  +(f.shot?'<img class="fbshot" src="'+esc(f.shot)+'"/>':'')
+  +(f.shot?'<img class="fbshot" alt="Screenshot attached to this feedback report" src="'+esc(f.shot)+'"/>':'')
   +'<div class="fbrow">'
   +(f.claimUid?'<button class="btn line sm" onclick="openClaim(\''+esc(f.claimUid)+'\')">Open that claim</button>':'')
   +'<button class="btn line sm" onclick="feedbackDone(\''+esc(f.id)+'\')">'+(f.done?"Reopen":"Mark sorted")+'</button>'
