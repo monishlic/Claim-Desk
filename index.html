@@ -72,19 +72,13 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
    the visible 64px reacts to the pointer, exactly as before. 244 - 180 = 64. */
 .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;width:244px;flex:none;
  background:var(--card);border-right:1px solid var(--line);height:100vh;
- display:flex;flex-direction:column;padding:14px 8px;overflow:hidden;
- clip-path:inset(0 180px 0 0);will-change:clip-path;transform:translateZ(0);
- transition:clip-path .22s cubic-bezier(.22,1,.36,1),box-shadow .22s}
+ display:flex;flex-direction:column;padding:14px 8px;overflow:hidden}
 /* the negative inset lets the drop shadow out: clip-path clips the element's own shadow too, so
    inset(0 0 0 0) would cut it off flush and the open rail would look pasted on */
-.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 -46px 0 0);box-shadow:14px 0 38px rgba(26,33,64,.13)}
+
 /* if clip-path is not available, fall back to the old behaviour rather than a 244px rail
    sitting permanently on top of the page */
-@supports not (clip-path: inset(0 1px 0 0)){
- .sidebar{width:64px;clip-path:none;transition:width .18s cubic-bezier(.32,.72,0,1),box-shadow .18s}
- .sidebar:hover,.sidebar:focus-within{width:244px}
-}
-.main{margin-left:64px}
+.main{margin-left:244px}
 /* a scrollbar inside a 64px rail looks like a fault. The list is short; let it scroll silently. */
 .snav{scrollbar-width:none;-ms-overflow-style:none}
 .snav::-webkit-scrollbar{width:0;height:0}
@@ -92,12 +86,8 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* the labels fade in slightly behind the reveal, so the rail never shows half-clipped words -
    that stutter is most of what made the old sidebar feel rough */
 .sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
- opacity:0;transition:opacity .13s linear .02s;white-space:nowrap}
-.sidebar:hover .lb,.sidebar:hover .bg,.sidebar:hover .sg,.sidebar:hover .sbrand div,
-.sidebar:hover .sfoot .btn span.lbf,
-.sidebar:focus-within .lb,.sidebar:focus-within .bg,.sidebar:focus-within .sg,
-.sidebar:focus-within .sbrand div,.sidebar:focus-within .sfoot .btn span.lbf{opacity:1}
-.sidebar .sg{height:14px;margin:12px 10px 4px;overflow:hidden}
+ white-space:nowrap}
+.sidebar .sg{margin:12px 10px 4px}
 .snav button{position:relative;overflow:hidden}
 .snav button .ic{color:var(--c,var(--mut));font-size:15px}
 .snav button.on{background:var(--cbg,#f0eeff);color:var(--c,var(--acc))}
@@ -349,7 +339,9 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .who .av.me{outline:2px solid var(--acc);outline-offset:1px}
 .who .wl{font-size:11px;color:var(--mut);font-weight:700;line-height:1}
 @media(max-width:1100px){ .who .wl{display:none} }
-.subrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.subrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.subrow>.subtabs{flex:1 1 auto;min-width:0}
+.subrow>#viewsw{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .subrow .subtabs{flex:1;min-width:0}
 .viewsw{display:inline-flex;gap:2px;padding:3px;background:#e9edf5;border:1px solid var(--line);border-radius:10px;flex:none}
 .viewsw button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--mut);
@@ -428,28 +420,22 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* 21 Dec: this block used to nail the rail open at 230px with !important on width,
    clip-path, transition, box-shadow and every label - so the hover rail underneath it
    was dead. The colours stay; the behaviour comes back. */
-.sidebar{width:244px;clip-path:inset(0 180px 0 0);
+.sidebar{width:244px;clip-path:none;
  background:#0f172a!important;border-right:1px solid #1e293b!important;
  padding:0!important;color:#cbd5e1!important;
- transition:clip-path .2s cubic-bezier(.4,0,.2,1), box-shadow .2s;
- display:flex;flex-direction:column}
-.sidebar:hover,.sidebar:focus-within{clip-path:inset(0 -46px 0 0);
- box-shadow:18px 0 46px -16px rgba(2,6,23,.55)}
-.main{margin-left:64px;transition:none}
-/* the labels fade in with the rail; the icons never move, so nothing reflows */
-.sidebar .lb,.sidebar .bg,.sidebar .sg,.sidebar .sbrand div,.sidebar .sfoot .btn span.lbf{
- opacity:0;transition:opacity .16s .04s;pointer-events:none}
-.sidebar:hover .lb,.sidebar:focus-within .lb,
-.sidebar:hover .bg,.sidebar:focus-within .bg,
-.sidebar:hover .sg,.sidebar:focus-within .sg,
-.sidebar:hover .sbrand div,.sidebar:focus-within .sbrand div,
-.sidebar:hover .sfoot .btn span.lbf,.sidebar:focus-within .sfoot .btn span.lbf{
- opacity:1;pointer-events:auto}
-/* pinned: click the brand to keep it open, for anyone who would rather it stayed */
-body.navpin .sidebar{clip-path:inset(0 -46px 0 0);box-shadow:18px 0 46px -16px rgba(2,6,23,.55)}
-body.navpin .main{margin-left:244px}
-body.navpin .sidebar .lb,body.navpin .sidebar .bg,body.navpin .sidebar .sg,
-body.navpin .sidebar .sbrand div,body.navpin .sidebar .sfoot .btn span.lbf{opacity:1;pointer-events:auto}
+ transition:width .18s cubic-bezier(.4,0,.2,1);
+ display:flex;flex-direction:column;overflow:hidden}
+.main{margin-left:244px;transition:margin-left .18s cubic-bezier(.4,0,.2,1);min-width:0}
+/* collapsed to its icons, by a click on the brand. The page moves with it, so nothing
+   is ever hidden underneath. */
+body.navmin .sidebar{width:64px}
+body.navmin .main{margin-left:64px}
+body.navmin .sidebar .lb,body.navmin .sidebar .bg,body.navmin .sidebar .sg,
+body.navmin .sidebar .sbrand div,body.navmin .sidebar .sfoot .btn span.lbf,
+body.navmin .sidebar .uinfo{display:none}
+body.navmin .sidebar .snav button{justify-content:center;padding:9px 0}
+body.navmin .sidebar .sfoot{padding:0 10px 12px!important}
+body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!important}
 .sbrand{order:-2;background:transparent;color:#fff;margin:0!important;
  padding:15px 14px 13px!important;border-bottom:1px solid #1e293b!important;
  display:flex;align-items:center;gap:10px}
@@ -487,7 +473,7 @@ body.navpin .sidebar .sbrand div,body.navpin .sidebar .sfoot .btn span.lbf{opaci
  body.navopen .sidebar .lb,body.navopen .sidebar .bg,body.navopen .sidebar .sg,
  body.navopen .sidebar .sbrand div,body.navopen .sidebar .sfoot .btn span.lbf{opacity:1;pointer-events:auto}
  .main{margin-left:0}
- body.navpin .main{margin-left:0}
+ body.navmin .main{margin-left:0}
  .navbtn{display:inline-flex}
 }
 .navbtn{display:none;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 auto;
@@ -547,7 +533,12 @@ body.navpin .sidebar .sbrand div,body.navpin .sidebar .sfoot .btn span.lbf{opaci
 .maintabs button.on .cnt{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 
 /* --- the filter row --- */
-.subrow{align-items:center;margin:12px 0 2px}
+/* 22 Dec: the view switch and the density switch sat on top of the stage tabs with
+   nothing between them. They get their own clear space on the right. */
+.subrow{align-items:center;margin:14px 0 6px;gap:16px;row-gap:10px}
+.subrow .viewsw,.subrow .densw{flex:0 0 auto}
+@media(max-width:1000px){ .subrow{flex-direction:column;align-items:stretch}
+ .subrow>#viewsw{justify-content:flex-start} }
 .subtabs{padding:0!important;gap:7px}
 .subtabs button{border-radius:20px;padding:5px 12px;font-size:12px;background:var(--card);border:1px solid var(--line)}
 .subtabs button.on{background:color-mix(in srgb,var(--acc) 11%,var(--card));color:var(--acc);
@@ -1261,7 +1252,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .pctx .amts{display:flex;gap:8px;margin:0 0 8px}
 .pctx .amts .a{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
 .pctx .amts .a.ded.has{background:#fff5f5;border-color:#f6c9c9}
-.pctx .amts .a .v{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .pctx .amts .a .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pctx .amts .a .v{font-weight:800;font-size:14px;white-space:nowrap} .pctx .amts .a .k{font-size:9.5px;color:var(--mut);margin-top:2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pctx .pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center} .pctx .pills .pz{background:#f0eeff;color:var(--acc);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700}
 .ptabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
 .ptabs button{padding:7px 12px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--mut);background:transparent;border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -1707,9 +1698,14 @@ body {
    Four columns: who / progress / money / what is next. The fourth is a fixed width because it
    holds a badge and a sentence, and it holds down to 1150px. Below that it becomes a single
    band ACROSS the row rather than a column stacked down it. */
-.c3grid{grid-template-columns:1.3fr 1.05fr .92fr 250px}
+/* 22 Dec: at 250px the fourth column clipped its own sentence and chopped the Remark
+   button to "Re". The money column was also squeezing figures to "₹1,62,...", which is
+   never acceptable - a number you cannot read is worse than no number. */
+.c3grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(190px,.8fr) minmax(300px,.95fr)}
+@media(max-width:1340px){
+ .c3grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(180px,.85fr) minmax(270px,1fr)} }
 @media(max-width:1150px){
- .c3grid{grid-template-columns:1.3fr 1.1fr 1fr}
+ .c3grid{grid-template-columns:1.3fr 1.1fr minmax(180px,1fr)}
  .c3next{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);
   flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap;
   padding-top:9px;padding-bottom:9px}
@@ -2024,6 +2020,82 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .btn.line.sm.danger{color:#991b1b;border-color:#f6c9c9}
 .btn.line.sm.danger:hover{background:#fef2f2}
 .binempty{font-size:12.5px;color:var(--mut);padding:22px 4px;text-align:center;line-height:1.6}
+/* ---------- 22 Dec: the real selectors. A figure is never cut. ---------- */
+/* The money cells are .card.c3 .money .cel > b, not .amts .a .v - my earlier rules were
+   aimed at a class the row does not use, which is why "\u20b91,62,..." survived three goes. */
+.card.c3 .money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.card.c3 .money .cel{min-width:0;padding:8px 9px}
+.card.c3 .money .cel b{white-space:nowrap;overflow:visible;text-overflow:clip;
+ font-size:clamp(11px,.95vw,14.5px);letter-spacing:-.03em}
+.card.c3 .money .cel span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.c3 .xrows .xrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card.c3 .xrows .xrow b{white-space:nowrap}
+/* the three buttons get the room for three buttons, and Remark is never chopped to "Remar" */
+.card.c3 .rowacts{display:flex;flex-wrap:wrap;gap:6px;row-gap:6px;align-items:center}
+.card.c3 .rowacts button{white-space:nowrap;flex:0 0 auto}
+/* pushing Open to the right edge is what chopped the Remark button beside it. Three
+   buttons simply sit next to each other and wrap when they must. */
+.card.c3 .rowacts .op{margin-left:0}
+.card.c3 .c3next{min-width:0}
+.card.c3 .c3next .act,.card.c3 .c3next .actsub{overflow-wrap:anywhere}
+/* the "worked in another stage" strip had no space between its sentence and the stage name */
+.card.c3 .cbin{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* ---------- 22 Dec: a figure is never cut, a button is never chopped ---------- */
+/* .amt .v and .dbox .v both ellipsise. A truncated rupee figure ("\u20b91,62,...") is worse
+   than no figure at all - it looks like a number and is not one. Shrink the type instead. */
+.c3mid .amt .v,.c3mid .dbox .v,.c3mid .amts .a .v,
+.c3mid .amt .k,.c3mid .dbox .k{overflow:visible!important;text-overflow:clip!important}
+.c3mid .amt .v,.c3mid .dbox .v,.c3mid .amts .a .v{font-size:clamp(11px,1.02vw,13.5px)}
+.c3mid .amt,.c3mid .dbox,.c3mid .amts .a{min-width:0;padding-left:8px;padding-right:8px}
+/* three buttons on one line need the room for three buttons */
+.c3next .rowacts,.rowacts{flex-wrap:wrap;row-gap:6px}
+.c3next .rowacts button,.c3next .rowacts .btn{white-space:nowrap;flex:0 0 auto}
+.c3next .rowacts .op,.c3next .rowacts .btn.op{margin-left:auto}
+@media(max-width:1500px){ .c3next .rowacts .wa span.lbl{display:none} }
+
+/* ---------- the claim row, 22 Dec: nothing clipped, nothing chopped ---------- */
+.c3mid .amts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.c3mid .amts .a{min-width:0;padding:7px 9px}
+.c3mid .amts .a .v{font-size:13px;white-space:nowrap;overflow:visible;text-overflow:clip;
+ letter-spacing:-.03em}
+.c3mid .amts .a .k{font-size:8.5px;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.c3mid .xtra,.c3mid .extra{display:flex;justify-content:space-between;gap:10px;font-size:11px;
+ margin-top:7px;align-items:baseline}
+.c3next{min-width:0}
+.c3next .act{overflow-wrap:anywhere;hyphens:auto}
+.c3next .rowacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.c3next .rowacts .btn{white-space:nowrap}
+/* the "worked in another stage" strip was a bare sentence butted against the stage name */
+.mirrorbar,.c3mirror{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 14px;
+ font-size:11.5px;line-height:1.5}
+.mirrorbar b,.c3mirror b{font-weight:800}
+/* the PATIENT kicker was louder than the name beside it */
+.c3who .ptag,.c3who .kick{font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;
+ font-weight:800;color:#94a3b8;background:transparent;border:0;padding:0}
+
+/* ---------- alignment fixes, 22 Dec ---------- */
+.swgap{display:inline-block;width:10px;flex:0 0 10px}
+.jguide{font-size:11.5px;color:var(--mut);line-height:1.55;margin:4px 0 2px;max-width:70ch}
+.jhero .jguide{color:#047857;opacity:.85}
+.jhero.soft .jguide{color:var(--warn-d);opacity:.85}
+/* a stat card with nothing in it does not shout an em dash the size of a number */
+.stc.mut .stv{font-size:15px;color:#94a3b8;font-weight:700;letter-spacing:-.01em}
+.stc.mut .stv i{display:none}
+/* the pills row on a claim never runs under the buttons beside it */
+.panel .phead .pills{row-gap:6px}
+/* the warning corner on a stat tile sits inside its own box */
+.ftile .alert,.ftile .warn{top:8px;right:8px}
+/* a question's text and its answer never collide */
+.item{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.item .lab{flex:1 1 220px;min-width:0}
+.item .ck{flex:0 0 auto}
+/* the stage group header's count never touches its title */
+.sgh{gap:12px}
+/* the day strip never produces a half card */
+.dkstrip{min-width:0}
+.dkday{min-width:0}
+
 /* ---------- how a fact is presented ---------- */
 /* a summary: label, one big value with its unit, a line of context */
 .stcrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:0 0 16px}
@@ -2089,7 +2161,7 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 @media(max-width:899px){ .jspine{flex-direction:row;overflow-x:auto;padding-bottom:4px;
  scrollbar-width:none} .jspine::-webkit-scrollbar{display:none}
  .jsx{flex:0 0 auto;min-width:168px} .jsx .jlab i{display:none} }
-.jsx{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font:inherit;cursor:pointer;
+.jsx{display:flex;align-items:flex-start;gap:9px;width:100%;text-align:left;font:inherit;cursor:pointer;
  border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 10px;min-width:0;
  transition:border-color .13s,background .13s,box-shadow .13s}
 .jsx:hover{border-color:var(--acc)}
@@ -2102,11 +2174,14 @@ textarea.inspin{width:100%;min-height:150px;font:13px/1.55 ui-monospace,SFMono-R
 .jsx.done .jdot{background:var(--ok,#10b981);color:#fff}
 .jsx.cur .jdot,.jsx.today .jdot{background:var(--acc);color:#fff}
 .jlab{flex:1 1 auto;min-width:0}
-.jlab b{display:block;font-size:12.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 22 Dec: these were nowrap + ellipsis, so the rail read "Submit Pre-Auth & Inti..." and
+   "Locked until the stage abo...". The rail is 244px wide and a stage name is short enough
+   to wrap; a name you cannot read is not a name. */
+.jlab b{display:block;font-size:12.5px;font-weight:700;letter-spacing:-.012em;line-height:1.3;
+ white-space:normal;overflow-wrap:anywhere}
 .jlab i{display:block;font-style:normal;font-size:10.5px;color:var(--mut);line-height:1.35;
- white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.jn{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--mut);background:#f1f5f9;
+ white-space:normal;margin-top:1px}
+.jn{flex:0 0 auto;margin-top:1px;font-size:10.5px;font-weight:800;color:var(--mut);background:#f1f5f9;
  border-radius:999px;padding:2px 8px;white-space:nowrap}
 .jsx.done .jn{background:#dcfce7;color:#047857}
 .jsx.on .jn{background:#ede9ff;color:#5b34e8}
@@ -2663,7 +2738,7 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 </div>
 <div class="app">
  <aside class="sidebar">
-  <div class="sbrand" onclick="toggleNavPin()" title="Click to keep the sidebar open"><span class="logo"><img src="data:image/png;base64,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" alt=""/></span><div>Claims Desk<small>MSFPS &middot; General &amp; Health</small></div></div>
+  <div class="sbrand" onclick="toggleNavPin()" title="Click to collapse the sidebar to its icons"><span class="logo"><img src="data:image/png;base64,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" alt=""/></span><div>Claims Desk<small>MSFPS &middot; General &amp; Health</small></div></div>
   <nav class="snav" id="snav"></nav>
   <div class="sfoot"><button class="btn" style="width:100%" onclick="openWizard()" title="New Claim">&#65291;<span class="lbf">New Claim</span></button></div>
  </aside>
@@ -2673,7 +2748,6 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
    <div class="topsearch"><span class="mag">⌕</span>
      <input id="topq" placeholder="Search patients, claim IDs, insurers, hospitals…"
        onfocus="openCmd()" readonly/><kbd>⌘K</kbd></div>
-   <div class="livepills" id="livepills"></div>
    <div class="topstat" id="topstat"></div>
    <div class="topsp"></div>
    <div id="quickact"></div><div id="whois"></div><button class="instbtn" id="instBtn" onclick="installApp()" title="Install Claims Desk as an app">&#11015; Install app</button><div class="bell" id="bell" onclick="toggleNotif()">&#128276;<span class="dot"></span></div></header>
@@ -5864,7 +5938,8 @@ function viewSwitchHtml(){
   return '<div class="viewsw">'+opts.map(function(o){
     return '<button class="'+(BOARD_VIEW===o[0]?"on":"")+'" onclick="setBoardView(\''+o[0]+'\')" title="'+esc(o[3])+'">'
       +'<span class="vi">'+o[1]+'</span>'+o[2]+'</button>'; }).join("")+'</div>'
-    +(BOARD_VIEW==="list"?densitySwitchHtml():'');
+    /* a gap between the two groups, so they never read as one control */
+    +(BOARD_VIEW==="list"?('<span class="swgap"></span>'+densitySwitchHtml()):'');
 }
 /* Kanban columns are the phase the claim is actually waiting on - the thing a handler sorts by */
 var KANBAN_COLS=[
@@ -7514,13 +7589,12 @@ function diseaseListHtml(){
 /* 21 Dec: the rail reveals on hover. Clicking the brand pins it open; below 1000px the
    rail is hidden entirely, so the top bar carries a button that slides it in. */
 function toggleNavPin(){
- try{ var on=document.body.classList.toggle("navpin");
-   localStorage.setItem("cd_navpin",on?"1":"0");
-   toast(on?"Sidebar pinned open":"Sidebar follows the cursor again"); }catch(e){} }
+ try{ var on=document.body.classList.toggle("navmin");
+   localStorage.setItem("cd_navmin",on?"1":"0"); }catch(e){} }
 function toggleNavOpen(){ try{ document.body.classList.toggle("navopen"); }catch(e){} }
 function closeNavOpen(){ try{ document.body.classList.remove("navopen"); }catch(e){} }
-try{ if(localStorage.getItem("cd_navpin")==="1")
-  document.addEventListener("DOMContentLoaded",function(){ document.body.classList.add("navpin"); }); }catch(e){}
+try{ if(localStorage.getItem("cd_navmin")==="1")
+  document.addEventListener("DOMContentLoaded",function(){ document.body.classList.add("navmin"); }); }catch(e){}
 function renderSidebar(){
  var acCount=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ if(WORKLISTS[i].fn(c))return true; } return false; }).length;
  var urgent=liveClaims().filter(function(c){ for(var i=0;i<WORKLISTS.length;i++){ var w=WORKLISTS[i]; if(w.urgent==="bad"&&w.fn(c))return true; } return false; }).length;
@@ -7641,7 +7715,7 @@ document.getElementById("kpis").innerHTML=(isStage(MAIN)?stageTiles(MAIN,filtere
     board branch, so every other screen showed a bare strip with only the bell on it. */
  (function(){ function put(id,h){ var e=document.getElementById(id); if(e)e.innerHTML=h; }
    put("crumb",crumbHtml()); put("quickact",quickActionsHtml()); put("whois",whoHtml());
-   put("livepills",livePillsHtml()); put("topstat",topStatHtml());
+   put("topstat",topStatHtml());
    put("viewsw",(SCREEN==="board"&&isStage(MAIN))?viewSwitchHtml():"");
  })();
  refreshNotif(); balanceKpis(); paintFilters(); paintSection(); applyDensity(); }
@@ -9342,7 +9416,8 @@ function todayHtml(c){
   +'<div class="k">What this claim needs '+(t.soft?'next':'today')+'</div>'
   +'<div class="t">'+hd+'</div>'
   +'<div class="jwhere">in <b>'+esc(t.st.name)+'</b>'
-    +(t.st.hint?(' \u00b7 '+esc(shortHint?shortHint(t.st.hint):t.st.hint)):'')+'</div>';
+    +'</div>'
+  +(t.st.hint?('<div class="jguide">'+esc(t.st.hint)+'</div>'):'');
  h+='<div class="jqs">'+t.open.map(function(it){ return itemHtml(c,it); }).join("")+'</div>';
  var dn=t.all.filter(function(it){ return itemDone(c,it); }).length;
  h+='<div class="jnote">'+dn+' of '+t.all.length+' answered in this stage. '
@@ -9456,7 +9531,10 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
    +'<span class="pz">Handler: '+esc(c.resp||"not set")+'</span>'
    +(c.d&&c.d.hosp?('<span class="pz">'+esc(c.d.hosp)+'</span>'):'')
    +(c.ins?('<span class="pz ins">'+esc(c.ins)+'</span>'):'')
-   +(c.tpa&&c.tpa!=="Others"?('<span class="pz">TPA: '+esc(c.tpa)+'</span>'):'')
+   /* the tracker often writes the insurer's own name into the TPA column too. Saying it
+      twice on the same header tells nobody anything. */
+   +((c.tpa&&c.tpa!=="Others"&&sugNorm(c.tpa)!==sugNorm(c.ins||""))
+      ?('<span class="pz">TPA: '+esc(c.tpa)+'</span>'):'')
    +(c.lifecycle!=="active"?'<button class="pz" style="cursor:pointer;border:0" onclick="reopen(\''+c.uid+'\')">↩ Reopen</button>':'')
    +'</div></div>';
  /* ---- the card: phases, the next action, the stages, then the drawers ---- */
