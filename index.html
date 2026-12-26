@@ -5432,9 +5432,13 @@ function purgeOldTrash(){
    if(!isArchived(c))return true;
    var t=Date.parse(c.deletedAt||"")||0;
    if(t&&t<cut){ gone++;
-     /* it went locally and stayed in the cloud, so the next login brought it back */
-     try{ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){
-       db.collection("claims").doc(c.uid).delete().catch(function(){}); delete _cloudLast[c.uid]; } }catch(e){}
+     /* 26 Dec - found by hunting the shape of bug that lost the import.
+        This deleted the claim from the cloud automatically, on a timer, with the
+        error discarded: an unattended, permanent, irreversible write that nobody
+        was told about. A claim deleted 30 days ago is not worth that risk.
+        It now leaves this device's list only; the cloud copy is removed solely
+        through the Recycle bin, where a human confirms it. */
+     try{ delete _cloudLast[c.uid]; }catch(e){}
      return false; }
    return true; });
  return gone; }
@@ -14288,9 +14292,61 @@ function pickRestoreJSON(){ document.getElementById("jsonFile").click(); }
 function onRestoreJSON(input){ var f=input.files&&input.files[0]; input.value=""; if(!f)return; var rd=new FileReader();
  rd.onload=function(e){ try{ var o=JSON.parse(e.target.result); var arr=Array.isArray(o)?o:(o.claims||[]); if(!arr.length){ alert("No claims found in that file."); return; }
    if(!canReplaceAll()){ denyReplace(); return; }
-   if(!confirm("Restore "+arr.length+" claims from this backup? This replaces the current list"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" and uploads them to the cloud for everyone.":"."))) return;
-   safetyBackup("restore");
-   CLAIMS=arr.map(migrate); if(o.products&&o.products.length){ PRODUCTS=o.products; saveProducts(); } save(); MAIN="main"; SUB="all"; render(); toast("↺ Restored "+CLAIMS.length+" claims"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" → syncing to cloud":""));
+   /* ==================================================================
+      26 Dec - Monish: "if we forgot any 10 entries and then we had to import
+      those, it would replace the whole data." He is right, and replacing was
+      the only behaviour available. A correction file is the NORMAL case.
+      The file is now compared against what is already here and the user is
+      told exactly what each choice does BEFORE anything is written.
+      Identity is claim-id + patient name - the same rule the book was built
+      with - so a re-imported row updates its claim instead of duplicating it.
+      ================================================================== */
+   var incoming=arr.map(migrate);
+   function idkey(c){
+     var a=String((c.id||(c.d&&c.d.claimId)||"")).toLowerCase().replace(/[^a-z0-9]/g,"");
+     var b=String(c.nm||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+     return a+"|"+b;
+   }
+   var byUid={}, byKey={};
+   CLAIMS.forEach(function(c){ byUid[c.uid]=c; byKey[idkey(c)]=c; });
+   var isNew=0, isUpd=0;
+   incoming.forEach(function(c){ if(byUid[c.uid]||byKey[idkey(c)]) isUpd++; else isNew++; });
+   var willGo=CLAIMS.length-isUpd;
+   var mergeIt=confirm(
+     "This file holds "+incoming.length+" claim"+(incoming.length===1?"":"s")+".\n\n"+
+     "Against the "+CLAIMS.length+" already in the tool:\n"+
+     "   \u2022 "+isNew+" are NEW and would be added\n"+
+     "   \u2022 "+isUpd+" already exist \u2014 these will be LEFT EXACTLY AS THEY ARE\n\n"+
+     "OK  =  ADD ONLY. Nothing already in the tool is touched, changed or removed.\n"+
+     "        "+CLAIMS.length+" \u2192 "+(CLAIMS.length+isNew)+" claims.\n\n"+
+     "Cancel  =  choose whether to REPLACE the whole book instead.");
+   if(!mergeIt){
+     if(!confirm("REPLACE the whole book with this file?\n\n"+
+        CLAIMS.length+" claims now \u2192 "+incoming.length+" after.\n"+
+        willGo+" claim"+(willGo===1?"":"s")+" would be REMOVED"+
+        ((typeof CLOUD!=="undefined"&&CLOUD&&CU)?", for everyone on every device":"")+
+        ".\n\nThis cannot be undone except from the safety backup.")){
+       toast("Import cancelled \u2014 nothing changed"); return; }
+   }
+   safetyBackup(mergeIt?"merge-import":"restore");
+   if(mergeIt){
+     /* 26 Dec, Monish: "just add those entries and nothing else."
+        ADD means ADD. A claim already in the tool is skipped untouched - its
+        steps, remarks, amounts and audit trail are whatever the staff made
+        them, and a spreadsheet row is not allowed to overwrite that. Only
+        rows with no matching claim are appended. */
+     var added=0, skipped=0;
+     incoming.forEach(function(c){
+       if(byUid[c.uid]||byKey[idkey(c)]){ skipped++; return; }   /* leave it alone */
+       CLAIMS.push(c); added++;
+     });
+     save(); MAIN="main"; SUB="all"; render();
+     toast("\u2713 "+added+" added"+(skipped?", "+skipped+" already here and left untouched":"")+
+           " \u2014 "+CLAIMS.length+" claims in the book"+
+           ((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" \u2192 syncing":""));
+     return;
+   }
+   CLAIMS=incoming; if(o.products&&o.products.length){ PRODUCTS=o.products; saveProducts(); } save(); MAIN="main"; SUB="all"; render(); toast("↺ Restored "+CLAIMS.length+" claims"+((typeof CLOUD!=="undefined"&&CLOUD&&CU)?" → syncing to cloud":""));
  }catch(err){ alert("Couldn’t read that backup: "+err.message); } };
  rd.onerror=function(){ alert("Could not read the file."); }; rd.readAsText(f); }
 function downloadBackupJSON(){ var slim=backupClaims();
@@ -15741,10 +15797,63 @@ function cloudSaveNow(c){ try{ if(typeof CLOUD==="undefined"||!CLOUD||!CU)return
  _cloudLast[c.uid]=JSON.stringify(slimClaim(c));
  db.collection("claims").doc(c.uid).set(slimClaim(c)).catch(function(){});
  return true; }catch(e){ return false; } }
-function cloudSaveClaim(c){ if(!CLOUD||!CU)return; var j=JSON.stringify(slimClaim(c)); if(_cloudLast[c.uid]===j)return; _cloudLast[c.uid]=j; db.collection("claims").doc(c.uid).set(slimClaim(c)).catch(function(){}); }
+function cloudSaveClaim(c){ if(!CLOUD||!CU)return;
+  var j=JSON.stringify(slimClaim(c)); if(_cloudLast[c.uid]===j)return;
+  /* _cloudLast records what is KNOWN to be in the cloud. Setting it before the
+     write resolved is what made failures invisible. */
+  db.collection("claims").doc(c.uid).set(slimClaim(c))
+    .then(function(){ _cloudLast[c.uid]=j; })
+    .catch(function(err){
+      try{ console.error("cloud save failed "+c.uid+":", err && err.message); }catch(e){}
+      try{ toast("\u26a0 "+(c.nm||"a claim")+" did not save to the cloud"); }catch(e){}
+    });
+}
 function cloudSaveProduct(p){ if(!CLOUD||!CU)return; db.collection("products").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(function(){}); }
 function cloudSyncAll(){ if(!CLOUD||!CU)return;
- CLAIMS.forEach(function(c){ cloudSaveClaim(c); });
+ /* ====================================================================
+    26 Dec - DATA LOSS, found after a 375-claim restore vanished on reload.
+    This fired one set() per claim in a tight loop. Each marked _cloudLast
+    as saved BEFORE the write resolved, and swallowed every error. So a
+    throttled or interrupted write was invisible: the tool believed the book
+    was in the cloud, the next cloudLoad() returned what was really there,
+    and save() wrote that shorter list back over localStorage. Both copies
+    gone, silently.
+    Now: batched (Firestore allows 500 ops per batch), sequential, and
+    _cloudLast is updated ONLY for a batch that actually committed. A
+    failure is shown to the user instead of being discarded.
+    ==================================================================== */
+ var pending=[];
+ CLAIMS.forEach(function(c){
+   var j=JSON.stringify(slimClaim(c));
+   if(_cloudLast[c.uid]!==j) pending.push({c:c,j:j});
+ });
+ if(pending.length){
+   var CH=400, chunks=[];
+   for(var k=0;k<pending.length;k+=CH) chunks.push(pending.slice(k,k+CH));
+   var okCount=0, failCount=0;
+   (function run(n){
+     if(n>=chunks.length){
+       if(failCount) toast("\u26a0 "+failCount+" claim(s) did NOT reach the cloud \u2014 the copy on this computer is intact. Try the sync again.");
+       else if(okCount>40) toast("\u2713 "+okCount+" claims synced to the cloud");
+       cloudPrune();
+       return;
+     }
+     var batch=db.batch();
+     chunks[n].forEach(function(p){ batch.set(db.collection("claims").doc(p.c.uid), slimClaim(p.c)); });
+     batch.commit().then(function(){
+       chunks[n].forEach(function(p){ _cloudLast[p.c.uid]=p.j; });
+       okCount+=chunks[n].length; run(n+1);
+     }).catch(function(err){
+       failCount+=chunks[n].length;
+       try{ console.error("cloud batch failed:", err && err.message); }catch(e){}
+       run(n+1);
+     });
+   })(0);
+   return;
+ }
+ cloudPrune();
+}
+function cloudPrune(){ if(!CLOUD||!CU)return;
  var gone=plannedCloudDeletions();
  if(!gone.length)return;
  if(!confirmCloudDeletions(gone)){
@@ -15802,7 +15911,26 @@ function cloudLoad(){ var step="rules";
       claim and anything in the trash never arrived at login. Two laptops then held two
       different books and disagreed about what had been deleted. Load all of it. */
    return db.collection("claims").get();
- }).then(function(cs){ CLAIMS=cs.docs.map(function(d){ return migrate(JSON.parse(JSON.stringify(d.data()))); }); _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
+ }).then(function(cs){ var incoming=cs.docs.map(function(d){ return migrate(JSON.parse(JSON.stringify(d.data()))); });
+   /* ================================================================
+      26 Dec - the second half of the data-loss bug. This replaced the
+      local book with whatever the cloud returned, unconditionally. If a
+      sync had not finished (or had failed silently), the cloud held
+      fewer claims than this computer did - and the replacement, followed
+      by save(), destroyed the local copy too.
+      The cloud is authoritative ONLY when it is not obviously incomplete.
+      A big unexplained shrink is treated as a failed sync, not as truth.
+      ================================================================ */
+   var localCount=0;
+   try{ var ls=JSON.parse(localStorage.getItem("claimsdesk")); localCount=(ls&&ls.claims&&ls.claims.length)||0; }catch(e){}
+   if(localCount>20 && incoming.length < localCount*0.6){
+     try{ console.warn("cloud returned "+incoming.length+" claims but this computer holds "+localCount+" - keeping the local book"); }catch(e){}
+     try{ toast("\u26a0 The cloud returned "+incoming.length+" claims but this computer holds "+localCount+". Keeping the local copy \u2014 nothing was overwritten."); }catch(e){}
+     _cloudLast={};                       /* force a full re-push on the next save */
+     if(typeof load==="function") load();
+     return;
+   }
+   CLAIMS=incoming; _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
    FULL_LOADED=true; purgeOldTrash(); render(); attachLive();
    toast(CLAIMS.length?("☁ Loaded "+CLAIMS.length+" claims from the cloud"):"☁ Connected — Settings → Import to load your tracker once");
  }).catch(function(e){ toast("Cloud "+step+" issue — showing local copy"); try{ loadProducts(); if(!load())buildFromSeed(); }catch(x){ buildFromSeed(); } render(); });
