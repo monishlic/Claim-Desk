@@ -5491,7 +5491,7 @@ function purgeClaim(uid){
  var c=byId(uid); if(!c)return false;
  if(typeof confirm==="function"&&!confirm("Delete "+(c.nm||"this claim")+" for good?\n\nThis cannot be undone."))return false;
  CLAIMS=CLAIMS.filter(function(x){ return x.uid!==uid; });
- if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ try{ db.collection("claims").doc(uid).delete(); delete _cloudLast[uid]; }catch(e){} }
+ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){ try{ db.collection("claims").doc(uid).delete(); delete _cloudLast[uid]; syncedForget([uid]); }catch(e){} }
  save(); render(); toast("Deleted for good"); return true; }
 function purgeOldTrash(){
  var cut=Date.now()-30*864e5, gone=0;
@@ -12253,7 +12253,7 @@ function binEmptyUI(){
  L.forEach(function(c){
    CLAIMS=CLAIMS.filter(function(x){ return x.uid!==c.uid; });
    try{ if(typeof CLOUD!=="undefined"&&CLOUD&&CU){
-     db.collection("claims").doc(c.uid).delete().catch(function(){}); delete _cloudLast[c.uid]; } }catch(e){} });
+     db.collection("claims").doc(c.uid).delete().catch(function(){}); delete _cloudLast[c.uid]; syncedForget([c.uid]); } }catch(e){} });
  save(); render(); toast("Recycle bin emptied \u2014 "+L.length+" removed for good"); }
 function binRowHtml(c){
  var when=c.deletedAt?new Date(c.deletedAt):null, left=binDaysLeft(c);
@@ -16189,15 +16189,45 @@ function cloudSaveNow(c){ try{ if(typeof CLOUD==="undefined"||!CLOUD||!CU)return
  _cloudLast[c.uid]=JSON.stringify(slimClaim(c));
  db.collection("claims").doc(c.uid).set(slimClaim(c)).catch(function(){});
  return true; }catch(e){ return false; } }
+/* ---------------------------------------------------------------------------
+   WHAT THE CLOUD HAS ACTUALLY ACKNOWLEDGED            (26 December 2026)
+   _cloudLast lives in memory and is wiped by every reload, so after a refresh the
+   tool cannot tell a claim that never reached the cloud from one a colleague has
+   since deleted. Treating the two the same is what destroyed Kapil's claim.
+   This list survives the reload. A uid goes in ONLY when Firestore has confirmed
+   the write, never when it is merely attempted.
+   --------------------------------------------------------------------------- */
+var _SYNCED=null;
+function syncedSet(){
+ if(_SYNCED)return _SYNCED;
+ _SYNCED={};
+ try{ var a=JSON.parse(localStorage.getItem("cd_synced")||"[]");
+      if(a&&a.length)a.forEach(function(u){ _SYNCED[u]=1; }); }catch(e){}
+ return _SYNCED; }
+function syncedRemember(uids){
+ var S=syncedSet(), n=0;
+ (uids||[]).forEach(function(u){ if(u&&!S[u]){ S[u]=1; n++; } });
+ if(n)syncedFlush();
+ return n; }
+function syncedForget(uids){
+ var S=syncedSet(), n=0;
+ (uids||[]).forEach(function(u){ if(u&&S[u]){ delete S[u]; n++; } });
+ if(n)syncedFlush();
+ return n; }
+function syncedFlush(){
+ try{ localStorage.setItem("cd_synced",JSON.stringify(Object.keys(_SYNCED||{}))); }catch(e){} }
 function cloudSaveClaim(c){ if(!CLOUD||!CU)return;
   var j=JSON.stringify(slimClaim(c)); if(_cloudLast[c.uid]===j)return;
   /* _cloudLast records what is KNOWN to be in the cloud. Setting it before the
      write resolved is what made failures invisible. */
   db.collection("claims").doc(c.uid).set(slimClaim(c))
-    .then(function(){ _cloudLast[c.uid]=j; })
+    .then(function(){ _cloudLast[c.uid]=j; syncedRemember([c.uid]); })
     .catch(function(err){
       try{ console.error("cloud save failed "+c.uid+":", err && err.message); }catch(e){}
-      try{ toast("\u26a0 "+(c.nm||"a claim")+" did not save to the cloud"); }catch(e){}
+      /* 26 Dec: say what to do, not just that something went wrong. A staff member
+         seeing this needs to know their typing is safe on this computer. */
+      try{ toast("\u26a0 "+(c.nm||"this claim")+" saved HERE but did not reach the cloud"
+          +((err&&err.code==="permission-denied")?" \u2014 your login cannot write to the shared book. Tell Monish.":" \u2014 it will be re-sent automatically.")); }catch(e){}
     });
 }
 function cloudSaveProduct(p){ if(!CLOUD||!CU)return; db.collection("products").doc(p.id).set(JSON.parse(JSON.stringify(p))).catch(function(){}); }
@@ -16234,6 +16264,7 @@ function cloudSyncAll(){ if(!CLOUD||!CU)return;
      chunks[n].forEach(function(p){ batch.set(db.collection("claims").doc(p.c.uid), slimClaim(p.c)); });
      batch.commit().then(function(){
        chunks[n].forEach(function(p){ _cloudLast[p.c.uid]=p.j; });
+       syncedRemember(chunks[n].map(function(p){ return p.c.uid; }));
        okCount+=chunks[n].length; run(n+1);
      }).catch(function(err){
        failCount+=chunks[n].length;
@@ -16253,7 +16284,7 @@ function cloudPrune(){ if(!CLOUD||!CU)return;
    gone.forEach(function(uid){ delete _cloudLast[uid]; });
    toast("Kept "+gone.length+" claim"+(gone.length===1?"":"s")+" in the cloud");
    return; }
- gone.forEach(function(uid){ db.collection("claims").doc(uid).delete().catch(function(){}); delete _cloudLast[uid]; });
+ gone.forEach(function(uid){ db.collection("claims").doc(uid).delete().catch(function(){}); delete _cloudLast[uid]; syncedForget([uid]); });
  CLOUD_DELETE_OK=false;   /* one confirmation covers one operation, not for ever */
 }
 /* ===================== CD-011 — two people, one claim =====================
@@ -16322,7 +16353,34 @@ function cloudLoad(){ var step="rules";
      if(typeof load==="function") load();
      return;
    }
-   CLAIMS=incoming; _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
+   /* ================================================================
+      26 Dec, SECOND REPORT - Kapil created a claim on an empty shared book,
+      refreshed, and it was gone. The guard above only protects a book of more
+      than 20 claims, so his ONE claim was replaced by an empty cloud and then
+      written over localStorage by save(). The threshold was never the right
+      idea: the real rule is that a local claim the cloud has never confirmed
+      must never be thrown away, whether there is one of them or four hundred.
+
+      To tell "never uploaded" apart from "deleted by a colleague" we keep a
+      persisted list of the uids the cloud has actually acknowledged:
+        in the list, absent from the cloud  -> somebody deleted it   -> drop it
+        not in the list, absent from the cloud -> it never got up there -> KEEP and re-push
+      ================================================================ */
+   var cloudHas={}; incoming.forEach(function(c){ cloudHas[c.uid]=1; });
+   var localBook=[];
+   try{ var lb=JSON.parse(localStorage.getItem("claimsdesk")); localBook=(lb&&lb.claims)||[]; }catch(e){}
+   var confirmed=syncedSet();
+   var orphans=localBook.filter(function(c){ return c&&c.uid&&!cloudHas[c.uid]&&!confirmed[c.uid]; })
+                        .map(function(c){ return migrate(JSON.parse(JSON.stringify(c))); });
+   CLAIMS=incoming.concat(orphans);
+   _cloudLast={}; incoming.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
+   syncedRemember(incoming.map(function(c){ return c.uid; }));
+   if(orphans.length){
+     try{ console.warn(orphans.length+" local claim(s) were never in the cloud - kept and being re-sent"); }catch(e){}
+     toast("\u26a0 "+orphans.length+" claim"+(orphans.length===1?"":"s")+" on this computer had not reached the cloud. "
+          +"Kept, and being sent now \u2014 nothing was lost.");
+     setTimeout(function(){ try{ save(); }catch(e){} },300);
+   }
    FULL_LOADED=true; purgeOldTrash(); render(); attachLive();
    /* the header chip fills itself in, so no one has to be asked to check anything */
    setTimeout(cloudAutoCheck,1200);
