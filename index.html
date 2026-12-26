@@ -336,6 +336,18 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .who .av.me{outline:2px solid var(--acc);outline-offset:1px}
 .who .wl{font-size:11px;color:var(--mut);font-weight:700;line-height:1}
 @media(max-width:1100px){ .who .wl{display:none} }
+/* 26 Dec: the shared-book indicator, on the header for EVERY role. A staff member
+   cannot open Settings, and they are the ones who most need to know that their tool
+   is empty because nothing was uploaded — not because they did something wrong. */
+.cchip{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;
+ font-size:10.5px;font-weight:800;letter-spacing:.01em;cursor:pointer;white-space:nowrap;
+ background:#eef1f6;color:#5b6775;border:1px solid #d8dde8}
+.cchip:hover{filter:brightness(.97)}
+.cchip.ok{background:#e9f7ef;color:#1b6b3a;border-color:#bfe5cd}
+.cchip.bad{background:#fdecec;color:#991b1b;border-color:#f3c9c9}
+.cchip.warn{background:#fff4e8;color:#9a3412;border-color:#f6d9bd}
+.cchip.off{background:#f1f2f4;color:#6b7280;border-color:#dfe2e7;cursor:default}
+@media(max-width:860px){ .cchip{padding:0 6px;font-size:10px} }
 .subrow{/*dup*/     ;/*dup*/           ;/*dup*/ ;/*dup*/       ;justify-content:space-between}
 .subrow>.subtabs{flex:1 1 auto;min-width:0}
 .subrow>#viewsw{flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -6507,8 +6519,9 @@ function whoHtml(){
   return '<div class="who" title="'+esc((me?("Signed in as "+me+" \u00b7 "):"")+team.map(function(u){return u.name||u;}).join(", "))+'">'
    +team.map(function(u){ var n=String(u.name||u||"?");
      return '<span class="av'+(n===me?" me":"")+'">'+esc(n.charAt(0).toUpperCase())+'</span>'; }).join("")
-   +'<span class="wl">'+(me?('<b>'+esc(me)+'</b>'+(team.length>1?(' <span style="opacity:.75">+'+(team.length-1)+'</span>'):'')) 
-                           :(team.length+' on the desk'))+'</span></div>';
+   +'<span class="wl">'+(me?('<b>'+esc(me)+'</b>'+(team.length>1?(' <span style="opacity:.75">+'+(team.length-1)+'</span>'):''))
+                           :(team.length+' on the desk'))+'</span>'
+   +cloudChipHtml()+'</div>';
 }
 
 function boardHtml(list,el){
@@ -12357,13 +12370,49 @@ function cloudCardHtml(){
    +'If these two numbers ever disagree, the cloud is the one your colleagues are looking at.</span>',
    '<div style="display:flex;gap:8px;flex-wrap:wrap">'
    +'<button class="btn line" onclick="cloudCheckUI()">\u21bb Check the cloud</button>'
-   +'<button class="btn" onclick="cloudPushUI()">\u2191 Push everything now</button></div>'); }
+   /* pushing is an admin act: a staff member force-pushing their own copy over the
+      shared book is precisely the accident this area exists to prevent */
+   +(isAdmin()?'<button class="btn" onclick="cloudPushUI()">\u2191 Push everything now</button>':'')
+   +'</div>'); }
+/* ---------------------------------------------------------------------------
+   THE CLOUD CHIP - IN THE HEADER, FOR EVERYONE          (26 December 2026)
+   Monish: "how can i ask kapil to press check the cloud, everything is locked
+   because kapil has the role of staff."
+   He is right, and the first version of this was my mistake. Whether your work
+   is reaching your colleagues is not a SETTING - it is the single most important
+   thing any user of a shared book needs to know, and Kapil needs it more than
+   Monish does, because Kapil is the one who cannot fix it and must be able to
+   say "my tool is empty and here is why".
+   So the READOUT is on the header for every role. PUSHING stays admin-only:
+   a staff member force-pushing their own copy over the shared book is exactly
+   the accident this whole area exists to prevent.
+   --------------------------------------------------------------------------- */
+function cloudChipHtml(){
+ if(!(typeof CLOUD!=="undefined"&&CLOUD&&CU))
+   return '<span class="cchip off" title="Not signed in to the shared book - nothing you type here reaches anybody else">\u2601 offline</span>';
+ var here=(typeof CLAIMS!=="undefined")?CLAIMS.length:0, there=_CLOUDN;
+ if(there===null)
+   return '<span class="cchip" onclick="cloudCheckUI()" title="Click to check whether this computer and the shared book agree">\u2601 check</span>';
+ if(there===here)
+   return '<span class="cchip ok" onclick="cloudCheckUI()" title="'+here+' here, '+there+' in the shared book - everyone is seeing the same thing">\u2601 in step</span>';
+ if(there<here)
+   return '<span class="cchip bad" onclick="cloudCheckUI()" title="'+(here-there)+' claim(s) on this computer have not reached your colleagues'
+     +(isAdmin()?' - open Settings and press Push everything now':' - tell Monish, it is not something you can fix and nothing of yours is lost')
+     +'">\u2601 '+(here-there)+' not shared</span>';
+ return '<span class="cchip warn" onclick="cloudCheckUI()" title="Somebody else has added '+(there-here)+' claim(s). Reload to pull them down.">\u2601 '+(there-here)+' to pull</span>';
+}
 function cloudRedraw(){ var el=document.getElementById("cloudCard"); if(el)el.innerHTML=cloudCardHtml(); }
 function cloudCheckUI(){
  cloudCount(function(n,err){
    toast(err?("\u26a0 "+err):("Cloud holds "+n+" claim"+(n===1?"":"s")));
-   cloudRedraw(); }); }
+   cloudRedraw(); try{ render(); }catch(e){} }); }
+/* checked automatically once the book has loaded, so nobody has to be TOLD to press
+   anything — the header simply reads "in step", or says how many are missing. */
+function cloudAutoCheck(){
+ if(!(typeof CLOUD!=="undefined"&&CLOUD&&CU))return;
+ cloudCount(function(){ try{ cloudRedraw(); }catch(e){} try{ render(); }catch(e){} }); }
 function cloudPushUI(){
+ if(!isAdmin()){ toast("Only an admin can push the whole book to the cloud"); return; }
  if(!(typeof CLOUD!=="undefined"&&CLOUD&&CU)){ toast("Sign in first"); return; }
  /* forget what we believe was already sent, so every claim is re-offered to the cloud.
     This is the repair for a sync that failed silently on an older build. */
@@ -16275,6 +16324,8 @@ function cloudLoad(){ var step="rules";
    }
    CLAIMS=incoming; _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
    FULL_LOADED=true; purgeOldTrash(); render(); attachLive();
+   /* the header chip fills itself in, so no one has to be asked to check anything */
+   setTimeout(cloudAutoCheck,1200);
    /* 26 Dec (Monish): Kapil signed in, saw a completely blank tool and had no idea why.
       The old line sent him to Settings → Import, a screen staff cannot open and must never
       use. An empty shared book is not a broken login, and it should say so in his words. */
