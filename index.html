@@ -3252,7 +3252,11 @@ var CASHLESS=[
     sitting after the answer, which is the wrong way round. And an initial approval is ALWAYS partial
     - it is never the full amount - so the card says so rather than letting it read as a settlement. */
  {id:"approval",name:"Initial / Pre Approval",ico:"💰",hint:"Chase it, then record Approved / Rejected / Query below. An initial approval is ALWAYS partial \u2014 never the full amount.",items:[
-   CK("c_initfollow","Follow-up: chase the initial approval","",true),
+   /* 26 Dec (Monish): this chase had no clock whatsoever. Intimate on Saturday, and
+      nothing ever reminded anybody to chase the pre-auth. Counted from the intimation
+      date, so a claim entered late on Monday is already overdue — which is the truth. */
+   {k:"c_initfollow",label:"Follow-up: chase the initial approval",type:"check",col:"",req:true,
+    tat:{from:"intim",rule:"preauthFollowTat",days:3}},
    CK("c_preauthok","Initial approval received (always partial)","",true)
  ]},
  {id:"care",name:"Admission & Care",ico:"🏥",hint:"Admission, treatment, discharge",items:[
@@ -3261,7 +3265,8 @@ var CASHLESS=[
    CK("c_cashlessdocs","Collect: Cashless docs (discharge summary, notes)","Cashless Imp. Docs Collect",false)
  ]},
  {id:"final",name:"Final Authorisation",ico:"✅",hint:"Chase it, then record Settled / Partially Settled / Rejected / Query below. A partial settlement switches the balance to reimbursement in one click.",items:[
-   CK("c_finalfollow","Follow-up: chase the final authorisation","",true),
+   {k:"c_finalfollow",label:"Follow-up: chase the final authorisation",type:"check",col:"",req:true,
+    tat:{from:"dch",rule:"finalAuthFollowTat",days:2}},
    CK("c_finalauth","Final authorisation received","",true)
  ]}
 ];
@@ -3521,10 +3526,13 @@ function ombDueList(){
     var la=ombLastTouch(a.c), lb=ombLastTouch(b.c);
     return (la?la.getTime():0)-(lb?lb.getTime():0); }); }
 /* the one button that keeps a case alive */
-function ombFollowed(uid,note){
+function ombFollowed(uid,note,onDate){
  var c=byId(uid); if(!c)return; c=realClaim(c);
- c.d.omb_lastFollow=fmtDate(TODAY);
- audit(c,"escalation","Ombudsman follow-up done","",note||"");
+ /* 26 Dec: the next monthly touch is 30 days from the day you FOLLOWED UP, not from
+    the day you recorded it. Stamping TODAY pushed every late entry a month further out. */
+ var on=parseDate(onDate)||TODAY;
+ c.d.omb_lastFollow=fmtDate(on);
+ audit(c,"escalation","Ombudsman follow-up done on "+fmtDate(on),"",note||"");
  if(note)addRemark(c.uid,"Ombudsman follow-up: "+note,"note");
  save(); drawPanel(); render();
  var n=ombNextTouch(c);
@@ -3533,7 +3541,17 @@ function ombFollowUI(uid){
  var note=prompt("Ombudsman follow-up \u2014 what came back?\n\n"
    +"Leave it blank if there was nothing new. Either way the case goes quiet until it is due again.","");
  if(note===null)return;
- ombFollowed(uid,note); }
+ var c=byId(uid);
+ askEventDate({
+  title:"What day did you follow up?",
+  what:"The next monthly nudge is counted "+((num(RULES&&RULES.ombFollowDays)||30))
+      +" days from the day you actually chased them, not from the day you are logging it.",
+  floor:aedFloorOf(c,c&&c.d&&(c.d.omb_date||c.d.d_firstComm)),
+  floorWhy:"before this case reached the Ombudsman",
+  preview:function(d){ var du=addCalendarDays(d,num(RULES&&RULES.ombFollowDays)||30);
+    return 'Back on the Desk <b>'+esc(fmtDate(du))+'</b>'+esc(aedLeftWord(du)); },
+  ok:function(d,ds){ ombFollowed(uid,note,ds); }
+ }); }
 function ombSetHearing(uid){
  var c=byId(uid); if(!c)return; c=realClaim(c);
  var cur=c.d.omb_hearing||"";
@@ -3557,30 +3575,49 @@ function escStart(c,onDate,why){
    reopenUntil:"",reopenReason:"",extensions:0,log:[]};
  audit(c,"escalation","Escalation started — "+(why||"insurer decision"),"",ladderStage("recon").name);
  return c.esc; }
-function escAdvance(c,note){
+function escAdvance(c,note,onDate){
  c=realClaim(c); var e=escOf(c); if(!e)return null;
  var st=ladderStage(e.stage); if(!st||!st.next)return e;
  var nx=ladderStage(st.next);
+ /* 26 Dec (Monish): THE bug on this ladder. Every rung used to start its clock on
+    TODAY — the day somebody opened the tool — rather than the day the filing or the
+    answer actually happened. File the grievance on Saturday, record it on Monday,
+    and the 25 days ran from Monday: two days gone, with nothing on screen to say so.
+    The caller now passes the real date; TODAY is the fallback only for the harness
+    and for data coming in from the tracker. */
+ var act=parseDate(onDate)||TODAY;
  /* only if nothing was recorded at this rung - otherwise this wrote a second, blank
     entry over the four questions that had just been answered */
  var had=false; e.log.forEach(function(L){ if(L.stage===e.stage&&L.outcome)had=true; });
- if(!had)e.log.push({stage:e.stage,on:fmtDate(TODAY),note:note||""});
- var begin=nx.wd?nextWorkingDay(TODAY):TODAY;
+ if(!had)e.log.push({stage:e.stage,on:fmtDate(act),note:note||""});
+ /* one fact, one date. The chain already collects "Grievance raised on", "IGMS filed on" and
+    "Ombudsman Date" as its own fields, and the ladder used to keep a second, separate record
+    of the same thing — so the two could disagree and only one of them drove anything. The
+    rung now fills the matching field, but ONLY when it is empty: a date a staff member typed
+    is never overwritten. */
+ var _DF={file_grv:"insgrv_date",file_irdai:"grv_date",finish:"omb_date"}[st.id];
+ if(_DF&&c.d&&!c.d[_DF])c.d[_DF]=fmtDate(act);
+ var begin=nx.wd?nextWorkingDay(act):act;
  e.stage=nx.id; e.stageOn=fmtDate(begin); e.reopenUntil=""; e.reopenReason="";
  var due=escDueDate(nx.id,begin);
  e.dueISO=due?due.toISOString():"";
  /* the 10-day completion window runs from the END of the 45 days, alongside the 2-day decision */
- if(nx.id==="path"){ var fin=escDueDate("finish",TODAY); e.finishDueISO=fin?fin.toISOString():""; }
+ if(nx.id==="path"){ var fin=escDueDate("finish",act); e.finishDueISO=fin?fin.toISOString():""; }
  if(nx.id!=="path"&&nx.id!=="finish")e.finishDueISO="";
- audit(c,"escalation","Moved to "+nx.name,st.name,nx.name);
+ audit(c,"escalation","Moved to "+nx.name,st.name,
+   nx.name+(daysBetween(TODAY,act)>0?(" — action dated "+fmtDate(act)+", recorded "+daysBetween(TODAY,act)+" day(s) later"):""));
  return e; }
 /* the insurer answered during the 5 days: the staff set their OWN deadline (Monish, 11 Dec) */
-function escReopenTimer(c,days,reason){
+function escReopenTimer(c,days,reason,onDate){
  c=realClaim(c); var e=escOf(c); if(!e)return null;
  var d=num(days); if(d==null||d<=0)return null;
- e.reopenUntil=atDeadlineHour(addCalendarDays(TODAY,d)).toISOString();
+ /* 26 Dec: counted from the day the insurer actually came back, not the day it was
+    logged. They reply Thursday, you log it Monday — your "7 days" was really 3. */
+ var from=parseDate(onDate)||TODAY;
+ e.reopenUntil=atDeadlineHour(addCalendarDays(from,d)).toISOString();
+ e.reopenFrom=fmtDate(from);
  e.reopenReason=reason||""; e.extensions=(e.extensions||0)+1;
- audit(c,"escalation","Insurer responded — own timer set for "+d+" days"+(reason?" ("+reason+")":""),"","extension #"+e.extensions);
+ audit(c,"escalation","Insurer responded on "+fmtDate(from)+" — own timer set for "+d+" days"+(reason?" ("+reason+")":""),"","extension #"+e.extensions);
  return e; }
 function escDue(c){
  var e=escOf(c); if(!e)return null;
@@ -3643,7 +3680,10 @@ function escRungKind(id){
 function escRecord(c,outcome,data){
  c=realClaim(c); var e=escOf(c); if(!e)return null;
  data=data||{};
- var rec={stage:e.stage,on:fmtDate(TODAY),outcome:outcome,
+ /* 26 Dec: the day they answered, not the day we typed it in. Without data.on this
+    stamped TODAY, so a rejection letter dated the 20th read as answered on the 26th
+    and every window measured from it was six days short. */
+ var rec={stage:e.stage,on:fmtDate(parseDate(data.on)||TODAY),outcome:outcome,
    lodged:num(data.lodged),settled:num(data.settled),
    legit:num(data.legit),reason:data.reason||"",ref:data.ref||""};
  /* what the insurer was holding when we walked into this rung — the "before" half of a
@@ -4834,7 +4874,12 @@ function audit(c,action,field,oldV,newV){
 }
 
 /* ---- RULES & TIMERS — the numbers the whole tool obeys ---- */
-var RULES_DEFAULT={queryTat:7,noCommCashlessDays:2,clarDays:15,followDays:30,grvDays:45,ombDays:70,followGap:15,noCommDays:15,dueSoonDays:7,collectTat:7,submitTat:15,prePostTat:75,moveSettled:true,digestTime:"08:00",msfpsPhone:"",setupKey:"MSFPS-SETUP",
+var RULES_DEFAULT={queryTat:7,noCommCashlessDays:2,clarDays:15,followDays:30,grvDays:45,ombDays:70,followGap:15,noCommDays:15,dueSoonDays:7,collectTat:7,submitTat:15,prePostTat:75,
+ /* 26 Dec: the cashless pre-auth chase had no deadline of any kind — the two
+    "Follow-up: chase it" steps were bare ticks and the intimation date drove nothing.
+    Both now run off the intimation date, and both are yours to change. */
+ preauthFollowTat:3, finalAuthFollowTat:2,
+ moveSettled:true,digestTime:"08:00",msfpsPhone:"",setupKey:"MSFPS-SETUP",
  /* The login service address. Not a secret — it is protected by ALLOWED_ORIGIN
     and by the service account held inside the Worker. It has to be a default
     here rather than only a saved setting, because settings load *after*
@@ -4848,7 +4893,7 @@ function loadRules(){ try{ var r=JSON.parse(localStorage.getItem("cd_rules")); i
 function saveRules(){ try{ localStorage.setItem("cd_rules",JSON.stringify(RULES)); }catch(e){}
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db){ db.collection("settings").doc("rules").set(JSON.parse(JSON.stringify(RULES))).catch(function(){}); } }
 function setRule(k,v){ var old=RULES[k];
- if(["queryTat","noCommCashlessDays","clarDays","followDays","grvDays","ombDays","followGap","noCommDays","dueSoonDays","collectTat","submitTat","prePostTat","ombFollowDays","ombHearingWarn"].indexOf(k)>=0){
+ if(["queryTat","noCommCashlessDays","clarDays","followDays","grvDays","ombDays","followGap","noCommDays","dueSoonDays","collectTat","submitTat","prePostTat","ombFollowDays","ombHearingWarn","preauthFollowTat","finalAuthFollowTat"].indexOf(k)>=0){
    var n=parseInt(v,10); if(isNaN(n)||n<1||n>365){ toast("⚠ Enter a number between 1 and 365"); renderRules(); return; } v=n; }
  RULES[k]=v; saveRules();
  if(!(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays)) toast("⚠ Escalation days are no longer in rising order");
@@ -5067,15 +5112,25 @@ function anchorDate(c,from){
     on the date of loss. There was no branch for it, so those four lines produced no
     deadline whatsoever - date fields that accepted a value and fed nothing. */
  if(from==="loss")return parseDate(c.d.d_lossDate||c.d.d_tloss||c.d.d_ciDate||c.d.mot_accDate||c.d.d_admDate); if(from==="setl")return parseDate(realClaim(c).d.setlDate);
- if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst); return null; }
+ if(from==="dch")return parseDate(c.d.d_dchDate||c.d.dchEst); if(from==="comm")return parseDate(c.d.d_firstComm); if(from==="adm")return parseDate(c.d.d_admDate||c.d.admEst);
+ /* 26 Dec (Monish's own example): "claim intimated on Saturday, the pre-auth chase should
+    be counted from Saturday." There was no branch for the intimation date at all, so the
+    date field accepted a value and drove nothing. */
+ if(from==="intim")return parseDate(c.d.intimDate||c.d.d_admDate||c.d.admEst);
+ return null; }
+/* a TAT may name a rule key instead of hard-coding its days, so Monish can change it on the
+   Rules screen without the number being baked into the chain definition. */
+function tatDays(t){ if(!t)return null;
+ if(t.rule&&typeof RULES!=="undefined"&&num(RULES[t.rule])!=null)return num(RULES[t.rule]);
+ return num(t.days); }
 function deadlines(c){ c=liveView(c); var out=[]; if(c.lifecycle==="settled")return out;
  if(c.lifecycle==="active"&&!hasOutcome(c)){
    var mInt=findItem(intimKey(c));
    if(mInt&&!itemDone(c,mInt)){ var a=anchorDate(c,"adm")||parseDate(c.d.mot_accDate); if(a){ var due=new Date(a);due.setDate(due.getDate()+1); out.push({label:"Intimate the claim",due:due}); } }
-   stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.tat||itemDone(c,it)||it.optional)return; var an=anchorDate(c,it.tat.from); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+it.tat.days); out.push({label:friendly(it),due:due}); }); });
+   stagesFor(c).forEach(function(st){ st.items.forEach(function(it){ if(!it.tat||itemDone(c,it)||it.optional)return; var an=anchorDate(c,it.tat.from); if(!an)return; var td=tatDays(it.tat); if(td==null)return; var due=new Date(an); due.setDate(due.getDate()+td); out.push({label:friendly(it),due:due}); }); });
  }
  if((c.lifecycle==="ombudsman")||(c.lifecycle==="active"&&["reject","dispute"].indexOf(curStatus(c))>=0)){ DISPUTE_ITEMS.forEach(function(it){ if(!it.tat||itemDone(c,it))return;
-   if(it.optional)return;      /* optional means optional - it does not become overdue work */ var an=anchorDate(c,it.tat.from); if(!an)return; var due=new Date(an); due.setDate(due.getDate()+it.tat.days); out.push({label:friendly(it),due:due,noAlert:it.tat.noAlert}); }); }
+   if(it.optional)return;      /* optional means optional - it does not become overdue work */ var an=anchorDate(c,it.tat.from); if(!an)return; var td=tatDays(it.tat); if(td==null)return; var due=new Date(an); due.setDate(due.getDate()+td); out.push({label:friendly(it),due:due,noAlert:it.tat.noAlert}); }); }
  (c.queries||[]).forEach(function(q){ if(q.status==="Open"&&q.dueBy){ var d=parseDate(q.dueBy); if(d)out.push({label:"Reply to insurer "+(q.type||"query").toLowerCase(),due:d,query:true}); } });
  (c.subs||[]).forEach(function(s){ if(s.collect)return; var an=parseDate(c.d.d_dchDate||c.d.dchEst); if(!an)return;
    var ppd=prePostDays(c); if(ppd==null)return;              /* no period known - no invented deadline */
@@ -5306,7 +5361,7 @@ function nextActionRaw(c){ c=liveView(c);
    return {cls:(left!=null&&left<0?"ov":""),ar:"✉",row:"Reply to the insurer "+((q.type||"query").toLowerCase()),html:"<b>Reply to the insurer "+esc((q.type||"query").toLowerCase())+"</b>"+(left!=null?timeWord(left,due):"")}; }
  var cs=currentStep(c);
  if(cs){ var nd=nextDeadline(c); var instr=friendly(cs.item);
-   var dl=null; if(cs.item.tat){ var an=anchorDate(c,cs.item.tat.from); if(an){ dl=new Date(an); dl.setDate(dl.getDate()+cs.item.tat.days); } }
+   var dl=null; if(cs.item.tat){ var an=anchorDate(c,cs.item.tat.from), _td=tatDays(cs.item.tat); if(an&&_td!=null){ dl=new Date(an); dl.setDate(dl.getDate()+_td); } }
    else if((cs.item.k==="m_intimate"||cs.item.k==="m_preauth")){ var a=anchorDate(c,"adm"); if(a){ dl=new Date(a); dl.setDate(dl.getDate()+1); instr="Intimate the claim"; } }
    var left=dl?daysBetween(dl,TODAY):null;
    return {cls:(left!=null&&left<0?"ov":""),ar:"➡",row:instr,html:"<b>"+esc(instr)+"</b>"+(left!=null?timeWord(left,dl):"")}; }
@@ -10294,7 +10349,7 @@ function outcomeFormHtml(c,kind){ var f="";
  }
  else if(kind==="partial")f='<div class="sl">Partially settled \u2014 record what the insurer paid, then answer one question about the deduction. There is no \u201cpartly legitimate\u201d: either the whole deduction is fair, or we fight for all of it.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled (received)","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is the whole deduction legitimate?</b></div>'+odIn("legitQ","Legitimate?","select",true,LEGIT_Q)+odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS);
  else if(kind==="reject")f='<div class="sl">Rejected \u2014 record the reason, then decide: accept it, or fight it.</div>'+odIn("rejReason","Rejection reason","select",true,REJ_REASONS)+odIn("rejNote","Details / note","text",false)+odIn("rejDate","Rejection Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is this rejection legitimate?</b></div>'+odIn("rejLegitQ","Legitimate?","select",true,REJ_Q);
- else if(kind==="query")f='<div class="sl">Insurer raised a query / requirement. Reply by their deadline; the claim stays In Process.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qdue","Reply by (insurer deadline)","date",true);
+ else if(kind==="query")f='<div class="sl">Insurer raised a query / requirement. Reply by their deadline; the claim stays In Process.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qraised","Date they raised it","date",false)+odIn("qdue","Reply by (leave blank — counted from the date above)","date",false);
  else if(kind==="initappr")f='<div class="sl"><b>Approved \u2014 and always only in part.</b> An initial approval is never the full amount (usually 50\u201360%). Record both figures; the rest is settled at the final authorisation. This unlocks admission &amp; final authorisation.</div><div class="two">'+odIn("claimAmt","Claim Amount (estimated)","num",true)+odIn("initAmt","Initial approved amount","num",true)+'</div>'+odIn("note","Note","text",false);
  /* everything the claim still needs, in red, above the button that will refuse to work */
  var _gate=(kind==="query")?"":gateListHtml(realClaim(c),kind);
@@ -10319,7 +10374,10 @@ function responseSectionHtml(c){ if(c.lifecycle!=="active")return "";
 function queryBlock(c){ if(!(c.queries&&c.queries.length))return ""; var body=(c.queries||[]).map(function(q,i){ var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
    return '<div class="qcard"><div class="sct"><span class="tg q">'+esc(q.type||"Query")+'</span>'+(q.status==="Open"&&left!=null?'<span class="pill '+(left<0?"reject":"partial")+'" style="font-size:10px">'+(left<0?("Overdue "+(-left)+"d"):(left+"d left"))+'</span>':'<span class="pill '+(q.status==="Resolved"?"settled":"inprocess")+'" style="font-size:10px">'+esc(q.status)+'</span>')+'<div class="rm" onclick="removeQuery('+i+')">×</div></div>'
      +'<div class="subf"><label>What the insurer asked</label><input value="'+esc(q.desc||"")+'" onchange="setQuery('+i+',\'desc\',this.value)"/></div>'
-     +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
+     /* 26 Dec: the two dates sit side by side so it is obvious which one drives which.
+        "Date they raised it" is the one that counts; the reply-by fills itself from it. */
+     +'<div class="two"><div class="subf"><label>Date they raised it'+(q.raised?'':' <span class="req">*</span>')+'</label><input type="date" value="'+esc(toISO(q.raised))+'" max="'+esc(toISO(fmtDate(TODAY)))+'" onchange="setQuery('+i+',\'raised\',this.value)" aria-label="Date the insurer raised this query"/>'+(q.raised?'':'<div class="hint">The date on their email — the reply clock counts from here, not from today.</div>')+'</div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)" aria-label="Reply-by date"/></div></div>'
+     +'<div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div>'
      +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
  return '<div class="sl" style="margin-top:10px">Open / past queries — reply by the insurer’s deadline (stacks Query → Repeated → Objection)</div>'+body; }
 function openOutcome(kind){ var c=curLeg(); if(!c)return;
@@ -10546,8 +10604,13 @@ function confirmOutcome(kind){ var c=curLeg(); if(!c)return; OD_LAST_Q="";
  else if(kind==="query"){ if(miss(["qstatement"])){ toast("Enter what the insurer asked for"); return; }
    /* every query gets a deadline, so a reminder runs from the day it is raised. The SOP's query
       window is used when the insurer did not state one. */
-   if(!OD.qdue){ var _qd=addCalendarDays(TODAY,RULES.queryTat||7); OD.qdue=toISO(fmtDate(_qd)); }
-   c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:OD.qstatement,dueBy:_d(OD.qdue),status:"Open"}); OD_LAST_Q=String(OD.qstatement).slice(0,110); c.d.outcome=""; setLegStatus(c,""); }
+   /* 26 Dec: counted from the day THEY raised it, never from today. This fallback used to
+      read TODAY, so a query logged four days late silently granted itself four extra days.
+      A missing raise date does NOT block the save — the staff member would lose the whole
+      outcome. The query is recorded with no deadline at all and its card asks for the date,
+      which is honest: no clock is better than a clock that is wrong in our favour. */
+   if(!OD.qdue&&OD.qraised){ var _qd=addCalendarDays(new Date(OD.qraised+"T00:00:00"),num(RULES.queryTat)||7); OD.qdue=toISO(fmtDate(_qd)); }
+   c.queries=c.queries||[]; c.queries.push({id:Date.now(),type:"Query",desc:OD.qstatement,raised:_d(OD.qraised),dueBy:_d(OD.qdue),status:"Open"}); OD_LAST_Q=String(OD.qstatement).slice(0,110); c.d.outcome=""; setLegStatus(c,""); }
  else if(kind==="initappr"){ if(miss(["claimAmt","initAmt"])){ toast("Enter the claim amount and the initial approved amount"); return; }
    c.d.lodged=num(OD.claimAmt); c.d.initAmt=num(OD.initAmt); c.d.c_preauthok="Yes"; c.d.ppInitNote=OD.note||""; setLegStatus(c,""); recompute(c); }
  /* record the insurer's decision in the claim's history */
@@ -10747,18 +10810,133 @@ function escLadderHtmlOld(c){
  if((e.log||[]).length) hist='<div style="font-size:11.5px;color:var(--mut);margin-top:7px">'
    +e.log.slice(-6).map(function(l){ return '· '+esc(ladderStage(l.stage)?ladderStage(l.stage).name:l.stage)+' — '+esc(l.outcome||l.note||"moved on")+' ('+esc(l.on)+')'; }).join('<br/>')+'</div>';
  return escClockHtml(rc)+warn+'<div style="margin:6px 0">'+rail+'</div>'+acts+hist; }
+/* ---------------------------------------------------------------------------
+   WHEN DID THIS ACTUALLY HAPPEN?   (26 December 2026, Monish)
+   His rule, and it is the right one: every clock in this tool runs from the day
+   the work was DONE, never from the day somebody got round to typing it in. A
+   grievance filed on Saturday and recorded on Monday still has its 25 days from
+   Saturday. Before today six separate clocks started on TODAY and quietly ate
+   the difference — the staff saw a full window and had two days of it left.
+
+   The box is deliberately EMPTY. He asked for no pre-filled date and he is
+   right: a default is a date nobody reads, and "today" is precisely the wrong
+   guess on the late entry this exists to catch.
+
+   ONE function, used by every clock-start, so the next clock that gets added
+   cannot forget to ask.
+     opt.title    heading
+     opt.what     the sentence above the box
+     opt.floor    Date | null — nothing earlier than this makes sense
+     opt.floorWhy why that is the floor, in words the staff will understand
+     opt.preview  function(date) -> HTML shown live under the box
+     opt.ok       function(dateObj, "dd-mmm-yyyy")
+   --------------------------------------------------------------------------- */
+var _AED=null;
+function aedFloorOf(c,extra){
+ /* nothing on a claim can have happened before the claim itself */
+ c=realClaim(c); var cands=[];
+ if(extra)cands.push(parseDate(extra));
+ if(c&&c.d)["d_admDate","admEst","intimDate","d_lossDate","mot_accDate"].forEach(function(k){
+   cands.push(parseDate(c.d[k])); });
+ cands=cands.filter(function(d){ return d&&!isNaN(d.getTime()); });
+ if(!cands.length)return null;
+ return new Date(Math.min.apply(null,cands.map(function(d){return d.getTime();})));
+}
+function aedRead(){
+ var el=document.getElementById("aedDate");
+ if(!el||!el.value)return null;
+ /* local midnight — "2026-12-26" through new Date() is UTC and slides a day in
+    half the world's timezones */
+ var d=new Date(el.value+"T00:00:00");
+ return isNaN(d.getTime())?null:d;
+}
+function aedReject(d){
+ if(!d||isNaN(d.getTime()))return "That date could not be read.";
+ var t=new Date(TODAY.getTime()); t.setHours(0,0,0,0);
+ if(d>t)return "That date is in the future. Record a step on or after the day it actually happened.";
+ if(_AED&&_AED.floor){ var f=new Date(_AED.floor.getTime()); f.setHours(0,0,0,0);
+   if(d<f)return "That is before "+fmtDate(f)+" — "+(_AED.floorWhy||"earlier than this claim's own dates")+"."; }
+ return null;
+}
+function aedPreview(){
+ var box=document.getElementById("aedSum"); if(!box)return;
+ var d=aedRead();
+ if(!d){ box.innerHTML="Put the date in and the deadline it creates appears here."; return; }
+ var bad=aedReject(d);
+ if(bad){ box.innerHTML='<span style="color:#991b1b">'+esc(bad)+'</span>'; return; }
+ var html="";
+ try{ html=(_AED&&_AED.preview)?_AED.preview(d):""; }catch(e){ html=""; }
+ box.innerHTML=html||('Counted from <b>'+esc(fmtDate(d))+'</b>'
+   +(daysBetween(TODAY,d)>0?(' — '+daysBetween(TODAY,d)+' day'+(daysBetween(TODAY,d)===1?'':'s')+' ago, so that much of the window is already gone.'):'.')); }
+function askEventDate(opt){
+ opt=opt||{};
+ var m=document.getElementById("modal");
+ if(!m){ if(opt.ok)opt.ok(TODAY,fmtDate(TODAY)); return; }   /* no DOM (harness) */
+ _AED=opt;
+ var maxISO=toISO(fmtDate(TODAY));
+ var minISO=opt.floor?toISO(fmtDate(opt.floor)):"";
+ m.innerHTML='<div class="mh"><h3>'+esc(opt.title||"When did this actually happen?")+'</h3>'
+  +'<p>'+esc(opt.what||"Every reminder after this one is counted from the date you put here — not from today.")+'</p></div>'
+  +'<div class="mbody">'
+  +'<div class="fld"><label>Date it actually happened</label>'
+  +'<input id="aedDate" type="date" value="" max="'+maxISO+'"'+(minISO?(' min="'+minISO+'"'):'')+' aria-label="Date this step actually happened"/>'
+  +'<div class="hint">Blank on purpose. Put in the real date even if it was last week — '
+  +'if you did it today, enter today.</div></div>'
+  +'<div id="aedSum" class="gatebox">Put the date in and the deadline it creates appears here.</div></div>'
+  +'<div class="mfoot"><button class="btn line" onclick="closeAll()">Cancel</button>'
+  +'<button class="btn" onclick="aedSave()">Save this date</button></div>';
+ document.getElementById("scrim").classList.add("on");
+ m.classList.add("on"); document.body.style.overflow="hidden";
+ var el=document.getElementById("aedDate");
+ if(el){ el.oninput=el.onchange=aedPreview;
+   setTimeout(function(){ try{ el.focus(); }catch(e){} },30); } }
+function aedSave(){
+ var d=aedRead();
+ if(!d){ alert("Put in the date this actually happened.\n\nIt is the only thing the reminder can count from — leaving it blank would start the clock today and you would lose the days in between."); return; }
+ var bad=aedReject(d); if(bad){ alert(bad); return; }
+ var cb=_AED&&_AED.ok; _AED=null; closeAll();
+ if(cb)cb(d,fmtDate(d)); }
+
 function escStartUI(uid){ var c=byId(uid); if(!c)return;
- var on=c.d.setlDate||c.d.rejDate||fmtDate(TODAY);
- if(!confirm("Start the escalation clock?\n\nFive working days from the next working day after "+on+" to get the claim re-opened, then two working days to file the grievance."))return;
- escStart(c,on,"started from the card"); save(); drawPanel(); render(); toast("⚡ Escalation clock started"); }
+ var rec=c.d.setlDate||c.d.rejDate||"";
+ askEventDate({
+  title:"What date did the insurer reject or short-pay this?",
+  what:"The whole ladder is counted from that date — five working days from the next working day after it to get the claim re-opened, then two working days to file the grievance."
+      +(rec?(" This claim already carries "+rec+" as its settlement / rejection date; use that unless it is wrong."):""),
+  floor:aedFloorOf(c),
+  floorWhy:"before this claim's own admission and intimation dates",
+  preview:function(d){ var b=nextWorkingDay(d), du=escDueDate("recon",b);
+    return 'Reconsideration then runs to <b>'+esc(du?fmtDate(du):"—")+'</b>'+esc(aedLeftWord(du)); },
+  ok:function(d,ds){ escStart(c,ds,"started from the card"); save(); drawPanel(); render();
+    toast("⚡ Escalation clock running from "+ds); }
+ }); }
 /* Monish, 18 Dec: moving on without saying what happened is how a fight becomes untraceable.
    A DECISION rung (reconsideration, grievance, IRDAI, Ombudsman) now asks the four questions
    before it will move. A FILING rung just files, so it still moves on a plain confirmation. */
+/* a small shared sentence: what a deadline means, relative to today */
+function aedLeftWord(due){
+ if(!due)return "";
+ var n=daysBetween(due,TODAY);
+ if(n<0)return " — already "+(-n)+" day"+(n===-1?"":"s")+" overdue";
+ if(n===0)return " — that is today";
+ return " — "+n+" day"+(n===1?"":"s")+" from today"; }
 function escAdvanceUI(uid){ var c=byId(uid); if(!c)return;
  var e=escOf(c), st=ladderStage(e.stage); if(!st)return;
  if(escRungKind(e.stage)==="decision"){ escOutcomeUI(uid,true); return; }
- if(!confirm("Mark “"+st.name+"” done and move on?"))return;
- escAdvance(c,""); save(); drawPanel(); render(); toast("→ "+ladderStage(escOf(c).stage).name); }
+ var nx=ladderStage(st.next);
+ askEventDate({
+  title:"When did you actually do this?",
+  what:"“"+st.name+"” is done. "+(nx?("The "+nx.name+" window is counted from the date you put here"):"This is recorded against the date you put here")
+      +" — so a step you took last week keeps the days it has already used up.",
+  floor:aedFloorOf(c,e.startedOn),
+  floorWhy:"before this escalation started",
+  preview:function(d){
+    if(!nx)return 'Recorded on <b>'+esc(fmtDate(d))+'</b>.';
+    var b=nx.wd?nextWorkingDay(d):d, du=escDueDate(nx.id,b);
+    return '<b>'+esc(nx.name)+'</b> then runs to <b>'+esc(du?fmtDate(du):"—")+'</b>'+esc(aedLeftWord(du)); },
+  ok:function(d,ds){ escAdvance(c,"",ds); save(); drawPanel(); render();
+    toast("→ "+ladderStage(escOf(c).stage).name+" — counted from "+ds); }
+ }); }
 /* the four questions. advanceAfter=true when this was reached by "done, move on". */
 var ESC_ADV_AFTER=false;
 function escOutcomeUI(uid,advanceAfter){
@@ -10777,6 +10955,14 @@ function escOutcomeUI(uid,advanceAfter){
   +'<option value="Rejected">Rejected — nothing released</option>'
   +'<option value="Query">No answer yet — still waiting</option>'
   +'</select></div>'
+  /* 26 Dec (Monish): the date on their letter, not the date we opened the tool. Everything
+     downstream — the next rung's window, the escalation age, the Ombudsman's one-year
+     limit — is counted from here. Deliberately blank; a pre-filled "today" is the one
+     answer that is wrong on a late entry. */
+  +'<div class="fld"><label>Date they answered</label>'
+  +'<input id="eoOn" type="date" value="" max="'+toISO(fmtDate(TODAY))+'" aria-label="Date the insurer answered"/>'
+  +'<div class="hint">Blank on purpose — put the date on their letter or email. '
+  +'If it came in last week, the next window has already used those days.</div></div>'
   +'<div class="fld"><label>Amount claimed at this level</label>'
   +'<input id="eoLodged" type="text" inputmode="numeric" value="'+(sf!=null&&sf>0?sf:"")+'" '
   +'placeholder="what you were asking for at this rung"/>'
@@ -10814,10 +11000,19 @@ function escOutcomeSave(uid){
  var out=(document.getElementById("eoOut")||{}).value||"Partially Settled";
  var L=g("eoLodged"), S=g("eoSettled"), A=g("eoLegit");
  if(L!=null&&(S||0)+(A||0)>L+1){ alert("Received plus accepted is more than what was claimed at this level. Check the figures."); return; }
+ /* 26 Dec: the answer date is mandatory, because every clock after this one counts from it */
+ var _onEl=document.getElementById("eoOn");
+ var _on=(_onEl&&_onEl.value)?new Date(_onEl.value+"T00:00:00"):null;
+ if(!_on||isNaN(_on.getTime())){
+   alert("Put in the date they answered.\n\nThe next window is counted from that date — leaving it blank would start it today and quietly give you days you do not have.");
+   if(_onEl)try{_onEl.focus();}catch(e){} return; }
+ var _t=new Date(TODAY.getTime()); _t.setHours(0,0,0,0);
+ if(_on>_t){ alert("That date is in the future. Use the date on their letter or email."); return; }
+ var _onS=fmtDate(_on);
  undoPush(c,"escalation outcome");
- escRecord(c,out,{lodged:L,settled:S,legit:A,
+ escRecord(c,out,{lodged:L,settled:S,legit:A,on:_onS,
    reason:((document.getElementById("eoReason")||{}).value||"")});
- if(ESC_ADV_AFTER&&out!=="Query"&&escOf(c)&&escOf(c).stage!=="ombudsman")escAdvance(c,out);
+ if(ESC_ADV_AFTER&&out!=="Query"&&escOf(c)&&escOf(c).stage!=="ombudsman")escAdvance(c,out,_onS);
  ESC_ADV_AFTER=false;
  recompute(c); save(); closeAll(); drawPanel(); render();
  toast("✓ Recorded at "+(ladderStage(escOf(c).stage)?ladderStage(escOf(c).stage).name:"this rung")); }
@@ -10825,10 +11020,31 @@ function escReopenUI(uid){ var c=byId(uid); if(!c)return;
  var d=prompt("The insurer has come back. How many days do you need?\n\n(The 5-working-day clock stands down and yours runs instead. Every extension is counted and shown.)","7");
  if(!d)return;
  var why=prompt("What did they ask for?","");
- if(escReopenTimer(c,d,why||"")){ save(); drawPanel(); render(); toast("⏸ Your timer is running"); } }
+ askEventDate({
+  title:"When did the insurer come back to you?",
+  what:"Your "+(num(d)||0)+"-day timer is counted from that day, not from today. If they replied on Thursday and you are logging it on Monday, three of those days are already spent.",
+  floor:aedFloorOf(c,(escOf(c)||{}).startedOn),
+  floorWhy:"before this escalation started",
+  preview:function(dt){ var du=addCalendarDays(dt,num(d)||0);
+    return 'Your timer then runs to <b>'+esc(fmtDate(du))+'</b>'+esc(aedLeftWord(du)); },
+  ok:function(dt,ds){ if(escReopenTimer(c,d,why||"",ds)){ save(); drawPanel(); render();
+    toast("⏸ Your timer runs from "+ds); } }
+ }); }
 function escSkipUI(uid){ var c=byId(uid); if(!c||!isAdmin())return;
  var why=prompt("Skipping a step needs a reason:",""); if(!why)return;
- escAdvance(c,"SKIPPED: "+why); save(); drawPanel(); render(); toast("⏭ Step skipped"); }
+ var e=escOf(c), st=e?ladderStage(e.stage):null, nx=st?ladderStage(st.next):null;
+ askEventDate({
+  title:"From what date should the next step be counted?",
+  what:"Skipping “"+(st?st.name:"this step")+"” still has to start the next clock somewhere. "
+      +(nx?("The "+nx.name+" window runs from the date you put here."):"This is recorded against the date you put here."),
+  floor:aedFloorOf(c,e&&e.startedOn),
+  floorWhy:"before this escalation started",
+  preview:function(d){ if(!nx)return 'Recorded on <b>'+esc(fmtDate(d))+'</b>.';
+    var b=nx.wd?nextWorkingDay(d):d, du=escDueDate(nx.id,b);
+    return '<b>'+esc(nx.name)+'</b> then runs to <b>'+esc(du?fmtDate(du):"—")+'</b>'+esc(aedLeftWord(du)); },
+  ok:function(d,ds){ escAdvance(c,"SKIPPED: "+why,ds); save(); drawPanel(); render();
+    toast("⏭ Step skipped — next step counted from "+ds); }
+ }); }
 
 
 /* =====================================================================================
@@ -11121,7 +11337,7 @@ function itemHtml(c,it){ var done=itemDone(c,it);
      if(v)subh+='<button class="milebtn undo" onclick="setMile(\''+it.k+'\',false)">✓ Done · tap to undo</button>'; else subh+='<button class="milebtn" '+(can?'':'disabled')+' onclick="setMile(\''+it.k+'\',true)">✓ Mark as done</button>'+(can?'':'<div style="font-size:11px;color:var(--mut);margin-top:5px;text-align:center">Fill the mandatory fields first</div>'); subh+='</div>'; }
    else subh='<div class="sub"><button class="milebtn'+(v?' undo':'')+'" onclick="setMile(\''+it.k+'\','+(v?'false':'true')+')">'+(v?'✓ Done · tap to undo':'✓ Mark as done')+'</button></div>';
    return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+optTag+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+stepFileHtml(c,it)+subh; }
- return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+it.tat.days+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":"admission")+'</small>':'')+optTag+'</div>'+dataInput(c,it)+'</div>'+stepFileHtml(c,it); }
+ return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+tatDays(it.tat)+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":it.tat.from==="intim"?"intimation":it.tat.from==="comm"?"the first communication":it.tat.from==="loss"?"the date of loss":"admission")+'</small>':'')+optTag+'</div>'+dataInput(c,it)+'</div>'+stepFileHtml(c,it); }
 function ckBtn(c,it,val,cls,lab){ var on=c.d[it.k]===val?' on':''; return '<button class="'+cls+on+'" onclick="setCheck(\''+it.k+'\',\''+val+'\')">'+lab+'</button>'; }
 /* Yes and No cover almost every answer. Pending and N/A sit behind the dots,
    and appear in place the moment a row actually uses one — so nothing is lost
@@ -11540,22 +11756,31 @@ var _rt=null; function scheduleRender(){ clearTimeout(_rt); _rt=setTimeout(funct
 function queryHtml(c){ var body=(c.queries||[]).map(function(q,i){ var due=parseDate(q.dueBy); var left=due?daysBetween(due,TODAY):null;
    return '<div class="qcard"><div class="sct"><span class="tg q">'+esc(q.type||"Query")+'</span>'+(q.status==="Open"&&left!=null?'<span class="pill '+(left<0?"reject":"partial")+'" style="font-size:10px">'+(left<0?("Overdue "+(-left)+"d"):(left+"d left"))+'</span>':'<span class="pill '+(q.status==="Resolved"?"settled":"inprocess")+'" style="font-size:10px">'+esc(q.status)+'</span>')+'<div class="rm" onclick="removeQuery('+i+')">×</div></div>'
      +'<div class="subf"><label>What the insurer asked</label><input value="'+esc(q.desc||"")+'" onchange="setQuery('+i+',\'desc\',this.value)"/></div>'
-     +'<div class="two"><div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)"/></div></div>'
+     /* 26 Dec: the two dates sit side by side so it is obvious which one drives which.
+        "Date they raised it" is the one that counts; the reply-by fills itself from it. */
+     +'<div class="two"><div class="subf"><label>Date they raised it'+(q.raised?'':' <span class="req">*</span>')+'</label><input type="date" value="'+esc(toISO(q.raised))+'" max="'+esc(toISO(fmtDate(TODAY)))+'" onchange="setQuery('+i+',\'raised\',this.value)" aria-label="Date the insurer raised this query"/>'+(q.raised?'':'<div class="hint">The date on their email — the reply clock counts from here, not from today.</div>')+'</div><div class="subf"><label>Reply by (insurer deadline)</label><input type="date" value="'+esc(toISO(q.dueBy))+'" onchange="setQuery('+i+',\'dueBy\',this.value)" aria-label="Reply-by date"/></div></div>'
+     +'<div class="subf"><label>Type</label><select onchange="setQuery('+i+',\'type\',this.value)">'+["Query","Repeated Query","Objection"].map(function(t){return '<option'+(q.type===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div>'
      +'<div class="subf"><label>Status</label><select onchange="setQuery('+i+',\'status\',this.value)">'+["Open","Replied","Resolved","Rejected"].map(function(t){return '<option'+(q.status===t?" selected":"")+'>'+t+'</option>';}).join("")+'</select></div></div>'; }).join("");
  return '<div class="stage open"><div class="shead" onclick="togDom(this)"><div class="ico">✉</div><div><div class="t">Queries & Objections</div><div class="sm">Insurer query → reply by their deadline; stacks Query → Repeated → Objection</div></div><div class="caret">▸</div></div><div class="sbody">'+(body||'<div style="color:var(--mut);font-size:12.5px;padding:2px 0">No query raised yet.</div>')+'<div class="subadd"><button onclick="addQuery()">＋ Raise a query</button></div></div></div>'; }
 /* CD-007: queries drive the status, the deadline and the alert, and used to be
    the only part of the tool that wrote nothing to the claim history. Every
    change now says what moved, from what, to what. */
-var QLBL={desc:"What the insurer asked",type:"Query type",dueBy:"Query reply-by date",status:"Query status"};
+var QLBL={desc:"What the insurer asked",type:"Query type",raised:"Date the insurer raised it",dueBy:"Query reply-by date",status:"Query status"};
 function qTag(c,i){ var q=(c.queries||[])[i]; var d=(q&&q.desc)?(" — "+(""+q.desc).slice(0,40)):""; return "Query "+(i+1)+d; }
 function addQuery(){ var c=curLeg(); if(lockedOut(c))return; c.queries=c.queries||[];
  /* every query gets a deadline the moment it is raised, the same as one recorded
     through the outcome form. Without it the claim said "query open" and ran no clock. */
- var due=fmtDate(addCalendarDays(TODAY,RULES.queryTat||7));
- c.queries.push({id:Date.now(),type:"Query",desc:"",dueBy:due,status:"Open"});
- audit(c,"query","Query raised","","reply by "+due);
+ /* 26 Dec (Monish): the reply-by used to be TODAY + 7 regardless of when the insurer
+    actually raised it — a query dated Thursday, logged on Monday, granted itself a full
+    week when three days of it were already spent.
+    The raise date is now asked for ON THE QUERY CARD as a required, empty field rather
+    than through a modal: the staff can see it, correct it, and the reply-by is derived
+    from it the moment it is filled. Until then the query carries NO deadline at all, so
+    nothing is invented from today. */
+ c.queries.push({id:Date.now(),type:"Query",desc:"",raised:"",dueBy:"",status:"Open"});
+ audit(c,"query","Query raised","","reply-by pending — waiting for the date they raised it");
  save(); drawPanel(); scheduleRender();
- toast("Query added — reply by "+esc(due)+". Change the date if they gave another."); }
+ toast("Query added — put in the date they raised it and the reply-by fills itself."); }
 function removeQuery(i){ var c=curLeg(); if(lockedOut(c))return;
  /* the cards carry positional handlers, so deleting one while another is focused used to
     fire against an index that no longer exists - and write a deletion into the audit trail
@@ -11565,11 +11790,19 @@ function removeQuery(i){ var c=curLeg(); if(lockedOut(c))return;
  audit(c,"query","Query deleted",(q.desc||"(no text)")+" · "+(q.status||"")+(q.dueBy?" · reply by "+q.dueBy:""),"");
  c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
 function setQuery(i,k,v){ var c=curLeg(); if(lockedOut(c))return;
- if(!c||!c.queries||!c.queries[i])return; if(k==="dueBy")v=v?fmtDate(new Date(v+"T00:00:00")):"";
+ if(!c||!c.queries||!c.queries[i])return;
+ if(k==="dueBy"||k==="raised")v=v?fmtDate(new Date(v+"T00:00:00")):"";
  var old=c.queries[i]?c.queries[i][k]:"";
  var tag=qTag(c,i);
  c.queries[i][k]=v;
  audit(c,"edit",(QLBL[k]||k)+" ("+tag+")",old,v);
+ /* 26 Dec: the reply-by is derived from the day THEY raised it, never from today. Filled
+    only while it is blank, so a deadline the insurer actually stated is never overwritten. */
+ if(k==="raised"&&v&&!c.queries[i].dueBy){
+   var _due=fmtDate(addCalendarDays(parseDate(v),num(RULES.queryTat)||7));
+   c.queries[i].dueBy=_due;
+   audit(c,"query","Reply-by set from the raise date","",_due);
+   toast("Reply by "+_due+" — "+((num(RULES.queryTat)||7))+" days from "+v+". Change it if they gave another date."); }
  save(); drawPanel(); scheduleRender(); if(k==="status"&&(v==="Replied"||v==="Resolved"))toast("✉ Query submitted — "+esc(c.nm)+" is back In Process, awaiting the insurer"); }
 
 /* pre/post — linked child cards (related to the main claim by Claim & Intimation ID) */
@@ -12263,9 +12496,46 @@ function randKey(role){ var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s="";
  for(var i=0;i<6;i++)s+=a[r[i]%a.length];
  return (role==="Admin"?"ADMIN-":"KEY-")+s; }
 function slugify(n){ return String(n||"user").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"user"; }
-function keyFree(key,exceptUid){
- return db.collection("userKeys").where("accessKey","==",String(key)).get()
-  .then(function(qs){ return qs.docs.every(function(d){ return d.id===exceptUid; }); }); }
+/* ---------------------------------------------------------------------------
+   WHY THERE IS NO LONGER A "IS THIS KEY ALREADY TAKEN?" CHECK   (26 Dec 2026)
+
+   This used to run:
+       db.collection("userKeys").where("accessKey","==",key).get()
+   which is a READ of userKeys. The security rules say, correctly:
+       match /userKeys/{uid} { allow read: if false; }
+   — nobody may read an access key, not staff, not an admin, not this page. So the
+   check could never succeed, and it took three buttons down with it: adding a
+   person, setting a chosen key, and changing your own key all failed with
+   "Missing or insufficient permissions" before anything was saved.
+
+   The rule is right and stays. The check is what was wrong: it quietly needed to
+   break the promise the Users & Access page makes to your staff.
+
+   Uniqueness therefore cannot be verified from the browser at all. What CAN be
+   done here is judge the key on its own merits, which matters more: the key is the
+   whole credential — the login service finds the person by key alone, with no
+   separate user name — so a guessable key like a first name and a digit is an open
+   door. keyWarn returns a sentence when the key is weak, and "" when it is sound.
+   --------------------------------------------------------------------------- */
+function keyWarn(key){
+ key=String(key||"");
+ if(key.length<10)return "It is only "+key.length+" characters. This key is the ENTIRE login — there is no separate user name — so short ones can be guessed.";
+ var kinds=0;
+ if(/[a-z]/.test(key))kinds++; if(/[A-Z]/.test(key))kinds++;
+ if(/[0-9]/.test(key))kinds++; if(/[^A-Za-z0-9]/.test(key))kinds++;
+ if(kinds<3)return "It mixes only "+kinds+" kind"+(kinds===1?"":"s")+" of character. Use upper case, lower case, digits and a symbol.";
+ /* a name plus a digit or two is the commonest weak key, and the easiest to guess
+    because the name is on the screen next to it */
+ var stem=key.replace(/[^A-Za-z]/g,"").toLowerCase();
+ var hit="";
+ try{ (staffList()||[]).concat((USERS||[]).map(function(u){return u&&u.name;}))
+   .forEach(function(n){ n=String(n||"").toLowerCase().replace(/[^a-z]/g,"");
+     if(n.length>2&&stem===n)hit=n; }); }catch(e){}
+ if(hit)return "It is just their name with a few characters added. Anyone who can see the team list could guess it.";
+ return ""; }
+/* kept so nothing that still calls it breaks; it no longer reads anything, and it
+   no longer claims to know whether a key is in use, because it cannot. */
+function keyFree(){ return Promise.resolve(true); }
 function showKeyOnce(name,key,note){
  alert((note||("Access key for "+name))+"\n\n    "+key+"\n\n"
   +"Copy it now and give it to them — it cannot be looked up again.\n"
@@ -12278,8 +12548,9 @@ function changeMyKey(){
  if(n!==n2){ toast("The two entries don't match"); return; }
  if(n.length<6){ toast("Use at least 6 characters"); return; }
  if(!CU){ toast("Not signed in"); return; }
- keyFree(n,CU.uid).then(function(free){
-   if(!free){ toast("That key is already in use — pick another"); return; }
+ var w=keyWarn(n);
+ if(w&&!confirm("That access key is weak.\n\n"+w+"\n\nUse it anyway?"))return;
+ Promise.resolve().then(function(){
    return db.collection("userKeys").doc(CU.uid).set({accessKey:n},{merge:true}).then(function(){
      toast("✓ Your access key has been changed — use it next time you sign in"); renderAdmin(); });
  }).catch(function(){ toast("Could not change the key"); });
@@ -12302,8 +12573,9 @@ function adminSetKey(uid){
  var key=prompt("Choose a new access key for "+u.name+"\n\nAt least 6 characters. The old one stops working immediately.");
  if(key===null)return; key=(""+key).trim();
  if(key.length<6){ toast("Too short — at least 6 characters"); return; }
- keyFree(key,uid).then(function(free){
-   if(!free){ toast("That key is already in use"); return; }
+ var w=keyWarn(key);
+ if(w&&!confirm("That access key is weak.\n\n"+w+"\n\nUse it anyway for "+u.name+"?"))return;
+ Promise.resolve().then(function(){
    return db.collection("userKeys").doc(uid).set({accessKey:key},{merge:true}).then(function(){
      u.lastReset={by:CURRENT_USER,at:new Date().toISOString()}; saveUser(u);
      toast("✓ Key set for "+esc(u.name)); renderAdmin(); });
@@ -12319,10 +12591,13 @@ function adminAddUser(){
  var key=wanted||randKey(role);
  if(key.length<6){ toast("A chosen key needs at least 6 characters"); return; }
  var uid=slugify(n);
- keyFree(key,"").then(function(free){
-   if(!free)throw new Error("That access key is already in use — pick another");
-   return db.collection("users").doc(uid).get();
- }).then(function(snap){
+ /* 26 Dec: this used to start with a read of userKeys, which the rules forbid outright,
+    so nobody could ever be added. The key is judged on its own strength instead. */
+ var w=keyWarn(key);
+ if(w&&!confirm("That access key is weak.\n\n"+w+"\n\nThis key is the whole login for "+n.trim()
+   +" — anyone holding it is them, and it opens 800 families' claim records.\n\n"
+   +"OK to use it anyway, or Cancel to pick a stronger one (leave the box blank and the tool makes a safe one)."))return;
+ db.collection("users").doc(uid).get().then(function(snap){
    if(snap.exists)uid=uid+Math.floor(Math.random()*90+10);
    var u={uid:uid,userId:uid,name:n.trim(),role:role,active:true,created:new Date().toISOString(),addedBy:CURRENT_USER};
    return db.collection("users").doc(uid).set(u)
@@ -12385,7 +12660,10 @@ function renderAdmin(){
   +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px">'
   +'<div class="subf"><label>Name</label><input id="auName" autocomplete="off" placeholder="e.g. Purva"/></div>'
   +'<div class="subf"><label>Role</label><select id="auRole"><option>Staff</option><option>Admin</option></select></div>'
-  +'<div class="subf"><label>Access key (leave blank to generate one)</label><input id="auKey" autocomplete="off" placeholder="auto"/></div></div>'
+  +'<div class="subf"><label>Access key (leave blank to generate one)</label><input id="auKey" autocomplete="off" placeholder="auto"/>'
+  +'<div class="hint">This key is their <b>whole</b> login — there is no separate user name, so anyone holding it is them. '
+  +'Leave it blank and the tool makes a strong one. Because nothing can read keys back, the tool cannot tell you whether a key is already '
+  +'in use: give each person a different one.</div></div></div>'
   +'<button class="btn" style="margin-top:10px" onclick="adminAddUser()">Create their login</button></div></div>';
  h+=setCard("🛡 How access keys stay safe","Keys are held in a part of the database that <b>nobody can read</b> — not staff, not admins, not this page. An admin can write a new key for someone (that is a reset) but can never see an existing one. Only the login service reads them, using a credential that lives on the server. Role changes take effect immediately, and a removed person's key stops working at once.","");
  h+='</div>'; document.getElementById("actionScreen").innerHTML=h;
@@ -14004,6 +14282,8 @@ function renderRules(){
  h+='<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px">'
    +'<div style="font-weight:800;font-size:14.5px;margin-bottom:2px">📅 Claim deadlines (TAT)</div>'
    +'<div style="font-size:12px;color:var(--mut);margin-bottom:8px">Counted from the discharge date. These drive the deadline chips and the alerts.</div>'
+   +ruleRow("preauthFollowTat","Chase the initial pre-auth","Counted from the intimation date — how long before nobody has heard back on the pre-auth","days")
+   +ruleRow("finalAuthFollowTat","Chase the final authorisation","Counted from the discharge date","days")
    +ruleRow("collectTat","Collect claim papers","Deadline to collect the originals","days")
    +ruleRow("submitTat","Submit the claim file","Deadline to lodge the file with the insurer","days")
    +ruleRow("prePostTat","Collect pre/post papers","Fallback only \u2014 used when the policy\u2019s own pre/post period is not recorded on the claim","days")
