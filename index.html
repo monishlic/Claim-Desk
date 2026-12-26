@@ -6497,10 +6497,18 @@ function whoHtml(){
     ? USERS.filter(function(u){ return u.active!==false; })
     : (me?[{name:me}]:[]);
   if(!team.length)return "";
-  return '<div class="who" title="'+esc(team.map(function(u){return u.name||u;}).join(", "))+'">'
+  /* 26 Dec (Monish): this read "2 on the desk", which tells the person nothing about
+     themselves. Whoever is signed in now comes first and is named, because every entry
+     in this tool is stamped with that name — they should be able to see at a glance
+     who the tool thinks they are before they start typing. */
+  team=team.slice().sort(function(a,b){
+    var an=String(a.name||a||""), bn=String(b.name||b||"");
+    return (an===me?0:1)-(bn===me?0:1); });
+  return '<div class="who" title="'+esc((me?("Signed in as "+me+" \u00b7 "):"")+team.map(function(u){return u.name||u;}).join(", "))+'">'
    +team.map(function(u){ var n=String(u.name||u||"?");
      return '<span class="av'+(n===me?" me":"")+'">'+esc(n.charAt(0).toUpperCase())+'</span>'; }).join("")
-   +'<span class="wl">'+team.length+' on the desk</span></div>';
+   +'<span class="wl">'+(me?('<b>'+esc(me)+'</b>'+(team.length>1?(' <span style="opacity:.75">+'+(team.length-1)+'</span>'):'')) 
+                           :(team.length+' on the desk'))+'</span></div>';
 }
 
 function boardHtml(list,el){
@@ -12291,6 +12299,15 @@ function renderSettings(){
    "Bring claims in from your Excel tracker, back up what is in the tool, and set who the desk "
   +"belongs to. A backup is a single file you can keep anywhere — take one before any import.",
    liveClaims().length,"claims in the tool");   /* CLAIMS counts the trash too */
+ /* ---------------------------------------------------------------------------
+    26 Dec (Monish): "the whole tool is empty and i dont know why".
+    There was no way to see whether this computer's book had actually reached the
+    cloud. A sync could fail and the only symptom was a colleague logging in to an
+    empty tool, hours later and on another machine. This card answers the question
+    out loud: how many claims are here, how many are up there, and a button to push
+    them. Silence is what caused the panic; this is the opposite of silence.
+    --------------------------------------------------------------------------- */
+ h+='<div id="cloudCard">'+cloudCardHtml()+'</div>';
  /* the recycle bin has its own screen now - this is only the way in */
    h+=setCard("🗑 Recycle bin","A deleted claim is kept for <b>30 days</b> and is hidden from every list, count and report in the meantime. It has its own screen now, with a search and the whole claim readable without restoring it. <b>"+trashList().length+"</b> in the bin.",'<button class="btn line" onclick="setScreen(\'bin\')">Open the recycle bin</button>');
  h+=setCard("📥 Import from the Excel tracker","Upload your <b>GI Claims Tracker (.xlsx)</b>. It rebuilds every card from the <b>Master Claims Tracker</b>, <b>Master Settled</b>, <b>Settled Claims Tracker</b> and <b>Ombudsman &amp; Dispute Tracker</b> sheets — each row (even name-only), placed by its Claim Status, deduped by the full fingerprint (<b>Claim ID + lodged + settled + admission + discharge</b>) — never ID alone, so pre/post and separate claims on the same ID are kept separately, not deleted. Ombudsman-sheet claims go to Ombudsman and are removed from the board. <b>This replaces all current data</b> (you’ll be asked to back up first).",'<button class="btn" onclick="pickImport()">Choose tracker file…</button>');
@@ -12308,6 +12325,52 @@ function renderSettings(){
  h+='</div>';
  document.getElementById("actionScreen").innerHTML=h;
 }
+/* ---------------------------------------------------------------------------
+   IS MY WORK IN THE CLOUD?   (26 December 2026)
+   Everyone on this tool shares one book. That only works if this computer's copy
+   actually reaches Firestore - and until now nothing on screen ever said whether
+   it had. A sync could fail and the only symptom was a colleague logging in to an
+   empty tool, hours later, on another machine. cloudCount() asks the cloud
+   directly; the card prints both numbers and says plainly when they disagree.
+   --------------------------------------------------------------------------- */
+var _CLOUDN=null;          /* last count the cloud gave us; null = not asked yet */
+function cloudCount(cb){
+ if(!(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db)){ if(cb)cb(null,"not signed in to the cloud"); return; }
+ db.collection("claims").get().then(function(s){ _CLOUDN=s.size; if(cb)cb(s.size,""); })
+  .catch(function(e){ _CLOUDN=null; if(cb)cb(null,(e&&e.code)||"could not read the cloud"); }); }
+function cloudCardHtml(){
+ var here=(typeof CLAIMS!=="undefined")?CLAIMS.length:0;
+ var on=(typeof CLOUD!=="undefined"&&CLOUD&&CU);
+ if(!on) return setCard("\u2601 Shared book","<b>Not connected.</b> This computer is working on its own copy. "
+   +"Nothing typed here reaches anybody else until you sign in.","");
+ var there=_CLOUDN, line, tone="";
+ if(there===null) line="<b>"+here+"</b> claims on this computer. Press <b>Check the cloud</b> to see how many are shared.";
+ else if(there===here) line="<b>"+here+"</b> on this computer, <b>"+there+"</b> in the cloud \u2014 in step. Everyone sees the same book.";
+ else if(there<here){ tone="color:#991b1b";
+   line="<b>"+here+"</b> on this computer but only <b>"+there+"</b> in the cloud. <b>"+(here-there)
+       +"</b> have not reached your colleagues \u2014 press <b>Push everything now</b>."; }
+ else { tone="color:#9a3412";
+   line="<b>"+here+"</b> on this computer, <b>"+there+"</b> in the cloud. Somebody else has added "
+       +(there-here)+" \u2014 reload to pull them down."; }
+ return setCard("\u2601 Shared book \u2014 is everyone seeing the same thing?",
+   '<span style="'+tone+'">'+line+'</span><br/><span style="font-size:11.5px">Every person signs in to the same book. '
+   +'If these two numbers ever disagree, the cloud is the one your colleagues are looking at.</span>',
+   '<div style="display:flex;gap:8px;flex-wrap:wrap">'
+   +'<button class="btn line" onclick="cloudCheckUI()">\u21bb Check the cloud</button>'
+   +'<button class="btn" onclick="cloudPushUI()">\u2191 Push everything now</button></div>'); }
+function cloudRedraw(){ var el=document.getElementById("cloudCard"); if(el)el.innerHTML=cloudCardHtml(); }
+function cloudCheckUI(){
+ cloudCount(function(n,err){
+   toast(err?("\u26a0 "+err):("Cloud holds "+n+" claim"+(n===1?"":"s")));
+   cloudRedraw(); }); }
+function cloudPushUI(){
+ if(!(typeof CLOUD!=="undefined"&&CLOUD&&CU)){ toast("Sign in first"); return; }
+ /* forget what we believe was already sent, so every claim is re-offered to the cloud.
+    This is the repair for a sync that failed silently on an older build. */
+ _cloudLast={};
+ toast("Pushing "+CLAIMS.length+" claim"+(CLAIMS.length===1?"":"s")+" to the cloud\u2026");
+ cloudSyncAll();
+ setTimeout(function(){ cloudCount(function(){ cloudRedraw(); }); },4000); }
 function setCard(t,d,act){ return '<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px"><div style="font-weight:800;font-size:14.5px;margin-bottom:6px">'+t+'</div><div style="font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:'+(act?'12px':'0')+'">'+d+'</div>'+act+'</div></div>'; }
 
 /* =====================================================================
@@ -16212,7 +16275,12 @@ function cloudLoad(){ var step="rules";
    }
    CLAIMS=incoming; _cloudLast={}; CLAIMS.forEach(function(c){ _cloudLast[c.uid]=JSON.stringify(slimClaim(c)); });
    FULL_LOADED=true; purgeOldTrash(); render(); attachLive();
-   toast(CLAIMS.length?("☁ Loaded "+CLAIMS.length+" claims from the cloud"):"☁ Connected — Settings → Import to load your tracker once");
+   /* 26 Dec (Monish): Kapil signed in, saw a completely blank tool and had no idea why.
+      The old line sent him to Settings → Import, a screen staff cannot open and must never
+      use. An empty shared book is not a broken login, and it should say so in his words. */
+   if(CLAIMS.length) toast("\u2601 Loaded "+CLAIMS.length+" claims from the cloud");
+   else if(isAdmin()) toast("\u2601 Connected \u2014 the shared book is EMPTY. Settings \u2192 Import your tracker, or \u2191 Push everything now if this computer already holds the claims.");
+   else toast("\u2601 Signed in, and the shared book is empty \u2014 nothing is wrong with your login. The claims have not been uploaded yet; ask Monish to push them.");
  }).catch(function(e){ toast("Cloud "+step+" issue — showing local copy"); try{ loadProducts(); if(!load())buildFromSeed(); }catch(x){ buildFromSeed(); } render(); });
  }); }
 function showApp(u){ CU=u;
