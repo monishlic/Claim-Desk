@@ -165,7 +165,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .kpi.clik:hover{transform:translateY(-1px);border-color:var(--acc);box-shadow:0 4px 14px rgba(109,92,255,.13)}
 .kpi .n{font-size:20px;font-weight:800;letter-spacing:-.5px}
 .kpi .l{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600}
-.kpi.a .n{color:var(--acc)} .kpi.w .n{color:var(--warn)} .kpi.b .n{color:var(--bad)} .kpi.g .n{color:var(--ok)}
+.kpi.a .n{color:var(--acc)} .kpi.w .n{color:var(--warn-d)} .kpi.b .n{color:var(--bad)} .kpi.g .n{color:var(--ok-d)}
 .toolbar{display:flex;gap:10px;align-items:center;margin:4px 0 16px;flex-wrap:wrap}
 .search{flex:1;min-width:200px;position:relative}
 .search input{width:100%;/*dup*/                    ;/*dup*/                     ;/*dup*/           ;/*dup*/               }
@@ -376,7 +376,7 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .kcard .krow{display:flex;align-items:center;gap:8px;font-size:11.5px}
 .kcard .krow b{flex:1;font-weight:800}
 .kcard .krow .od{color:var(--bad);font-weight:800}
-.kcard .krow .du{color:var(--warn);font-weight:800}
+.kcard .krow .du{color:var(--warn-d);font-weight:800}
 .kempty{font-size:11px;color:var(--mut);padding:10px 6px;text-align:center}
 
 /* ---- Timeline ---- */
@@ -387,13 +387,13 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 .tgrp .tn{font-weight:800;font-size:11px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1px 9px}
 .tgrp .tm{font-size:11px;color:var(--mut);font-weight:700}
 .tgrp.od .thead{background:var(--badbg)} .tgrp.od .thead b{color:var(--bad)}
-.tgrp.t .thead{background:var(--warnbg)} .tgrp.t .thead b{color:var(--warn)}
+.tgrp.t .thead{background:var(--warnbg)} .tgrp.t .thead b{color:var(--warn-d)}
 .trow{display:flex;align-items:center;gap:12px;padding:9px 15px;border-top:1px solid var(--line);
  cursor:pointer;font-size:12.5px;transition:background .12s}
 .trow:first-child{border-top:0}
 .trow:hover{background:#fafbff}
 .trow .tw{flex:0 0 86px;font-weight:800;color:var(--mut)}
-.tgrp.od .trow .tw{color:var(--bad)} .tgrp.t .trow .tw{color:var(--warn)}
+.tgrp.od .trow .tw{color:var(--bad)} .tgrp.t .trow .tw{color:var(--warn-d)}
 .trow .tnm{flex:0 0 220px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow .tlab{flex:1;min-width:0;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .trow .tmo{flex:0 0 110px;text-align:right;font-weight:800}
@@ -514,8 +514,8 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
  white-space:nowrap;                      /* it used to wrap inside its own pill */
  border:1px solid var(--line);background:var(--card);color:var(--mut)}
 .livepill b{color:var(--ink)}
-.livepill.a{background:var(--okbg);border-color:#c6ead4;color:var(--ok)}
-.livepill.a b{color:var(--ok)}
+.livepill.a{background:var(--okbg);border-color:#c6ead4;color:var(--ok-d)}
+.livepill.a b{color:var(--ok-d)}
 @media(max-width:1200px){ .livepills{display:none} }
 @media(max-width:860px){ .topsearch{display:none} }
 
@@ -565,7 +565,7 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .ftile .topen{opacity:0;transition:opacity .14s;bottom:7px;right:7px;/*dup*/        ;font-size:10px}
 .ftile:hover .topen{opacity:1}
 .ftile.alert .ff{border-color:#f3e0c0;background:linear-gradient(170deg,#fffbf2 0,var(--card) 70%)}
-.ftile.alert .ff::after{content:"\26a0";position:absolute;top:10px;right:12px;font-size:11px;color:var(--warn)}
+.ftile.alert .ff::after{content:"\26a0";position:absolute;top:10px;right:12px;font-size:11px;color:var(--warn-d)}
 .kpis .kpi{padding:12px 14px;border-radius:12px;min-height:92px}
 /* ---- the claim row, built to the 18 Dec mockup ---- */
 .card.c3{padding:0;/*dup*/        ;/*dup*/           }
@@ -612,7 +612,7 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .spills .sp{flex:0 0 auto;
  font-size:9.5px;font-weight:700;color:var(--mut);background:#f5f6fa;border:1px solid var(--line);
  border-radius:20px;padding:2px 8px;white-space:nowrap}
-.spills .sp.ok{background:var(--okbg);color:var(--ok);border-color:#c6ead4}
+.spills .sp.ok{background:var(--okbg);color:var(--ok-d);border-color:#c6ead4}
 .spills .sp.now{background:color-mix(in srgb,var(--acc) 12%,var(--card));color:var(--acc);
  border-color:color-mix(in srgb,var(--acc) 34%,transparent);font-weight:800}
 .spills .sp.now i{font-style:normal;opacity:.75}
@@ -630,16 +630,16 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .card.c3 .money .cel span{display:block;/*dup*/        ;font-weight:700;/*dup*/         ;
  /*dup*/            ;margin-bottom:2px}
 .card.c3 .money .cel i{display:block;font-style:normal;font-size:10px;font-weight:800;
- color:var(--ok);margin-top:1px}
+ color:var(--ok-d);margin-top:1px}
 .card.c3 .money .cel.bad i{color:var(--bad)}
-.card.c3 .money .cel.ok b{color:var(--ok)}
+.card.c3 .money .cel.ok b{color:var(--ok-d)}
 .card.c3 .money .cel.bad b{color:var(--bad)}
 .card.c3 .money .cel.mut b{color:var(--mut)}
 .xrows{display:flex;flex-direction:column;gap:3px}
 .xrow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--mut);font-weight:700}
 .xrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xrow b{font-weight:800;color:var(--ink)}
-.xrow b.ok{color:var(--ok)} .xrow b.bad{color:var(--bad)}
+.xrow b.ok{color:var(--ok-d)} .xrow b.bad{color:var(--bad)}
 
 /* NEXT */
 .c3next{/*dup*/           ;/*dup*/                          ;/*dup*/          ;/*dup*/    ;
@@ -647,7 +647,7 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 .duebadge{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:10.5px;
  font-weight:800;border-radius:7px;padding:3px 9px;white-space:nowrap}
 .duebadge.od{background:var(--badbg);color:var(--bad)}
-.duebadge.soon{background:var(--warnbg);color:var(--warn)}
+.duebadge.soon{background:var(--warnbg);color:var(--warn-d)}
 .duebadge.ok{background:var(--pendbg);color:var(--pend)}
 /* the mockup's next-action is one short line. A four-line case-filed sentence pushed the whole
    row taller than anything else on it, so it is clamped and the rest is on the claim. */
@@ -656,7 +656,7 @@ body.navmin .sidebar .sbrand{justify-content:center;padding:16px 0 14px!importan
 body.dens-compact .c3next .act{-webkit-line-clamp:2}
 .c3next .actsub{font-size:10.5px;color:var(--mut);font-weight:700;
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.c3next .actsub.warn{color:var(--warn)}
+.c3next .actsub.warn{color:var(--warn-d)}
 .rowacts{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap;align-items:center}
 /* the Remark button was showing its pencil and nothing else - the label was being squeezed
    out by three buttons in a 250px column with nothing saying "do not break this word" */
@@ -859,8 +859,8 @@ body.dens-standard .c3next{padding:11px 14px}
 .dkday .dn{display:block;/*dup*/         ;/*dup*/        ;/*dup*/         }
 .dkday .dl{display:block;/*dup*/      ;/*dup*/         ;text-transform:uppercase;letter-spacing:.4px}
 .dkday.past{opacity:.75}
-.dkday.past .dn{color:var(--ok)}
-.dkday.soon .dn{color:var(--warn)}
+.dkday.past .dn{color:var(--ok-d)}
+.dkday.soon .dn{color:var(--warn-d)}
 .dkday.now{/*dup*/                                                  ;color:#fff;/*dup*/                 ;
  /*dup*/                                                            }
 .dkday.now .dw,.dkday.now .dn,.dkday.now .dl{color:#fff;opacity:.95}
@@ -893,20 +893,20 @@ body.dens-standard .c3next{padding:11px 14px}
 .dkline .dkwhen{color:var(--mut);font-size:11px;min-width:88px}
 .dkline .dkwho{color:var(--mut);font-size:11px;margin-left:auto}
 .dkline .od{color:var(--bad);font-weight:800;font-size:11px}
-.dkline .du{color:var(--warn);font-weight:800;font-size:11px}
+.dkline .du{color:var(--warn-d);font-weight:800;font-size:11px}
 /* ---- policy verdict + insights ---- */
 .wtf{border-radius:12px;padding:12px 14px;margin:10px 0 4px;border:1px solid var(--line);background:var(--card)}
 .wtf .wh{font-weight:800;font-size:13px;margin-bottom:3px}
 .wtf p{font-size:12.5px;color:var(--mut);line-height:1.5;margin:0 0 6px}
 .wtf .cl{font-size:12px;background:#f6f6fc;border-radius:8px;padding:7px 10px;margin:5px 0}
-.wtf.ok{border-color:#bfe6cd;background:var(--okbg)} .wtf.ok .wh{color:var(--ok)}
-.wtf.warn{border-color:#f3dcb3;background:var(--warnbg)} .wtf.warn .wh{color:var(--warn)}
+.wtf.ok{border-color:#bfe6cd;background:var(--okbg)} .wtf.ok .wh{color:var(--ok-d)}
+.wtf.warn{border-color:#f3dcb3;background:var(--warnbg)} .wtf.warn .wh{color:var(--warn-d)}
 .wtf.bad{border-color:#f3c9c9;background:var(--badbg)} .wtf.bad .wh{color:var(--bad)}
 .wtf.pend{border-color:var(--line)} .wtf.pend .wh{color:var(--mut)}
 .itab{width:100%;border-collapse:collapse;font-size:12.5px}
 .itab th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);padding:9px 14px;border-bottom:1px solid var(--line)}
 .itab td{padding:9px 14px;border-bottom:1px solid var(--line)}
-.itab td.bad{color:var(--bad);font-weight:800} .itab td.warn{color:var(--warn);font-weight:800}
+.itab td.bad{color:var(--bad);font-weight:800} .itab td.warn{color:var(--warn-d);font-weight:800}
 .itab .mut{color:var(--mut);font-weight:600}
 .note{font-size:11.5px;color:var(--mut);line-height:1.55;padding:11px 14px;background:#f6f6fc;margin:0}
 .prow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 14px}
@@ -918,13 +918,13 @@ body.dens-standard .c3next{padding:11px 14px}
 .sltab td{padding:7px 0;border-bottom:1px solid var(--line)}
 .sltab td:last-child{text-align:right}
 .sltab td.was{color:var(--mut);text-decoration:line-through}
-.sltab td.now{color:var(--ok)}
+.sltab td.now{color:var(--ok-d)}
 .sltab .mut{color:var(--mut);font-weight:600}
 .polblk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;background:#fbfbfe}
 .polblk .pl{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
 .plhint{font-size:11.5px;color:var(--mut);line-height:1.55;margin-top:7px}
 .dxnote{font-size:11.5px;color:var(--mut);line-height:1.5;margin-top:5px;background:#f6f6fc;border-radius:8px;padding:7px 10px}
-.dxnote.rec{background:var(--warnbg);color:var(--warn);font-weight:650}
+.dxnote.rec{background:var(--warnbg);color:var(--warn-d);font-weight:650}
 .statwrap{margin:10px 0 12px}
 .statline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .stat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);
@@ -932,7 +932,7 @@ body.dens-standard .c3next{padding:11px 14px}
  font-family:inherit;transition:border-color .12s,color .12s}
 .stat b{font-size:14px;font-weight:800;color:var(--ink)}
 .stat:hover{border-color:var(--acc);color:var(--acc)}
-.stat.a b{color:var(--acc)} .stat.w b{color:var(--warn)} .stat.b b{color:var(--bad)} .stat.g b{color:var(--ok)}
+.stat.a b{color:var(--acc)} .stat.w b{color:var(--warn-d)} .stat.b b{color:var(--bad)} .stat.g b{color:var(--ok-d)}
 .fbtn{white-space:nowrap}
 .fbtn.has{border-color:var(--acc);color:var(--acc);font-weight:800}
 .fbtn #filtN{display:inline-grid;place-items:center;min-width:17px;height:17px;margin-left:6px;padding:0 4px;
@@ -1012,7 +1012,7 @@ body.dens-standard .c3next{padding:11px 14px}
  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cfacts span.m{color:var(--ink)}
 .cfacts span.d{color:var(--bad);background:#fdeaea;border-color:#f3d2d2}
-.cfacts span.due{color:var(--warn);background:#fff4e2;border-color:#f3e0c0}
+.cfacts span.due{color:var(--warn-d);background:#fff4e2;border-color:#f3e0c0}
 .cfacts span.od{color:#fff;background:var(--bad);border-color:var(--bad)}
 .cnext{margin-top:7px;font-size:11px;font-weight:700;color:var(--ink);
  display:flex;align-items:center;gap:6px}
@@ -1032,8 +1032,8 @@ body.dens-standard .c3next{padding:11px 14px}
 .routebadge{font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px}
 .routebadge.cash{background:#e8f0fe;color:var(--info)} .routebadge.reimb{background:#f3eefe;color:var(--acc)}
 .pill{font-size:11px;font-weight:700;padding:3px 9px;border-radius:30px;white-space:nowrap}
-.pill.settled{background:var(--okbg);color:var(--ok)} .pill.inprocess{background:var(--infobg);color:var(--info)}
-.pill.reject{background:var(--badbg);color:var(--bad)} .pill.partial{background:var(--warnbg);color:var(--warn)} .pill.inappropriate{background:var(--warnbg);color:var(--warn)} .pill.disputed{background:#fdebd0;color:#b45309} .pill.dispute{background:#fdebd0;color:#b45309} .pill.query{background:#eef0ff;color:#4338ca} .pill.collection{background:#eef1f6;color:#475569} .pill.intimation{background:#e0f2fe;color:#0369a1} .pill.submission{background:#e8e7ff;color:#4338ca} .pill.ombudsman{background:#fde7ef;color:#be185d}
+.pill.settled{background:var(--okbg);color:var(--ok-d)} .pill.inprocess{background:var(--infobg);color:var(--info)}
+.pill.reject{background:var(--badbg);color:var(--bad)} .pill.partial{background:var(--warnbg);color:var(--warn-d)} .pill.inappropriate{background:var(--warnbg);color:var(--warn-d)} .pill.disputed{background:#fdebd0;color:#b45309} .pill.dispute{background:#fdebd0;color:#b45309} .pill.query{background:#eef0ff;color:#4338ca} .pill.collection{background:#eef1f6;color:#475569} .pill.intimation{background:#e0f2fe;color:#0369a1} .pill.submission{background:#e8e7ff;color:#4338ca} .pill.ombudsman{background:#fde7ef;color:#be185d}
 .card.s-collection .barline{background:#64748b} .card.s-ombudsman .barline{background:#be185d}
 .idrow{margin:11px 0 0;margin-left:10px;padding:8px 11px;background:#f3f4fa;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
 .idrow span{color:var(--mut);font-weight:600;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis} .idrow b{font-weight:800;word-break:break-all;text-align:right;min-width:0}
@@ -1049,18 +1049,18 @@ body.dens-standard .c3next{padding:11px 14px}
 .chip{font-size:11px;/*dup*/           ;/*dup*/                     ;border-radius:8px;/*dup*/        ;/*dup*/         ;font-weight:600}
 .chip b{color:var(--ink);font-weight:700}
 .chip.pp{background:#f3eefe;border-color:#e6e2fb;color:var(--acc)}
-.chip.q{background:#fff4e2;border-color:#fcd9a3;color:var(--warn)}
+.chip.q{background:#fff4e2;border-color:#fcd9a3;color:var(--warn-d)}
 .nextbox{margin:11px 0 0;padding:10px 11px;border-radius:10px;background:#f0eeff;border:1px solid #e3dffb;display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.35}
 .nextbox .ar{color:var(--acc);font-weight:800;margin-top:1px}
 .nextbox.ov{background:var(--badbg);border-color:#f6c9c9} .nextbox.ov .ar{color:var(--bad)}
-.nextbox.ok{background:var(--okbg);border-color:#bfe8cd} .nextbox.ok .ar{color:var(--ok)}
-.nextbox.wm{background:#fff4e2;border-color:#fcd9a3} .nextbox.wm .ar{color:var(--warn)}
+.nextbox.ok{background:var(--okbg);border-color:#bfe8cd} .nextbox.ok .ar{color:var(--ok-d)}
+.nextbox.wm{background:#fff4e2;border-color:#fcd9a3} .nextbox.wm .ar{color:var(--warn-d)}
 .nextbox b{color:inherit}
 .cact{display:flex;gap:7px;margin:11px 0 0;padding-left:10px;flex-wrap:wrap}
 .cact button{flex:1;min-width:78px;padding:8px;border-radius:9px;font-weight:700;font-size:12px}
 .cact .go{background:var(--grad);color:#fff;flex-basis:100%}
 .cact .open{background:#f0eeff;color:var(--acc)}
-.cact .set{background:var(--okbg);color:var(--ok)}
+.cact .set{background:var(--okbg);color:var(--ok-d)}
 .cact .dis{background:#fdebd0;color:#b45309}
 .cact .reopen{background:#eef1f6;color:var(--mut)}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--mut)} .empty .big{font-size:40px;margin-bottom:10px}
@@ -1101,7 +1101,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .sp .spn{position:absolute;top:8px;right:10px;font-size:10px;font-weight:800;color:var(--mut)}
 .sp .spt{display:block;font-size:11px;font-weight:800;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
 .sp.on .spt{color:var(--acc)}
-.sp.done .spt{color:var(--ok)}
+.sp.done .spt{color:var(--ok-d)}
 .sp .spa{display:block;font-size:16px;font-weight:800;margin-top:2px}
 .sp .sps{display:block;font-size:10.5px;color:var(--mut);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nextbig{border-radius:14px;padding:13px 15px;margin:0 0 14px;border:1.5px solid}
@@ -1176,7 +1176,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .legcard .lvs{font-size:11.5px;font-weight:700;color:var(--mut)}
 .legcard .lr{margin-left:auto;text-align:right;flex:none}
 .legcard .ls{font-size:12px;font-weight:800}
-.legcard.a .ls{color:var(--ok)} .legcard.b .ls{color:#b45309}
+.legcard.a .ls{color:var(--ok-d)} .legcard.b .ls{color:#b45309}
 .legcard .lp{font-size:11px;color:var(--mut);font-weight:700;margin-top:2px}
 .legbody{padding:14px 15px 4px}
 .legbody .tlexp{box-shadow:none;background:#fbfbfe}
@@ -1219,7 +1219,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .tlx.done:not(:last-child):before{background:#bfe8cd}
 .tlx.lock:not(:last-child):before{background:#eeecf5}
 .tlx .node{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:#fff;color:#b5b2c8;border:2px solid #e4e2ef;z-index:1}
-.tlx.done .node{background:var(--ok);border-color:var(--ok);color:#fff}
+.tlx.done .node{background:var(--ok);border-color:var(--ok-d);color:#fff}
 .tlx.cur .node{border-color:var(--acc);color:var(--acc);box-shadow:0 0 0 4px #efecff}
 .tlx.lock .node{background:#f5f4f9;border-color:#eeecf5;color:#c7c4d6}
 .tlbody{flex:1;min-width:0;padding-bottom:12px}
@@ -1267,7 +1267,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .ptabs{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
 .ptabs button{padding:7px 12px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--mut);background:transparent;border:1px solid var(--line);white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .ptabs button.on{background:#f0eeff;color:var(--acc);border-color:#d9d2ff}
-.ptabs button.done{border-color:#bfe8cd} .ptabs button.done .tcv{color:var(--ok)}
+.ptabs button.done{border-color:#bfe8cd} .ptabs button.done .tcv{color:var(--ok-d)}
 .ptabs button.lock{opacity:.55} .ptabs .tcv{font-size:10.5px;color:var(--mut)}
 /* Monish, 17 Dec: "the whole scroll for the chain is in a small window... it hardly shows 3 to 4
    steps". The panel is now full height on every screen, and the chain itself is given real
@@ -1299,13 +1299,13 @@ body.dens-standard .c3next{padding:11px 14px}
 .stepdots i{height:5px;flex:1;min-width:14px;border-radius:5px;background:var(--line)} .stepdots i.on{background:var(--acc)}
 .lifebar{display:flex;gap:8px;margin-bottom:12px}
 .lifebar button{flex:1;padding:10px;border-radius:10px;font-weight:700;font-size:12.5px}
-.lifebar .set{background:var(--okbg);color:var(--ok);border:1px solid #bfe8cd}
+.lifebar .set{background:var(--okbg);color:var(--ok-d);border:1px solid #bfe8cd}
 .lifebar .dis{background:#fdebd0;color:#b45309;border:1px solid #f3d19a}
 .lifebar .reopen{background:#eef1f6;color:var(--mut);border:1px solid var(--line)}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin:0 0 12px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
 .shead .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;background:#f0eeff;color:var(--acc)}
-.shead.done .ico{background:var(--okbg);color:var(--ok)} .shead.lock .ico{background:#eef1f6;color:var(--pend)}
+.shead.done .ico{background:var(--okbg);color:var(--ok-d)} .shead.lock .ico{background:#eef1f6;color:var(--pend)}
 .shead .t{font-weight:800;font-size:13.5px} .shead .sm{font-size:11.5px;color:var(--mut);font-weight:600}
 .shead .cv{margin-left:auto;font-size:11px;font-weight:700;color:var(--mut)}
 .sbody{padding:4px 14px 14px;display:none} .stage.open .sbody{display:block}
@@ -1315,7 +1315,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .ck{/*dup*/     ;/*dup*/}
 .ck button{/*dup*/         ;/*dup*/          ;/*dup*/                     ;/*dup*/       ;/*dup*/        ;/*dup*/        ;/*dup*/         ;white-space:nowrap}
 .ck button.mz{/*dup*/        ;/*dup*/         }
-.ck button.y.on{/*dup*/               ;border-color:var(--ok);/*dup*/        } .ck button.n.on{/*dup*/                ;border-color:var(--bad);/*dup*/         }
+.ck button.y.on{/*dup*/               ;border-color:var(--ok-d);/*dup*/        } .ck button.n.on{/*dup*/                ;border-color:var(--bad);/*dup*/         }
 .ck button.p.on{/*dup*/                 ;border-color:var(--pend);/*dup*/          } .ck button.na.on{background:#eef1f6;border-color:var(--pend);color:var(--pend)}
 .sub{margin:4px 0 2px;padding:10px 12px;background:#faf9ff;border:1px solid #ece9fb;border-radius:11px}
 .sub .sl{font-size:11px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
@@ -1324,6 +1324,19 @@ body.dens-standard .c3next{padding:11px 14px}
 @media(max-width:620px){.sub .subgrid{grid-template-columns:1fr}} .subf label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:3px} .subf label .req{color:var(--bad)}
 .subf input,.subf select,.subf textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px}
 .iedit{width:150px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+/* 26 Dec: a date you can type. The text box is the field; the calendar sits inside its
+   right edge for whoever prefers to click. Both write the same value. */
+.dfield{position:relative;display:inline-flex;align-items:center}
+.dfield .dtxt{padding-right:26px}
+.dfield .subf .dtxt,.subf .dfield .dtxt{width:100%}
+.dfield .dpick{position:absolute;right:4px;top:50%;transform:translateY(-50%);
+ width:20px;height:20px;padding:0;border:0;background:transparent;cursor:pointer;
+ color:transparent;opacity:.55}
+.dfield .dpick:hover{opacity:1}
+.dfield .dpick:focus-visible{opacity:1;outline:2px solid var(--acc);outline-offset:1px;border-radius:4px}
+.dfield .dpick::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;width:18px;height:18px}
+.dfield .dpick::-webkit-datetime-edit,.dfield .dpick::-webkit-inner-spin-box,
+.dfield .dpick::-webkit-clear-button{display:none}
 .milebtn{margin-top:8px;width:100%;padding:9px;border-radius:9px;font-weight:700;font-size:12.5px;background:var(--grad);color:#fff} .milebtn.undo{background:#f0eeff;color:var(--acc)} .milebtn[disabled]{opacity:.5;cursor:not-allowed}
 .gatebox{/*dup*/           ;/*dup*/                 ;border-radius:11px;/*dup*/          ;margin-top:8px;/*dup*/       ;/*dup*/      }
 .convbtn{width:100%;margin-top:10px;padding:9px;border-radius:9px;background:#fff4e2;border:1px solid #fcd9a3;color:#9a3412;font-weight:700;font-size:12px}
@@ -1380,7 +1393,7 @@ body.dens-standard .c3next{padding:11px 14px}
 .logincard .pbtn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#6d5cff,#8b7cff);color:#fff;font-weight:800;font-size:14.5px;cursor:pointer}
 .logincard .lk{margin-top:14px;font-size:12.5px;color:var(--acc);cursor:pointer;font-weight:700}
 .logincard .msg{min-height:18px;margin-top:12px;font-size:12.5px;font-weight:600}
-.logincard .msg.err{color:var(--bad)} .logincard .msg.ok{color:var(--ok)}
+.logincard .msg.err{color:var(--bad)} .logincard .msg.ok{color:var(--ok-d)}
 .userchip{display:flex;align-items:center;gap:8px;margin-top:auto;padding:10px;/*dup*/                         }
 .userchip .av{width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
 .userchip .un{font-weight:700;font-size:12.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .userchip .lo{font-size:11px;/*dup*/         ;cursor:pointer;font-weight:700}
@@ -1639,9 +1652,9 @@ body {
   border-radius: 7px;
   padding: 2.5px 7.5px;
 }
-.card.c3 .chips span.ok { background: var(--okbg); border-color: #bbf7d0; color: var(--ok); }
+.card.c3 .chips span.ok { background: var(--okbg); border-color: #bbf7d0; color:var(--ok-d); }
 .card.c3 .chips span.bad { background: var(--badbg); border-color: #fecaca; color: var(--bad); }
-.card.c3 .chips span.warn { background: var(--warnbg); border-color: #fde68a; color: var(--warn); }
+.card.c3 .chips span.warn { background: var(--warnbg); border-color: #fde68a; color:var(--warn-d); }
 .ring {
   width: 44px; height: 44px;
   background: conic-gradient(var(--sec) calc(var(--p)*1%), #e2e8f0 0);
@@ -4904,7 +4917,11 @@ var RULES=JSON.parse(JSON.stringify(RULES_DEFAULT));
 function loadRules(){ try{ var r=JSON.parse(localStorage.getItem("cd_rules")); if(r)for(var k in RULES_DEFAULT)if(r[k]!==undefined)RULES[k]=r[k]; }catch(e){} }
 function saveRules(){ try{ localStorage.setItem("cd_rules",JSON.stringify(RULES)); }catch(e){}
  if(typeof CLOUD!=="undefined"&&CLOUD&&CU&&db){ db.collection("settings").doc("rules").set(JSON.parse(JSON.stringify(RULES))).catch(function(){}); } }
-function setRule(k,v){ var old=RULES[k];
+function setRule(k,v){
+ /* read-only for staff is enforced here as well as in the markup: a disabled input is a
+    courtesy, not a permission. Firestore also refuses the write (settings is admin-only). */
+ if(typeof isAdmin==="function"&&!isAdmin()){ toast("Only Monish can change a deadline"); renderRules(); return; }
+ var old=RULES[k];
  if(["queryTat","noCommCashlessDays","clarDays","followDays","grvDays","ombDays","followGap","noCommDays","dueSoonDays","collectTat","submitTat","prePostTat","ombFollowDays","ombHearingWarn","preauthFollowTat","finalAuthFollowTat"].indexOf(k)>=0){
    var n=parseInt(v,10); if(isNaN(n)||n<1||n>365){ toast("⚠ Enter a number between 1 and 365"); renderRules(); return; } v=n; }
  RULES[k]=v; saveRules();
@@ -4915,8 +4932,63 @@ function setRule(k,v){ var old=RULES[k];
 
 var MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 var MONN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-function parseDate(v){ if(!v)return null; if(v instanceof Date)return v; v=(""+v).trim(); if(!v)return null;
- var m=v.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/); if(m){var mo=m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase();return new Date(+m[3],MON[mo],+m[1]);}
+/* ---------------------------------------------------------------------------
+   READING A DATE A HUMAN TYPED                        (26 December 2026)
+   Monish: "the date picker is having an issue and can't even type the date in
+   any date format."
+
+   This used to understand exactly one format, 6-Nov-2026, and then hand anything
+   else to new Date(). That is worse than it sounds: new Date("12/11/2026") is
+   11 DECEMBER, because the browser reads a slash date the American way. Everyone
+   in this office writes 12/11/2026 meaning 12 November. A whole claim's clocks
+   would run from the wrong month with nothing on screen to show it.
+
+   So slash and dot dates are read DAY FIRST, deliberately and explicitly, and
+   new Date() never gets to see one. Everything is range-checked, and a date that
+   cannot be real (31/02) is rejected rather than rolled into March.
+   --------------------------------------------------------------------------- */
+function mkDate(y,mo,d){            /* mo is 0-based; rejects 31-Feb rather than rolling it */
+ if(!(y>=1900&&y<=2200))return null;
+ if(!(mo>=0&&mo<=11))return null;
+ if(!(d>=1&&d<=31))return null;
+ var x=new Date(y,mo,d);
+ if(x.getFullYear()!==y||x.getMonth()!==mo||x.getDate()!==d)return null;   /* 31 Feb etc */
+ return x; }
+function yr4(y){
+ /* only a year actually WRITTEN with two digits is expanded. "0007" is four digits
+    and is a typo, not 2007 — mkDate's range check then rejects it, which is right. */
+ var t=(""+y).trim();
+ if(/^\d{2}$/.test(t)){ var n=+t; return n>=70?(1900+n):(2000+n); }
+ return +t; }
+function parseDate(v){
+ if(!v)return null; if(v instanceof Date)return isNaN(v.getTime())?null:v;
+ v=(""+v).trim(); if(!v)return null;
+ var m;
+ /* 6-Nov-2026 / 6 Nov 2026 / 6.Nov.2026 — the shape the tool stores */
+ m=v.match(/^(\d{1,2})[-\s.\/]*([A-Za-z]{3,})[-\s.\/]*(\d{2,4})$/);
+ if(m){ var mo=MON[m[2].slice(0,3).charAt(0).toUpperCase()+m[2].slice(1,3).toLowerCase()];
+        if(mo!==undefined)return mkDate(yr4(m[3]),mo,+m[1]); }
+ /* Nov 6, 2026 / November 6 2026 */
+ m=v.match(/^([A-Za-z]{3,})[-\s.]+(\d{1,2}),?[-\s.]+(\d{2,4})$/);
+ if(m){ var mo2=MON[m[1].slice(0,3).charAt(0).toUpperCase()+m[1].slice(1,3).toLowerCase()];
+        if(mo2!==undefined)return mkDate(yr4(m[3]),mo2,+m[2]); }
+ /* 2026-11-06 — ISO, what every <input type="date"> hands over. Year first, so
+    there is no ambiguity. Built at LOCAL midnight; new Date("2026-11-06") is UTC
+    and slides a day backwards in half the world. */
+ m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s].*)?$/);
+ if(m)return mkDate(+m[1],+m[2]-1,+m[3]);
+ /* 6/11/2026, 6-11-2026, 6.11.2026 — DAY FIRST. This is the one that mattered. */
+ m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+ if(m){ var a=+m[1], b=+m[2], y=yr4(m[3]);
+        var dd=mkDate(y,b-1,a);                 /* day first, as written here */
+        if(dd)return dd;
+        if(a>12&&b<=12)return null;             /* already tried; genuinely invalid */
+        return mkDate(y,a-1,b);                 /* only if day-first was impossible */ }
+ /* 06112026 — eight digits, typed without separators */
+ m=v.match(/^(\d{2})(\d{2})(\d{4})$/);
+ if(m)return mkDate(+m[3],+m[2]-1,+m[1]);
+ /* anything else: let the browser try, but never a slash date — it would guess wrong */
+ if(/[\/]/.test(v))return null;
  var d=new Date(v); return isNaN(d.getTime())?null:d; }
 function fmtDate(d){ if(!d)return ""; if(!(d instanceof Date))d=parseDate(d);
   /* O16: an Invalid Date used to fall straight through and produce
@@ -5609,6 +5681,41 @@ function slimClaim(c){
  /* only written when the claim actually has a second leg — Firestore rejects undefined */
  if(c.rb)o.rb=c.rb;
  if(c.pp)o.pp=c.pp;            /* the pre & post phase */
+ /* =====================================================================
+    26 DECEMBER — THE BUG THAT EMPTIED THE TOOL.
+
+    The two lines above show the shape of the problem was already known:
+    Firestore refuses a document containing `undefined`. But only rb and pp
+    were guarded. Every other field here is copied straight off the claim,
+    and a claim that has never been given a policy link, a PED note or an
+    edit stamp simply does not have those keys — so the object handed to
+    Firestore carried `undefined` and the write was refused outright:
+
+        Unsupported field value: undefined (found in field badDates)
+
+    Measured on this book: 375 of 375 imported claims and EVERY claim the
+    New Claim wizard makes. So nothing ever reached the cloud — not the
+    import, not a claim a staff member created. And set() validates and
+    THROWS synchronously, before any promise exists, so the .catch() that
+    was meant to report a failed sync never ran. No error, no toast, no
+    trace. The claim sat in one browser until a reload replaced the book
+    with the empty cloud, and then it was gone.
+
+    Dropping the empty keys is correct, not a workaround: migrate() puts
+    every default back when the claim is read, so an absent key and an
+    undefined one mean exactly the same thing to this tool — and only one
+    of them can be stored.
+    ===================================================================== */
+ return stripUndef(o); }
+/* a deep copy with every undefined removed — arrays included, because one
+   undefined anywhere in the document makes Firestore reject all of it */
+function stripUndef(v){
+ if(v===undefined)return undefined;
+ if(v===null||typeof v!=="object")return v;
+ if(v instanceof Date)return v;
+ if(Array.isArray(v)){ var a=[]; for(var i=0;i<v.length;i++){ var e=stripUndef(v[i]); a.push(e===undefined?null:e); } return a; }
+ var o={}; for(var k in v){ if(!Object.prototype.hasOwnProperty.call(v,k))continue;
+   var x=stripUndef(v[k]); if(x!==undefined)o[k]=x; }
  return o; }
 /* CD-002: the backup used to keep its own private copy of the field list, which
    is how it came to be missing the audit trail. It now uses the same builder. */
@@ -11204,7 +11311,9 @@ function setFval(name,v,type){
  if(type==="calc")return; /* calculated fields are worked out, never stored */
  var c=byId(PANEL_UID); if(!c)return;
  var old=c.F[name]==null?"":c.F[name];
- if(type==="date")v=v?fmtDate(new Date(v+"T00:00:00")):"";
+ /* 26 Dec: parseDate, not new Date() — it reads ISO identically and also copes with a
+    value already in the tool's own dd-MMM-yyyy form, which new Date() turns into NaN. */
+ if(type==="date")v=v?fmtDate(parseDate(v)):"";
  if(type==="money"||type==="num"){ var n=num(v); v=(v===""||n==null)?"":String(n); }
  if((""+old)===(""+v))return;
  c.F[name]=v; audit(c,"edit",name,old,v);
@@ -11609,10 +11718,51 @@ function dataInput(c,it){ var v=c.d[it.k]==null?"":c.d[it.k];
  if(it.dx){ var note=diseaseNote(v);
    return diseaseListHtml()+'<input class="iedit" list="dxlist" value="'+esc(v)+'" placeholder="Start typing the illness\u2026" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'
     +(note?('<div class="dxnote'+(diseasePattern(v)==="recurring"?" rec":"")+'">'+esc(note)+'</div>'):''); }
- if(it.type==="date")return '<input class="iedit" type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+it.k+'\',this.value,\'date\')"/>'; if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit"'+SUG+' value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
+ if(it.type==="date")return dateField(it.k,v); if(it.type==="num")return '<input class="iedit" type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+it.k+'\',this.value,\'num\')"/>'; return '<input class="iedit"'+SUG+' value="'+esc(v)+'" onchange="setData(\''+it.k+'\',this.value,\'text\')"/>'; }
 /* a milestone's sub-fields go through setData too, so they sync by the same rule */
 function subFieldHtml(c,sf){ if(sf.type==="check")return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label><div class="ck">'+ckGroup(c,sf)+'</div></div>';
- var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp='<input type="date" value="'+esc(toISO(v))+'" onchange="setData(\''+sf.k+'\',this.value,\'date\')"/>'; else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input'+sugAttr(sf.k,sf.label)+' value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
+ var v=c.d[sf.k]==null?"":c.d[sf.k], inp; if(sf.type==="date")inp=dateField(sf.k,v); else if(sf.type==="num")inp='<input type="number" value="'+esc(v)+'" placeholder="₹" onchange="setData(\''+sf.k+'\',this.value,\'num\')"/>'; else inp='<input'+sugAttr(sf.k,sf.label)+' value="'+esc(v)+'" onchange="setData(\''+sf.k+'\',this.value,\'text\')"/>'; return '<div class="subf"><label>'+esc(sf.label)+(sf.req?' <span class="req">*</span>':'')+'</label>'+inp+'</div>'; }
+/* ---------------------------------------------------------------------------
+   A DATE FIELD YOU CAN TYPE INTO                      (26 December 2026)
+   Monish: "can't even type the date in any date format."
+
+   A bare <input type="date"> only accepts the browser's own locale layout, one
+   segment at a time, and ignores anything pasted. Staff entering a backlog of
+   claims type dates all day; fighting a three-box widget for every one of them is
+   the difference between a tool that gets used and one that does not.
+
+   So the box is ordinary TEXT, and parseDate reads whatever shape it is given —
+   6-Nov-2026, 6/11/2026, 06112026, 2026-11-06. The calendar button is still there
+   for whoever prefers it. What is typed is echoed back in the tool's own format,
+   so there is never any doubt about which day was understood: type 6/11/2026 and
+   the box reads 6-Nov-2026 the moment you leave it.
+   --------------------------------------------------------------------------- */
+function dateField(k,v,cls){
+ var shown=v?fmtDate(parseDate(v)):"";
+ return '<span class="dfield">'
+  +'<input class="'+(cls||"iedit")+' dtxt" value="'+esc(shown||(v||""))+'" '
+  +'placeholder="dd/mm/yyyy" autocomplete="off" spellcheck="false" '
+  +'aria-label="Date — type it in any format, or use the calendar" '
+  +'onchange="setDateTyped(this,\''+k+'\')"/>'
+  +'<input class="dpick" type="date" value="'+esc(toISO(v))+'" tabindex="-1" '
+  +'aria-label="Pick this date from a calendar" title="Pick from a calendar" '
+  +'onchange="setDatePicked(this,\''+k+'\')"/></span>'; }
+function setDateTyped(el,k){
+ var raw=(el&&el.value||"").trim();
+ if(!raw){ setData(k,"","date"); return; }
+ var d=parseDate(raw);
+ if(!d){
+   /* never store a guess. Say what was not understood and leave the box alone. */
+   toast("\u26a0 \u201c"+raw+"\u201d is not a date I can read. Try 6-Nov-2026, 6/11/2026 or 06112026.");
+   try{ el.focus(); el.select(); }catch(e){}
+   return; }
+ el.value=fmtDate(d);                     /* echo it back, so the reading is visible */
+ setData(k,fmtDate(d),"date"); }
+function setDatePicked(el,k){
+ var iso=(el&&el.value)||"";
+ setData(k,iso?fmtDate(parseDate(iso)):"","date");
+ var t=el.parentNode&&el.parentNode.querySelector(".dtxt");
+ if(t)t.value=iso?fmtDate(parseDate(iso)):""; }
 function toISO(v){ if(!v)return ""; var d=parseDate(v); if(!d)return ""; var m=(d.getMonth()+1),day=d.getDate(); return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day; }
 /* CD-009: ₹0 settled means the insurer paid nothing, which is a rejection.
    It used to flip the claim to Rejected on the keystroke, with no reason and no
@@ -11812,7 +11962,7 @@ function removeQuery(i){ var c=curLeg(); if(lockedOut(c))return;
  c.queries.splice(i,1); save(); drawPanel(); scheduleRender(); }
 function setQuery(i,k,v){ var c=curLeg(); if(lockedOut(c))return;
  if(!c||!c.queries||!c.queries[i])return;
- if(k==="dueBy"||k==="raised")v=v?fmtDate(new Date(v+"T00:00:00")):"";
+ if(k==="dueBy"||k==="raised")v=v?fmtDate(parseDate(v)):"";
  var old=c.queries[i]?c.queries[i][k]:"";
  var tag=qTag(c,i);
  c.queries[i][k]=v;
@@ -11860,7 +12010,11 @@ function addSub(type){ var c=byId(PANEL_UID); c.subs=c.subs||[];
  var round=c.subs.filter(function(s){ return s.type===type; }).length+1;
  c.subs.push({id:Date.now(),type:type,round:round,lodged:null,settled:null,ded:null,dedPct:null,collect:"",note:""}); save(); drawPanel(); scheduleRender(); toast("Added a "+type+" sub-claim"); }
 function removeSub(i){ var c=byId(PANEL_UID); c.subs.splice(i,1); save(); drawPanel(); scheduleRender(); }
-function setSub(i,k,v,type){ var c=realClaim(curLeg()); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(new Date(v+"T00:00:00")):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
+/* 26 Dec: the O16 bug was fixed in setData on the 25th but survived here. Given a
+   value already in the tool's own dd-MMM-yyyy form, new Date(v+"T00:00:00") is an
+   Invalid Date and fmtDate used to write "NaN-undefined-NaN" — non-empty, so the step
+   counted as COMPLETE. parseDate understands every shape a person types. */
+function setSub(i,k,v,type){ var c=realClaim(curLeg()); var s=c.subs[i]; if(type==="num")s[k]=v===""?null:num(v); else if(type==="date")s[k]=v?fmtDate(parseDate(v)):""; else s[k]=v; recompute(c); save(); drawPanel(); scheduleRender(); }
 
 /* wizard */
 var WIZ=null;
@@ -12307,7 +12461,17 @@ function renderBin(){
  document.getElementById("actionScreen").innerHTML=h;
  drawBinList(); }
 function renderSettings(){
- if(!isAdmin()){ document.getElementById("actionScreen").innerHTML=adminWall("settings"); return; }
+ /* ---------------------------------------------------------------------------
+    26 Dec (Monish): "the staff can not have all the setting — add the required
+    setting for staff."
+    A blanket wall was the lazy answer. A handler needs the things that belong to
+    their own work: whether the shared book is in step, the exports they produce
+    for clients, the recycle bin, and their own access key. What stays with Monish
+    is anything that changes the tool for EVERYBODY or can replace the whole book —
+    importing a tracker, restoring a backup, writing back to the tracker, pushing
+    over the cloud, and the rules and processes themselves.
+    --------------------------------------------------------------------------- */
+ if(!isAdmin()){ document.getElementById("actionScreen").innerHTML=staffSettingsHtml(); return; }
  var h='<div class="alist">'+bandHtml("Settings & Import",
    "Bring claims in from your Excel tracker, back up what is in the tool, and set who the desk "
   +"belongs to. A backup is a single file you can keep anywhere — take one before any import.",
@@ -12420,6 +12584,43 @@ function cloudPushUI(){
  toast("Pushing "+CLAIMS.length+" claim"+(CLAIMS.length===1?"":"s")+" to the cloud\u2026");
  cloudSyncAll();
  setTimeout(function(){ cloudCount(function(){ cloudRedraw(); }); },4000); }
+function staffSettingsHtml(){
+ var h='<div class="alist">'+bandHtml("Settings",
+   "What belongs to your own work. Anything that changes the tool for everybody, or that could "
+  +"replace the whole book, stays with Monish \u2014 it is listed at the bottom so you know where to ask.",
+   liveClaims().length,"claims in the tool");
+ /* the shared book: READ it, never push over it */
+ h+='<div id="cloudCard">'+cloudCardHtml()+'</div>';
+ h+=setCard("\ud83d\udcca Reports &amp; exports",
+   "Export whatever the <b>Dashboard filters</b> are showing \u2014 the claim list plus summaries by "
+  +"insurer, TPA, line, status and month. The print view fits on paper and totals at the bottom.",
+   '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportFiltered()">\u2b07 Export filtered view (Excel)</button>'
+  +'<button class="btn line" onclick="printView()">\ud83d\udda8 Print-friendly view</button></div>');
+ h+=setCard("\ud83d\uddd1 Recycle bin",
+   "A deleted claim is kept for <b>30 days</b> and is hidden from every list, count and report in the "
+  +"meantime. You can read the whole claim there without restoring it. <b>"+trashList().length+"</b> in the bin.",
+   '<button class="btn line" onclick="setScreen(\'bin\')">Open the recycle bin</button>');
+ h+=setCard("\ud83d\udd11 My access key",
+   "Change the key you sign in with. Nobody \u2014 not even an admin \u2014 can read an existing key, "
+  +"so if you forget it, ask Monish to reset it and you will be given a new one.",
+   '<button class="btn line" onclick="setScreen(\'admin\')">Open Users &amp; Access</button>');
+ h+=setCard("\u23f1 Rules &amp; Timers",
+   "The deadlines every claim is measured against \u2014 collection, submission, query replies and the "
+  +"escalation ladder. You can read them so you know what you are working to; only Monish can change them.",
+   '<button class="btn line" onclick="setScreen(\'rules\')">See the deadlines</button>');
+ h+='<div class="dkcard"><div class="dkhead"><b>\ud83d\udd12 Monish only</b>'
+  +'<span class="dksub">these change the tool for everybody, or could replace the whole book</span></div>'
+  +'<div class="dkfoldbody">'
+  +['Import a tracker, or restore a backup over the current data',
+    'Write the claims back into the Excel tracker',
+    'Push this computer\u2019s copy over the shared book',
+    'Change a deadline in Rules &amp; Timers, or a step in Processes',
+    'Add or remove a person, and reset somebody\u2019s access key',
+    'Permanently remove a claim from the recycle bin'
+   ].map(function(x){ return '<div class="dkline">\u2013 '+x+'</div>'; }).join("")
+  +'</div></div>';
+ h+='</div>';
+ return h; }
 function setCard(t,d,act){ return '<div class="stage" style="margin-bottom:12px"><div class="sbody" style="display:block;padding:15px 16px"><div style="font-weight:800;font-size:14.5px;margin-bottom:6px">'+t+'</div><div style="font-size:12.5px;color:var(--mut);line-height:1.65;margin-bottom:'+(act?'12px':'0')+'">'+d+'</div>'+act+'</div></div>'; }
 
 /* =====================================================================
@@ -14229,12 +14430,16 @@ function dashExplorer(R){
 }
 
 /* ---- Rules & Timers screen (Phase A) ---- */
+var RULES_READONLY=false;
 function ruleRow(k,label,hint,suffix){
- var v=RULES[k];
+ var v=RULES[k], ro=RULES_READONLY;
  return '<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">'
   +'<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:13.5px">'+esc(label)+'</div>'
   +(hint?'<div style="font-size:11.5px;color:var(--mut);margin-top:1px">'+hint+'</div>':'')+'</div>'
-  +'<input value="'+esc(v)+'" aria-label="'+esc(label)+'" onchange="setRule(\''+k+'\',this.value)" style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;color:var(--acc)"/>'
+  +'<input value="'+esc(v)+'" aria-label="'+esc(label)+(ro?' (read only)':'')+'"'
+  +(ro?' readonly tabindex="0" title="Only Monish can change a deadline"':' onchange="setRule(\''+k+'\',this.value)"')
+  +' style="width:110px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;text-align:center;font-weight:800;'
+  +(ro?'color:var(--mut);background:#f6f7f9;cursor:default':'color:var(--acc)')+'"/>'
   +(suffix?'<div style="font-size:11.5px;color:var(--mut);width:34px">'+suffix+'</div>':'<div style="width:34px"></div>')+'</div>';
 }
 /* ---------- PHASE 6 UI: the Processes editor (admin only) ---------- */
@@ -14372,7 +14577,11 @@ function procResetUI(key){
 
 function renderRules(){
  var order=(RULES.clarDays<RULES.followDays&&RULES.followDays<RULES.grvDays&&RULES.grvDays<RULES.ombDays);
- if(!isAdmin()){ document.getElementById("actionScreen").innerHTML=adminWall("rules"); return; }
+ /* 26 Dec (Monish): staff work TO these deadlines all day — "collect within 7 days",
+    "grievance 25 days". Hiding them behind a locked door meant the only way to know
+    what you were being measured against was to ask. They are readable by everyone now
+    and editable by nobody but Monish: ruleRow() renders a disabled box for staff. */
+ RULES_READONLY=!isAdmin();
  var h='<div class="alist">'+bandHtml("Rules & Timers",
    "The numbers the whole tool obeys — intimation, collection, submission, the escalation clock "
   +"and the reminder hours. Change one here and every deadline, reminder and letter follows it.",
@@ -16220,7 +16429,13 @@ function cloudSaveClaim(c){ if(!CLOUD||!CU)return;
   var j=JSON.stringify(slimClaim(c)); if(_cloudLast[c.uid]===j)return;
   /* _cloudLast records what is KNOWN to be in the cloud. Setting it before the
      write resolved is what made failures invisible. */
-  db.collection("claims").doc(c.uid).set(slimClaim(c))
+  /* set() throws synchronously on bad data — outside the promise, so .catch() cannot see it */
+  var ref; try{ ref=db.collection("claims").doc(c.uid).set(slimClaim(c)); }
+  catch(err){
+    try{ console.error("claim rejected before sending: "+c.uid, err && err.message); }catch(e){}
+    try{ toast("\u26a0 "+(c.nm||"this claim")+" could not be sent to the cloud — "+((err&&err.message)||"bad data")+". It is safe on this computer."); }catch(e){}
+    return; }
+  ref
     .then(function(){ _cloudLast[c.uid]=j; syncedRemember([c.uid]); })
     .catch(function(err){
       try{ console.error("cloud save failed "+c.uid+":", err && err.message); }catch(e){}
@@ -16260,14 +16475,26 @@ function cloudSyncAll(){ if(!CLOUD||!CU)return;
        cloudPrune();
        return;
      }
-     var batch=db.batch();
-     chunks[n].forEach(function(p){ batch.set(db.collection("claims").doc(p.c.uid), slimClaim(p.c)); });
+     var batch=db.batch(), staged=[];
+     /* 26 Dec: batch.set() VALIDATES AND THROWS SYNCHRONOUSLY. One malformed claim used
+        to throw straight out of this loop, before any promise existed, so the .catch()
+        below never ran and the whole sync died in silence — every later claim included.
+        Each one is now staged on its own: a claim Firestore will not accept is named and
+        skipped, and the rest still go up. */
+     chunks[n].forEach(function(p){
+       try{ batch.set(db.collection("claims").doc(p.c.uid), slimClaim(p.c)); staged.push(p); }
+       catch(err){
+         failCount++;
+         try{ console.error("claim rejected before sending: "+p.c.uid, err && err.message); }catch(e){}
+         try{ toast("\u26a0 "+(p.c.nm||p.c.uid)+" could not be sent to the cloud \u2014 "+((err&&err.message)||"bad data")); }catch(e){}
+       } });
+     if(!staged.length){ run(n+1); return; }
      batch.commit().then(function(){
-       chunks[n].forEach(function(p){ _cloudLast[p.c.uid]=p.j; });
-       syncedRemember(chunks[n].map(function(p){ return p.c.uid; }));
-       okCount+=chunks[n].length; run(n+1);
+       staged.forEach(function(p){ _cloudLast[p.c.uid]=p.j; });
+       syncedRemember(staged.map(function(p){ return p.c.uid; }));
+       okCount+=staged.length; run(n+1);
      }).catch(function(err){
-       failCount+=chunks[n].length;
+       failCount+=staged.length;
        try{ console.error("cloud batch failed:", err && err.message); }catch(e){}
        run(n+1);
      });
