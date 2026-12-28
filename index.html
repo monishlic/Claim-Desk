@@ -27,7 +27,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
-<style>
+<style id="cd-app">
 :root{
  /*dup*/     ; /*dup*/       ; /*dup*/      ; /*dup*/      ; /*dup*/       ;
  /*dup*/      ; /*dup*/       ; /*dup*/                                       ;
@@ -246,13 +246,39 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* ---- closing a claim: the gate, the advice, and the stamp ---- */
 .gatemiss{margin:10px 0 2px;background:var(--badbg);border:1px solid #f3d2d2;border-radius:11px;
  padding:10px 13px;font-size:12px;color:#991b1b;line-height:1.6}
+/* 28 Dec: the missing-detail list is now a set of buttons that take you to the field,
+   and the field itself is outlined red and pulsed once so there is no hunting. */
+.gatemiss ul{margin:7px 0 0;padding:0;list-style:none}
+.gatemiss li{margin:0 0 6px}
+.gatemiss li i{display:block;font-size:11px;color:#9a3412;font-style:normal;margin:2px 0 0 2px}
+.gatego{display:inline-flex;align-items:center;gap:8px;width:100%;text-align:left;
+ border:1px solid #f3c9c9;background:#fff;color:#991b1b;border-radius:9px;
+ padding:7px 10px;font:800 12px Inter,system-ui,sans-serif;cursor:pointer}
+.gatego:hover{background:#fdecec}
+.gatego .go{margin-left:auto;font-weight:700;font-size:11px;color:#b45309;white-space:nowrap}
+.gatego:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the field being pointed at */
+.needsit{border-radius:10px;animation:needsit 1.1s ease-in-out 2}
+@keyframes needsit{
+  0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,0)}
+  35%{box-shadow:0 0 0 3px rgba(185,28,28,.35)}
+}
+.needsit input,.needsit select,.needsit textarea{border-color:#dc2626!important;background:#fff7f7}
+.needsit label{color:#991b1b!important;font-weight:800}
+@media (prefers-reduced-motion:reduce){ .needsit{animation:none;box-shadow:0 0 0 3px rgba(185,28,28,.35)} }
+/* the free-text box that only appears for "Other" */
+.othbox{margin-top:2px;padding:8px 10px;background:#fffdf7;border:1px dashed #f0d9a8;border-radius:10px}
 .gatemiss ul{margin:7px 0 0 18px}
 .gatemiss li{margin-bottom:4px;font-weight:700}
 .gatemiss li i{font-style:normal;font-weight:600;color:#b45309}
 .gatemiss li .btn{margin-left:6px;padding:1px 8px;font-size:10.5px}
 .gateok{margin:10px 0 2px;background:var(--okbg);border:1px solid #c6ead4;border-radius:11px;
  padding:9px 13px;font-size:12px;color:#15803d;font-weight:700}
-.subadd button.off{background:#e9e9f0;color:#9aa0b0;cursor:not-allowed}
+/* 28 Dec: "कंफर्म बहुत अजीब सा है, एकदम डेड लग रहा है". It read as broken rather than as
+   waiting. Now it says why, in a colour that can be read: amber = something is missing,
+   and pressing it jumps to the field instead of doing nothing at all. */
+.subadd button.off{background:#fff7ed;color:#9a3412;border:1px dashed #fcd9a3;cursor:pointer}
+.subadd button.off:hover{background:#ffedd5}
 .advise{margin:10px 0 2px;background:#fff4e2;border:1px solid #f3e0c0;border-radius:11px;
  padding:11px 13px;font-size:12px;color:#92400e;line-height:1.65}
 .adviseact{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
@@ -272,7 +298,10 @@ header.top{background:var(--card);border-bottom:1px solid var(--line);position:s
 /* locked: everything below the stamp is read-only until it is reopened */
 .panel.locked .pbody input,.panel.locked .pbody select,.panel.locked .pbody textarea,
 .panel.locked .pbody .subadd button,.panel.locked .pbody .qcard button,
-.panel.locked .pbody .ck,.panel.locked .pbody .milebtn{pointer-events:none;opacity:.55}
+.panel.locked .pbody .ck{pointer-events:none;opacity:.55}
+/* the button keeps full opacity so its label stays readable; it is greyed, not faded */
+.panel.locked .pbody .milebtn{pointer-events:none;opacity:1;
+ background:#eef1f6;color:#5b6775;border:1px solid #d8dde8}
 .panel.locked .pbody .stampwrap,.panel.locked .pbody .stampwrap *{pointer-events:auto;opacity:1}
 
 /* ---- one active copy, mirrors elsewhere (18 Dec) ---- */
@@ -1067,6 +1096,16 @@ body.dens-standard .c3next{padding:11px 14px}
 .scrim{position:fixed;inset:0;background:rgba(20,22,40,.42);backdrop-filter:blur(2px);z-index:100;display:none} .scrim.on{display:block}
 .panel{position:fixed;top:0;right:0;height:100%;width:min(52vw,980px);min-width:min(100%,560px);/*dup*/             ;z-index:101;/*dup*/                                ;transform:translateX(100%);transition:transform .22s;display:flex;flex-direction:column} .panel.on{transform:none}
 .pctx2{/*dup*/          ;/*dup*/                            ;/*dup*/               }
+/* 28 Dec: where the total came from, leg by leg - one quiet line under the four figures */
+.splitline{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.splitline .sp1{display:inline-flex;align-items:baseline;gap:5px;font-size:11.5px;
+ background:#f6f7fb;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.splitline .sp1 i{font-style:normal;font-weight:700;color:var(--mut)}
+.splitline .sp1 b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.splitline .sp1 u{text-decoration:none;color:var(--mut);font-size:10.5px}
+.splitline .sp1.m{background:#f3f0ff;border-color:#ddd6fe}
+.splitline .sp1.b{background:#eff6ff;border-color:#bfdbfe}
+.splitline .sp1.p{background:#f0fdf4;border-color:#bbf7d0}
 .pctx2 .amts{/*dup*/     ;/*dup*/;margin:0 0 8px}
 .pctx2 .amts .a{flex:1;min-width:0;/*dup*/           ;/*dup*/                     ;/*dup*/           ;/*dup*/    ;text-align:center}
 .pctx2 .amts .a.ded.has{background:#fff5f5;border-color:#f6c9c9}
@@ -1311,7 +1350,21 @@ body.dens-standard .c3next{padding:11px 14px}
 .sbody{padding:4px 14px 14px;display:none} .stage.open .sbody{display:block}
 .shead .caret{transition:transform .15s;color:var(--mut);margin-left:6px} .stage.open .caret{transform:rotate(90deg)}
 .item{/*dup*/     ;/*dup*/           ;/*dup*/ ;padding:9px 0;border-top:1px dashed var(--line)} .item:first-child{border-top:none}
-.item .lab{/*dup*/;/*dup*/       ;font-weight:600} .item .lab small{font-weight:500;color:var(--mut);font-size:11px} .item .st{font-size:14px}
+.item .lab{font-weight:600} .item .lab small{font-weight:500;color:var(--mut);font-size:11px}
+/* 28 Dec: the step tick. It used to be a <div> holding the character \u25cb, which looked
+   clickable and was not. A real control: 22px, obvious hit area, obvious states. */
+.item .st{flex:0 0 auto;width:22px;height:22px;border-radius:50%;cursor:pointer;
+ border:2px solid #cbd5e1;background:#fff;color:transparent;
+ font:900 12px/1 Inter,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;
+ transition:border-color .12s,background .12s}
+.item .st:hover{border-color:#7c3aed;background:#faf9ff}
+.item .st.on{border-color:#047857;background:#047857;color:#fff}
+.item .st.lock{border-style:dashed;border-color:#e2e8f0;cursor:not-allowed}
+.item .st.lock:hover{background:#fff;border-color:#e2e8f0}
+.item .st:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* the approval tag reads as a person, not as "you" */
+.apv{font-weight:800;color:#5b34e8;background:#f3f0ff;border:1px solid #ddd6fe;
+ border-radius:999px;padding:1px 8px;font-size:10.5px;margin-left:6px;white-space:nowrap}
 .ck{/*dup*/     ;/*dup*/}
 .ck button{/*dup*/         ;/*dup*/          ;/*dup*/                     ;/*dup*/       ;/*dup*/        ;/*dup*/        ;/*dup*/         ;white-space:nowrap}
 .ck button.mz{/*dup*/        ;/*dup*/         }
@@ -1337,7 +1390,20 @@ body.dens-standard .c3next{padding:11px 14px}
 .dfield .dpick::-webkit-calendar-picker-indicator{cursor:pointer;opacity:1;width:18px;height:18px}
 .dfield .dpick::-webkit-datetime-edit,.dfield .dpick::-webkit-inner-spin-box,
 .dfield .dpick::-webkit-clear-button{display:none}
-.milebtn{margin-top:8px;width:100%;padding:9px;border-radius:9px;font-weight:700;font-size:12.5px;background:var(--grad);color:#fff} .milebtn.undo{background:#f0eeff;color:var(--acc)} .milebtn[disabled]{opacity:.5;cursor:not-allowed}
+/* 28 Dec (Monish): "Mark as done विजिबल ही नहीं है - वो वाइट कलर में ओवरलैप हो गया".
+   Two faults, both fixed by never depending on something that can fail to resolve:
+     1. the background was var(--grad). Where that token does not reach, the button had
+        NO background at all - white text on a white card, which is exactly what he saw.
+        The gradient is now written out, so there is nothing left to resolve.
+     2. the disabled state faded the whole button with opacity, which fades the TEXT too.
+        A disabled control must still be readable; it is now a solid grey with dark text. */
+.milebtn{margin-top:8px;width:100%;padding:10px;border-radius:9px;font-weight:800;font-size:12.5px;
+ border:0;cursor:pointer;color:#fff;
+ background:linear-gradient(125deg,#4f46e5 0%,#6d5cff 52%,#7c3aed 100%)}
+.milebtn:hover{filter:brightness(1.06)}
+.milebtn.undo{background:#f0eeff;color:#4c1d95;border:1px solid #ddd6fe}
+.milebtn[disabled],.milebtn.off{opacity:1;cursor:not-allowed;
+ background:#eef1f6;color:#5b6775;border:1px solid #d8dde8}
 .gatebox{/*dup*/           ;/*dup*/                 ;border-radius:11px;/*dup*/          ;margin-top:8px;/*dup*/       ;/*dup*/      }
 .convbtn{width:100%;margin-top:10px;padding:9px;border-radius:9px;background:#fff4e2;border:1px solid #fcd9a3;color:#9a3412;font-weight:700;font-size:12px}
 .subcard,.qcard{background:#f7f6ff;border:1px solid #e6e2fb;border-radius:12px;padding:11px 12px;margin:8px 0}
@@ -1405,8 +1471,8 @@ body.dens-standard .c3next{padding:11px 14px}
   /*dup*/        ;
   /*dup*/       ;
   /*dup*/       ;
-  /*dup*/        ;</style>
-<style id="cd-theme-v2">  --rail: #0f172a;
+  /*dup*/        ;
+  --rail: #0f172a;
   --rail-mut: #94a3b8;
   --rail-hover: rgba(255,255,255,.07);
   /*dup*/       ;
@@ -1698,8 +1764,8 @@ body {
 .kpis .kpi{background:linear-gradient(168deg,color-mix(in srgb,var(--sec) 7%,var(--card)) 0,var(--card) 62%)}
 .main{
  /*dup*/                                                                                                                                                                                                                                                                                                                                                      }
-/* A tab is as wide as its own name. Sharing the width seven ways clipped "Main Claim" and</style>
-<style id="cd-theme-v2-reconcile">   "Cashless Balance" into "Main Cl…" - the row scrolls instead. */
+/* A tab is as wide as its own name. Sharing the width seven ways clipped "Main Claim" and
+   "Cashless Balance" into "Main Cl…" - the row scrolls instead. */
 .maintabs{display:flex;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:2px}
 .maintabs::-webkit-scrollbar{height:0}
 .maintabs button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
@@ -1890,6 +1956,21 @@ body.dens-compact .rowrem{margin:3px 0 0;padding:4px 8px;font-size:10.5px}
 .ordline{display:flex;align-items:center;gap:9px;cursor:pointer;margin:0 0 10px;
  padding:10px 12px;border-radius:10px;border:1px dashed color-mix(in srgb,var(--acc) 40%,var(--line));
  background:color-mix(in srgb,var(--acc) 5%,var(--card));transition:.13s}
+/* 28 Dec: the order opens inline, under the line that asks for it */
+.ordinline{margin:6px 0 10px;padding:12px 14px;background:#fbfbfe;
+ border:1px solid #e7e4f7;border-radius:12px}
+.ordinline .ordlist{margin:0;padding:0;list-style:none;counter-reset:none}
+.ordinline .ordlist li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;
+ border-top:1px dashed #ece9fb}
+.ordinline .ordlist li:first-child{border-top:0}
+.ordinline .ordlist .on{flex:0 0 22px;height:22px;border-radius:50%;background:#ede9fe;
+ color:#5b21b6;font:800 11px/22px Inter,system-ui,sans-serif;text-align:center}
+.ordinline .ordlist .ot{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ordinline .ordlist .ot b{font-size:12.5px;font-weight:800;color:var(--ink)}
+.ordinline .ordlist .od{font-size:11.5px;color:var(--mut);line-height:1.45}
+.ordinline .ordfoot{margin-top:9px;padding-top:9px;border-top:1px solid #ece9fb;
+ font-size:11.5px;color:var(--mut)}
+.ordline .oc{margin-left:auto;font-weight:800;font-size:11px;color:#5b34e8;white-space:nowrap}
 .ordline:hover{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
 .ordline.on{border-style:solid;border-color:var(--acc)}
 .ordline .oi{font-size:15px;line-height:1}
@@ -2491,9 +2572,9 @@ button.ladrow:hover{background:#eef2f7}
  --ink:#0f172a; --mut:#5b6775; --line:#e2e8f0; --card:#ffffff; --bg:#f1f5f9;
  --acc:#6d4aff; --acc-d:#5b34e8; --acc-w:#f3f0ff; --acc-b:#ded5ff;
  --ok:#10b981; --ok-w:#ecfdf5; --ok-b:#a7f3d0; --ok-d:#047857;
- --warn:#f59e0b; --warn-w:#fffbeb; --warn-b:#fde68a; --warn-d:#92400e;</style>
+ --warn:#f59e0b; --warn-w:#fffbeb; --warn-b:#fde68a; --warn-d:#92400e;
 
-<style id="cd-theme-v3"> --bad:#ef4444; --bad-w:#fef2f2; --bad-b:#fecaca; --bad-d:#991b1b;
+ --bad:#ef4444; --bad-w:#fef2f2; --bad-b:#fecaca; --bad-d:#991b1b;
  --info-w:#eff6ff; --info-b:#bfdbfe; --info-d:#1d4ed8;
  --r:12px; --r-lg:16px;
  --sh:0 1px 2px rgba(15,23,42,.04);
@@ -2756,21 +2837,21 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 /* =====================================================================
    24 Dec - the claim panel becomes a centred pop-up (Monish's call, option 2).
 
-   Why this and not a wider slide-in: the slide-in was position:fixed with no</style>
-<style>   matching inset on .main (F-012), so 961px of main content sat underneath it
+   Why this and not a wider slide-in: the slide-in was position:fixed with no
+   matching inset on .main (F-012), so 961px of main content sat underneath it
    and every child container reported a width that was a lie. A centred sheet
    has nothing underneath to reserve space for, so F-012, the Inspect-pane
    collision below 926px and the order-pane 380px overlap all stop existing
    rather than needing three separate corrections.
 
-   Desktop only. At <=700px the existing bottom-sheet rule still wins.</style>
-<style>   ===================================================================== */
+   Desktop only. At <=700px the existing bottom-sheet rule still wins.
+   ===================================================================== */
 @media(min-width:701px){
   :root{ --panel-w:min(1520px,94vw); --panel-h:min(940px,92vh); --panel-r:16px; }
 
   .panel{
-    position:fixed; left:50%; top:50%; right:auto;</style>
-<style>    width:var(--panel-w); height:var(--panel-h);
+    position:fixed; left:50%; top:50%; right:auto;
+    width:var(--panel-w); height:var(--panel-h);
     min-width:0; max-width:94vw; max-height:92vh;
     border-radius:var(--panel-r); border:1px solid var(--line);
     box-shadow:0 30px 90px rgba(15,23,42,.38), 0 2px 10px rgba(15,23,42,.12);
@@ -2837,8 +2918,8 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
    a second line. Nothing is ever silently cut, because a truncated number still
    reads as a number.
    ===================================================================== */
-.amtrow,.datarow{ flex-wrap:wrap; }</style>
-<style>.amt,.dbox{ flex:1 1 92px; min-width:92px; height:auto; min-height:50px; }
+.amtrow,.datarow{ flex-wrap:wrap; }
+.amt,.dbox{ flex:1 1 92px; min-width:92px; height:auto; min-height:50px; }
 .amt .v,.dbox .v{
   overflow:visible; text-overflow:clip;
   font-size:clamp(10.5px,.92vw,13.5px); letter-spacing:-.02em;
@@ -2886,8 +2967,8 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
    No font size solves that without becoming unreadable. So the grid stops
    insisting on three columns and wraps instead - two cells of ~95px on one row,
    the third below. The figure is always whole.
-   ===================================================================== */</style>
-<style>.card.c3 .money{
+   ===================================================================== */
+.card.c3 .money{
   grid-template-columns:repeat(auto-fit,minmax(78px,1fr));
   overflow:visible;
 }
@@ -2921,15 +3002,15 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
    ===================================================================== */
 .card.c3 .chips span{
   white-space:normal; display:-webkit-box; -webkit-line-clamp:2;
-  -webkit-box-orient:vertical; overflow:hidden; text-overflow:clip;</style>
-<style>  line-height:1.32; word-break:break-word;
+  -webkit-box-orient:vertical; overflow:hidden; text-overflow:clip;
+  line-height:1.32; word-break:break-word;
 }
 /* the Insights card was escaping its own container by 2px: the border sits
    outside the content box unless the box accounts for it */
 #intel-behaviour, .alist .dkcard{ box-sizing:border-box; }
 .alist .dkcard>*{ min-width:0; max-width:100%; }
-</style>
-<style>
+
+
 /* =====================================================================
    Accessibility, 25 Dec. The audit found exactly ONE :focus rule in the whole
    stylesheet (.mpsearch:focus). Every other control falls back to the browser's
@@ -2947,16 +3028,16 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
   outline:2px solid #ffffff;
   outline-offset:1px;
 }
-</style>
-<style>
+
+
 /* Contrast, 25 Dec. Measured on the live DOM and checked independently:
    --mut #64748b on --bg #f1f5f9 was 4.34:1 against the 4.5:1 AA requirement,
    and the same grey on the navy sidebar was 3.75:1. The token is now #5b6775
    (5.26:1); inside the sidebar the muted greys lift to #8292a6 (5.62:1).
    Same hue, same visual weight, legible. */
 .sidebar .snav button .ic{opacity:1}
-</style>
-<style>
+
+
 /* =====================================================================
    Contrast, 26 Dec. Measured on the live DOM and checked by hand:
      --ok   #10b981 as text on white = 2.54:1   (needs 4.5:1)
@@ -2992,13 +3073,13 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 
 /* the search glyph was 2.45:1 - it is an affordance, not decoration */
 .topsearch .mag                        { color:var(--mut) }
-</style>
-<style>
+
+
 /* the two status lines my earlier selector missed - both --ok on white at 2.54:1 */
 .alist .stage .sbody > div, .stage .sbody > div > span,
 .stage .sbody > div > b { color:var(--ok-d) }
-</style>
-<style>
+
+
 /* Final contrast pass, 26 Dec. Each measured on the live DOM; the design system's
    own dark variants are used, so no new colour enters the palette. */
 .card.c3 .money .cel.ok i,
@@ -3014,8 +3095,8 @@ body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(-
 .stage .sbody > div,
 .stage .sbody > div > span,
 .stage .sbody > div > div > div        { color:var(--ok-d) }      /* 2.54-3.03:1 */
-</style>
-<style>
+
+
 /* =====================================================================
    26 Dec - the Remark button crushed between WhatsApp and Open.
    The file's own comment already names the cause: "pushing Open to the right
@@ -3785,6 +3866,18 @@ var DISPUTE_STAGE={id:"disp",name:"What has been filed, and when",
 var PREPOST=[
  {id:"ppfile",name:"Collect & Submit",ico:"📋",hint:"Collect the pre/post bills, reports & prescriptions within the policy\u2019s own pre/post period, then submit to the insurer / TPA \u2014 IN ONE GO, never in parts",items:[
    {k:"d_ppClaimNo",label:"Pre-Post Claim No.",type:"text",col:"Pre-Post Claim No.",req:false},
+   /* ---------------------------------------------------------------------
+      28 Dec (Monish): "प्री एंड पोस्ट में अमाउंट का ऑप्शन ही नहीं है."
+      He was right. The pre & post leg had a claim number and four tick boxes and
+      nowhere at all to record the money it exists to claim - so the card could only
+      ever read zero. The bills are totalled while they are being COLLECTED, long
+      before the insurer answers, so these belong in the chain and not behind the
+      Insurer Response. "lodged" is the same key the main claim uses, so every total,
+      every report and the tracker export pick it up with no special case.
+      --------------------------------------------------------------------- */
+   {k:"pre",label:"Pre-hospitalisation bills",type:"num",col:"Pre Amount Lodged",req:false},
+   {k:"post",label:"Post-hospitalisation bills",type:"num",col:"Post Amount Lodged",req:false},
+   {k:"lodged",label:"Total claimed (pre + post)",type:"num",col:"Pre-Post Amount Total",req:true},
    CK("c_ppcollect","Collect: Pre/Post papers (bills, reports, prescriptions)","Collect: Pre-Post Papers (75 Days)",true),
    CK("c_ppOneGo","Rule: submitting in ONE GO \u2014 nothing held back for later","",false),
    CK("c_ppsubmit","Submit the pre/post file to insurer / TPA","",true)
@@ -4640,7 +4733,12 @@ var FILE_ORDER=[
  ["11","Implant invoice and sticker","last in the file, if there is one"]
 ];
 var ORDER_OPEN=false;
-function toggleOrder(){ ORDER_OPEN=!ORDER_OPEN; drawPanel(); drawOrderPane(); }
+function toggleOrder(){ ORDER_OPEN=!ORDER_OPEN;
+ /* the list is inline now, so only the panel needs redrawing. drawOrderPane() is still
+    called so the old floating pane can never be left open behind this one. */
+ ORDER_OPEN_PANE=false; try{ drawOrderPane(); }catch(e){}
+ drawPanel(); }
+var ORDER_OPEN_PANE=false;
 function closeOrder(){ ORDER_OPEN=false; drawOrderPane(); drawPanel(); }
 function orderPaneHtml(){
  return '<div class="ordhd"><b>How the claim file is arranged</b>'
@@ -4653,14 +4751,30 @@ function orderPaneHtml(){
   +'last. A duplicate set goes with it.</div></div>'; }
 function drawOrderPane(){
  var el=document.getElementById("orderpane"); if(!el)return;
- el.innerHTML=ORDER_OPEN?orderPaneHtml():"";
- el.classList[ORDER_OPEN?"add":"remove"]("on"); }
-/* the line that sits inside the Prepare stage */
+ /* kept so nothing that still calls this breaks; the order itself is inline now */
+ el.innerHTML=""; el.classList.remove("on"); }
+/* ---------------------------------------------------------------------------
+   THE CLAIM FILE ORDER, OPENED WHERE IT IS ASKED FOR      (28 December 2026)
+   Monish: "उस पर क्लिक करने पे वो ओपन दिखा रहा है, पर ओपन कहीं हो नहीं रहा है."
+   It used to open a floating pane docked beside the sheet. That pane was positioned
+   against the old right-hand slide-in, sat on top of the claim it was meant to help
+   with, and on his screen simply never appeared. A reference list does not need to
+   float: it opens inline, under the line you clicked, where you are already looking.
+   Nothing overlaps anything.
+   --------------------------------------------------------------------------- */
 function orderLineHtml(){
- return '<div class="ordline'+(ORDER_OPEN?" on":"")+'" onclick="toggleOrder()">'
+ var h='<div class="ordline'+(ORDER_OPEN?" on":"")+'" onclick="toggleOrder()" '
+  +'role="button" tabindex="0" aria-expanded="'+(ORDER_OPEN?"true":"false")+'">'
   +'<span class="oi">\ud83d\udcd1</span>'
-  +'<span class="ol">Click to '+(ORDER_OPEN?"close":"open")+' the claim file order \u2014 1 to 11</span>'
-  +'<span class="oc">'+(ORDER_OPEN?"\u2715":"\u2192")+'</span></div>'; }
+  +'<span class="ol">The claim file order \u2014 1 to 11</span>'
+  +'<span class="oc">'+(ORDER_OPEN?"\u2715 close":"show \u2192")+'</span></div>';
+ if(!ORDER_OPEN)return h;
+ return h+'<div class="ordinline"><ol class="ordlist">'
+  +FILE_ORDER.map(function(r){
+     return '<li><span class="on">'+r[0]+'</span><span class="ot"><b>'+esc(r[1])+'</b>'
+       +'<span class="od">'+esc(r[2])+'</span></span></li>'; }).join("")
+  +'</ol><div class="ordfoot">Bills and reports in date order. The implant invoice is always '
+  +'last. A duplicate set goes with it.</div></div>'; }
 
 /* ---------------------------------------------------------------------------
    THE PRE AND POST WINDOW, READ FROM THE WORDING
@@ -9869,6 +9983,37 @@ function defaultStep(c,steps,ids){
    var st=steps[i];
    if(String(st.id).indexOf("st_")===0&&!st.locked&&!st.done)return st.id; }
  return steps[0].id; }
+/* ---------------------------------------------------------------------------
+   ON TO THE NEXT STAGE, BY ITSELF                         (28 December 2026)
+   Monish: "जब भी हम एक सेक्शन कंप्लीट करते हैं... तो वो ऑटोमेटिकली हमें वो स्टेज पर लेके
+   जाना चाहिए."
+   Finishing a stage and then having to find the next one yourself is the moment most
+   entries get abandoned half-done. When the last required answer in the open stage is
+   given, the next unlocked stage opens on its own and says so.
+   It never jumps BACKWARDS, and it never jumps while a stage is still incomplete, so
+   it cannot pull you away from something you are in the middle of.
+   --------------------------------------------------------------------------- */
+function maybeAdvanceStage(){
+ try{
+   var leg=PANEL_LEG||"A";
+   var cur=PANEL_STEPS&&PANEL_STEPS[leg];
+   if(!cur||String(cur).indexOf("st_")!==0)return false;
+   var v=curLeg(); if(!v)return false;
+   var stages=stagesFor(v), idx=-1;
+   for(var i=0;i<stages.length;i++) if("st_"+stages[i].id===cur) idx=i;
+   if(idx<0)return false;
+   var st=stages[idx];
+   var reqd=st.items.filter(function(it){ return it.req; });
+   var done=reqd.length ? stageDone(v,st)
+                        : st.items.every(function(it){ return itemDone(v,it); });
+   if(!done)return false;
+   for(var j=idx+1;j<stages.length;j++){
+     if(stageUnlocked(v,stages[j])){
+       focusStep("st_"+stages[j].id);
+       try{ toast("\u2713 "+st.name+" done \u2014 on to "+stages[j].name); }catch(e){}
+       return true; } }
+   return false;
+ }catch(e){ return false; } }
 function focusStep(id){ var l=PANEL_LEG||"A"; if(l!=="A"&&l!=="B")l="A"; PANEL_STEPS[l]=id; if(l==="A")PANEL_STEP=id; }
 /* Files, messages, pre/post, the tracker fields and the history belong to the
    CLAIM, not to one leg of it. Drawn inside both columns they appeared twice
@@ -10043,8 +10188,16 @@ function drawPanel(){ var rc=byId(PANEL_UID); if(!rc)return;
    +'<div class="a"><div class="v">'+money(TS)+'</div><div class="k">'+(pleg?'Received':'Settled')+'</div></div>'
    +'<div class="a ded'+(TD!=null&&TD>0?' has':'')+'"><div class="v">'+(TD!=null?money(TD):"—")+'</div><div class="k">Deduction'+(TP!=null&&TD>0?' '+TP+'%':'')+'</div></div>'
    +(rec!=null?'<div class="a"><div class="v">'+rec+'%</div><div class="k">Recovery</div></div>':'')+'</div>'
-   /* no per-leg money here: each leg's card carries its own figures, and
-      repeating them three times was what made the top of the card unreadable */
+   /* ---------------------------------------------------------------------
+      28 Dec (Monish): "बताना चाहिए अच्छे से कि मेन क्लेम इतना सेटल हुआ कैशलेस में, अब
+      रीइंबर्समेंट में इतना डाला है, प्री एंड पोस्ट इतना चल रहा है."
+      The four figures above are the TOTAL across every leg. One line beneath them
+      says where that total came from, so ₹90,000 received is never a mystery:
+        Cashless ₹60,000 · Reimbursement ₹30,000 · Pre & post ₹0
+      Shown only when there is more than one leg - on a plain claim it would be
+      repeating the number directly above it.
+      --------------------------------------------------------------------- */
+   +splitLineHtml(rc)
    +'<div class="pills">'
    +(pleg?'':'<span class="pz st-'+esc(ds)+'">'+STLAB[ds]+'</span>'
       +'<span class="pz '+(pr.dn>=pr.tot?'ok':'prog')+'">'+pr.dn+'/'+pr.tot+' steps completed</span>')
@@ -10349,6 +10502,25 @@ function legCashless(c){           /* the cashless leg, when a second leg exists
  if(!hasBalanceLeg(c))return null;
  return { lodged:num(c.d.lodged), settled:num(c.d.settled) };
 }
+/* where the money on this claim actually came from, leg by leg */
+function splitLineHtml(rc){
+ rc=realClaim(rc); if(!rc)return "";
+ var parts=[], any=false;
+ var mainS=num(rc.d.settled), mainL=num(rc.d.lodged);
+ var bS=rc.rb?num(rc.rb.settled):null, bL=rc.rb?num(rc.rb.lodged):null;
+ var pS=rc.pp?num(rc.pp.settled):null, pL=rc.pp?num(rc.pp.lodged):null;
+ if(!rc.rb&&!rc.pp)return "";
+ function part(label,lodged,settled,cls){
+   if(lodged==null&&settled==null)return;
+   any=true;
+   parts.push('<span class="sp1 '+cls+'"><i>'+label+'</i> '
+     +(settled!=null?('<b>'+money(settled)+'</b>'):'<b>\u2014</b>')
+     +(lodged!=null?(' <u>of '+money(lodged)+'</u>'):'')+'</span>'); }
+ part(rc.route==="cashless"?"Cashless":"Main claim", mainL, mainS, "m");
+ if(rc.rb) part("Reimbursement", bL, bS, "b");
+ if(rc.pp) part("Pre &amp; post", pL, pS, "p");
+ if(!any)return "";
+ return '<div class="splitline">'+parts.join("")+'</div>'; }
 function totalLodged(c){
  /* the main claim plus any pre/post bills. The remaining-amount leg is the
     SAME money being re-claimed, so it is deliberately not added here. */
@@ -10457,14 +10629,15 @@ function odIn(k,label,type,req,opts){ var v=OD[k]==null?"":OD[k];
 function outcomeFormHtml(c,kind){ var f="";
  if(kind==="settled"){
    var _lg=(num(OD.lodged)||0)-(num(OD.settled)||0);
-   f='<div class="sl">Settled \u2014 enter the amounts (mandatory). Deduction = Lodged \u2212 Settled.</div><div class="two">'
+   f='<div class="sl"><b>Settled.</b> Enter what was claimed and what the insurer paid. The difference is the deduction, worked out for you.</div><div class="two">'
     +odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled","num",true)+'</div>'
     +odIn("setlDate","Settlement Date","date",true);
    /* Monish, 17 Dec: the deduction question belongs HERE, at the moment of settling - not after. */
    if(_lg>0){
-     f+='<div class="sl" style="margin-top:8px"><b>This settlement is '+money(_lg)+' short. Is that deduction legitimate?</b></div>'
+     f+='<div class="sl" style="margin-top:8px"><b>'+money(_lg)+' was held back.</b> Does the policy justify it?</div>'
       +odIn("legitQ","Legitimate?","select",true,LEGIT_Q)
-      +odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS);
+      +odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS)
+      +otherNote("legitWhy","legitOther","The reason, in the insurer\u2019s words");
      if(OD.advise&&gateAnswered(OD.legitQ)&&!gateYes(OD.legitQ))
        f+='<div class="advise"><b>\u26a0 This is not a settlement.</b> '+money(_lg)
         +' is still recoverable and nothing in the policy has been shown to support the cut. '
@@ -10475,13 +10648,14 @@ function outcomeFormHtml(c,kind){ var f="";
         +'</div></div>';
    }
  }
- else if(kind==="partial")f='<div class="sl">Partially settled \u2014 record what the insurer paid, then answer one question about the deduction. There is no \u201cpartly legitimate\u201d: either the whole deduction is fair, or we fight for all of it.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled (received)","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is the whole deduction legitimate?</b></div>'+odIn("legitQ","Legitimate?","select",true,LEGIT_Q)+odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS);
- else if(kind==="reject")f='<div class="sl">Rejected \u2014 record the reason, then decide: accept it, or fight it.</div>'+odIn("rejReason","Rejection reason","select",true,REJ_REASONS)+odIn("rejNote","Details / note","text",false)+odIn("rejDate","Rejection Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Is this rejection legitimate?</b></div>'+odIn("rejLegitQ","Legitimate?","select",true,REJ_Q);
- else if(kind==="query")f='<div class="sl">Insurer raised a query / requirement. Reply by their deadline; the claim stays In Process.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qraised","Date they raised it","date",false)+odIn("qdue","Reply by (leave blank — counted from the date above)","date",false);
- else if(kind==="initappr")f='<div class="sl"><b>Approved \u2014 and always only in part.</b> An initial approval is never the full amount (usually 50\u201360%). Record both figures; the rest is settled at the final authorisation. This unlocks admission &amp; final authorisation.</div><div class="two">'+odIn("claimAmt","Claim Amount (estimated)","num",true)+odIn("initAmt","Initial approved amount","num",true)+'</div>'+odIn("note","Note","text",false);
+ else if(kind==="partial")f='<div class="sl"><b>Partly settled.</b> Enter what the insurer paid, then say whether the shortfall is justified. There is no middle answer: either the policy supports the whole deduction, or the whole deduction is contested.</div><div class="two">'+odIn("lodged","Amount Lodged","num",true)+odIn("settled","Amount Settled (received)","num",true)+'</div>'+odIn("setlDate","Settlement Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Does the policy justify the whole deduction?</b></div>'+odIn("legitQ","Legitimate?","select",true,LEGIT_Q)+odIn("legitWhy","If legitimate \u2014 the reason the insurer gave","select",false,LEGIT_REASONS)+otherNote("legitWhy","legitOther","The reason, in the insurer\u2019s words");
+ else if(kind==="reject")f='<div class="sl"><b>Rejected.</b> Record the reason the insurer gave, then decide whether to accept it or contest it.</div>'+odIn("rejReason","Rejection reason","select",true,REJ_REASONS)+otherNote("rejReason","rejOther","The reason the insurer actually gave")+odIn("rejNote","Details / note","text",false)+odIn("rejDate","Rejection Date","date",false)+'<div class="sl" style="margin-top:6px"><b>Does the policy support this rejection?</b></div>'+odIn("rejLegitQ","Legitimate?","select",true,REJ_Q);
+ else if(kind==="query")f='<div class="sl"><b>Query raised.</b> The claim stays In Process. Reply by the insurer\u2019s deadline.</div>'+odIn("qstatement","Query / requirement statement","text",true)+odIn("qraised","Date they raised it","date",false)+odIn("qdue","Reply by (leave blank — counted from the date above)","date",false);
+ else if(kind==="initappr")f='<div class="sl"><b>Initial approval.</b> A pre-auth approval is always partial \u2014 typically 50\u201360%. Record the estimate and the approved amount. The balance is decided at the final authorisation.</div><div class="two">'+odIn("claimAmt","Claim Amount (estimated)","num",true)+odIn("initAmt","Initial approved amount","num",true)+'</div>'+odIn("note","Note","text",false);
  /* everything the claim still needs, in red, above the button that will refuse to work */
- var _gate=(kind==="query")?"":gateListHtml(realClaim(c),kind);
- var _blocked=(kind!=="query")&&!outcomeGate(realClaim(c),kind).ok;
+ /* 28 Dec: the LEG, not the parent - see outcomeMissing */
+ var _gate=(kind==="query")?"":gateListHtml(c,kind);
+ var _blocked=(kind!=="query")&&!outcomeGate(c,kind).ok;
  return '<div class="qcard" style="margin-top:4px">'+f+_gate
   +'<div class="subadd"><button'+(_blocked?' class="off" title="Fill the missing details first"':'')
   +' onclick="confirmOutcome(\''+kind+'\')">\u2713 Confirm</button>'
@@ -10514,7 +10688,31 @@ function openOutcome(kind){ var c=curLeg(); if(!c)return;
  if(kind==="initappr"&&c.d.lodged!=null)OD.claimAmt=c.d.lodged;
  drawPanel(); }
 function cancelOutcome(){ OUTCOME_OPEN=""; OUTCOME_LEG=""; OD={}; drawPanel(); }
-function odSet(k,v){ OD[k]=v; }
+/* 28 Dec (Monish): "अगर अदर चूज कर रहे हैं तो नीचे एक बॉक्स खुलना चाहिए जहाँ हम नोट कर सकें."
+   Picking "Other" from a list and then having nowhere to say what the other thing was is a
+   dead end. The box appears only for Other, and only then. */
+function otherNote(srcKey,noteKey,label){
+  if(String(OD[srcKey]||"")!=="Other")return "";
+  return '<div class="othbox">'+odIn(noteKey,label,"text",true)+'</div>';
+}
+function odSet(k,v){ OD[k]=v;
+ /* ---------------------------------------------------------------------------
+    28 Dec (Monish) - THE REASON AN ENTRY COULD NOT BE COMPLETED.
+    This line used to be  OD[k]=v;  and nothing else. But three things on that form
+    are worked out at the moment it is DRAWN:
+       the "this settlement is X short" figure,
+       the list of what is still missing,
+       and whether Confirm is allowed to work.
+    None of them was ever recalculated. So you typed 30,000 into Amount Settled and
+    the form went on showing the shortfall from before you started, went on listing a
+    detail you had just filled, and went on refusing to let you press Confirm. Every
+    one of those complaints is this one line.
+    --------------------------------------------------------------------------- */
+ try{
+   var sc=document.querySelector(".pbody"), top=sc?sc.scrollTop:0;
+   drawPanel();
+   var sc2=document.querySelector(".pbody"); if(sc2)sc2.scrollTop=top;
+ }catch(e){} }
 function _d(iso){ return iso?fmtDate(new Date(iso+"T00:00:00")):""; }
 var OD_LAST_Q="";
 /* =====================================================================
@@ -10536,8 +10734,18 @@ var OD_LAST_Q="";
 
 /* every required thing this claim still has no answer for */
 function outcomeMissing(c,kind){
-  c=realClaim(c);
-  var v=liveView(c), out=[];
+  /* 28 Dec: this began with c=realClaim(c), which threw away the leg. A cashless claim
+     short-paid and pursued as reimbursement is settled ON THE BALANCE LEG - but the gate
+     read the PARENT, saw route "cashless", and demanded the cashless final authorisation
+     that the reimbursement leg will never have. Confirm could never enable. The same
+     mistake read the parent's money, so the form quoted the main claim's shortfall
+     instead of this leg's.
+     r = the parent, for facts that belong to the hospitalisation itself.
+     v = the leg actually being settled, for money and for the route. */
+  var r=realClaim(c);
+  var v=(c&&c._leg)?c:liveView(r);
+  var out=[];
+  c=r;
   function need(ok,label,why){ if(!ok)out.push({label:label,why:why||""}); }
 
   /* the identity of the claim */
@@ -10556,12 +10764,14 @@ function outcomeMissing(c,kind){
   /* money. What is being typed into the outcome form right now counts - the gate must not ask
      for a figure the user is in the middle of entering. For a cashless pre-auth the estimate is
      the claim amount until the final authorisation replaces it. */
-  need(num(c.d.lodged)!=null||num(OD.lodged)!=null||num(c.d.estAmt)!=null,"Amount lodged");
+  /* money belongs to the LEG, never to the parent */
+  var vd=(v&&v.d)||{};
+  need(num(vd.lodged)!=null||num(OD.lodged)!=null||num(vd.estAmt)!=null||num(c.d.estAmt)!=null,"Amount lodged");
   if(kind==="settled"||kind==="partial"){
-    need(num(OD.settled)!=null||num(c.d.settled)!=null,"Amount settled");
-    need(!!(OD.setlDate||c.d.setlDate),"Settlement date");
+    need(num(OD.settled)!=null||num(vd.settled)!=null,"Amount settled");
+    need(!!(OD.setlDate||vd.setlDate),"Settlement date");
   }
-  if(kind==="reject") need(!!(OD.rejDate||c.d.rejDate||c.d.setlDate),"Rejection date");
+  if(kind==="reject") need(!!(OD.rejDate||vd.rejDate||vd.setlDate),"Rejection date");
 
   /* every required step the chain still wants, in the stages that are open */
   try{
@@ -10575,13 +10785,17 @@ function outcomeMissing(c,kind){
     });
   }catch(e){}
 
-  /* a cashless claim must have its final authorisation before it is called settled */
-  if((kind==="settled"||kind==="partial")&&effRoute(c)==="cashless"){
+  /* A cashless claim is settled against its final authorisation - but ONLY the cashless
+     leg itself. The balance leg is a reimbursement claim and the pre & post leg is its own
+     claim; neither has a cashless authorisation and neither ever will. Asking for one there
+     is what made Confirm impossible on exactly the entry Monish was trying to make. */
+  var _legIsCashlessMain = !(v&&v._leg&&v._leg!=="A") && effRoute(c)==="cashless";
+  if((kind==="settled"||kind==="partial")&&_legIsCashlessMain){
     /* c_finalauth is the real item, in the CASHLESS chain's "Final Authorisation" stage */
     var done=false; try{ var fa=findItem("c_finalauth"); done=!!(fa&&itemDone(v,fa)); }catch(e){}
     if(!done)
       out.push({label:"Final authorisation received from the insurer",
-                why:"a cashless claim is settled against the final authorisation, so it is asked before the settlement and not after"});
+                why:"the insurer\u2019s final authorisation sets the amount a cashless claim settles at \u2014 record it before the settlement"});
   }
   /* de-duplicate by label */
   var seen={},uniq=[];
@@ -10596,13 +10810,51 @@ function outcomeGate(c,kind){
   var m=outcomeMissing(c,kind);
   return {ok:m.length===0,missing:m};
 }
+/* ---------------------------------------------------------------------------
+   28 Dec (Monish): "वो फ्लैग करो कि क्या है... रेड कलर में ब्लिंक होनी चाहिए कि ये मिस है,
+   तो पता चलेगा कि क्या मिस है."
+   A paragraph at the bottom of a long form telling you something is missing, without
+   showing you WHERE, is the same as saying nothing. Each line is now a button that
+   scrolls to the field, outlines it red and pulses it once.
+   --------------------------------------------------------------------------- */
+var GATE_FIELD={
+  "Patient name":"#f_nm","Insurer":"#f_ins","Claim / Intimation ID":"#f_claimId",
+  "Admission date":"#f_d_admDate","Discharge date":"#f_d_dchDate",
+  "Hospital":"#f_hosp","Diagnosis":"#f_diag",
+  "Amount lodged":"#od_lodged","Amount settled":"#od_settled",
+  "Settlement date":"#od_setlDate","Rejection date":"#od_rejDate"
+};
+function gateJump(label,step){
+  /* a step in the chain: open that stage, the chain scrolls itself */
+  if(step){ try{ goStep(PANEL_LEG||"A",step); }catch(e){} return; }
+  var sel=GATE_FIELD[label], el=null;
+  try{ if(sel)el=document.querySelector(sel); }catch(e){}
+  if(!el){
+    /* fall back to finding the field by its own label text */
+    try{
+      var labs=document.querySelectorAll(".subf label,.fld label,.item .lab");
+      for(var i=0;i<labs.length;i++){
+        var t=(labs[i].textContent||"").replace(/\*/g,"").trim().toLowerCase();
+        if(t===String(label).toLowerCase()||t.indexOf(String(label).toLowerCase())===0){
+          el=labs[i].parentNode; break; } }
+    }catch(e){}
+  }
+  if(!el){ toast("Look for \u201c"+label+"\u201d \u2014 it is still empty"); return; }
+  try{ el.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){ try{ el.scrollIntoView(); }catch(x){} }
+  try{ el.classList.remove("needsit"); void el.offsetWidth; el.classList.add("needsit");
+       setTimeout(function(){ try{ el.classList.remove("needsit"); }catch(e){} },2600); }catch(e){}
+  var inp=null; try{ inp=el.querySelector("input,select,textarea"); }catch(e){}
+  if(inp)try{ inp.focus(); }catch(e){}
+}
 function gateListHtml(c,kind){
   var m=outcomeMissing(c,kind);
-  if(!m.length)return '<div class="gateok">✓ Everything this claim needs is recorded. You can close it.</div>';
-  return '<div class="gatemiss"><b>⚠ '+m.length+' thing'+(m.length>1?"s":"")+' still missing — fill these before the claim can be closed</b><ul>'
-    +m.map(function(x){ return '<li>'+esc(x.label)+(x.why?' <i>'+esc(x.why)+'</i>':'')
-        +(x.step?' <button class="btn line sm" onclick="event.stopPropagation();goStep(PANEL_LEG||\'A\',\''+x.step+'\')">Go</button>':'')
-        +'</li>'; }).join("")
+  if(!m.length)return '<div class="gateok">✓ Everything needed is recorded — this claim can be closed.</div>';
+  return '<div class="gatemiss"><b>⚠ '+m.length+' detail'+(m.length>1?"s":"")+' still to fill before this claim can be closed</b><ul>'
+    +m.map(function(x){
+        return '<li><button class="gatego" onclick="event.stopPropagation();gateJump('
+          +JSON.stringify(x.label)+','+JSON.stringify(x.step||"")+')">'
+          +esc(x.label)+' <span class="go">show me →</span></button>'
+          +(x.why?'<i>'+esc(x.why)+'</i>':'')+'</li>'; }).join("")
     +'</ul></div>';
 }
 /* A closed LEG is locked - not the whole claim. Monish, 17 Dec: settle the main claim and the
@@ -10721,9 +10973,26 @@ function confirmOutcome(kind){ var c=curLeg(); if(!c)return; OD_LAST_Q="";
    if(!gateAnswered(OD.rejLegitQ)){ toast("Answer: is this rejection legitimate?"); return; }
    c.d.rejReason=OD.rejReason; c.d.rejNote=OD.rejNote||""; if(OD.rejDate)c.d.rejDate=_d(OD.rejDate); c.d.outcome="reject";
    if(gateYes(OD.rejLegitQ)){
-     /* an obviously correct rejection closes here and now - NOT a recovery failure, and never 100% */
+     /* ---------------------------------------------------------------------
+        28 Dec (Monish): "रिजेक्टेड क्लेम्स को हम इनएडमिसिबल में नहीं डाल सकते."
+        Accepting that a rejection was correct does not change WHAT it was. It is a
+        rejected claim and it belongs under Rejected. It was being filed as
+        Inadmissible, which is a different thing entirely -
+          Rejected     = the insurer refused to pay. We may accept that, or escalate
+                         to grievance, IRDAI and the Ombudsman. Either way it stays
+                         a rejection.
+          Inadmissible = never payable because of what the CLIENT did - the standing
+                         example being treatment at a blacklisted hospital. That is
+                         not a fight with the insurer at all.
+        So only a blacklisted / non-network hospital lands in Inadmissible.
+        --------------------------------------------------------------------- */
      c.d.notPayable=num(c.d.lodged); c.d.legitDed=null; c.d.recoverable=0;
-     setLegStatus(c,"inadmissible"); setLegLifecycle(c,"settled");
+     var _clientsOwnDoing=/blacklist|non-?network/i.test(String(OD.rejReason||""));
+     setLegStatus(c,_clientsOwnDoing?"inadmissible":"reject");
+     setLegLifecycle(c,"settled");
+     audit(c,"lifecycle",_clientsOwnDoing
+        ?"Closed as Inadmissible \u2014 treatment at a blacklisted / non-network hospital"
+        :"Closed as Rejected \u2014 the rejection was accepted as correct","",String(OD.rejReason||""));
    } else {
      c.d.notPayable=null; c.d.recoverable=num(c.d.lodged);
      setLegStatus(c,"reject");
@@ -11348,6 +11617,42 @@ function fInputHtml(c,f,i){
 var FIELD_Q="";
 function setFieldQ(v){ FIELD_Q=v||""; var el=document.getElementById("fieldQ"); var at=el?el.selectionStart:null; drawPanel();
  var e2=document.getElementById("fieldQ"); if(e2){ e2.focus(); if(at!=null)try{e2.setSelectionRange(at,at);}catch(_){} } }
+/* every tracker column that a chain step also writes, so the Details tab can fall
+   back to the claim's own value instead of showing an empty box. Built once. */
+var _COL2KEY=null;
+function colToKey(){
+ if(_COL2KEY)return _COL2KEY;
+ _COL2KEY={};
+ try{
+   var seen={};
+   /* one column can be written by more than one step - "Amount Lodged" is the cashless
+      ESTIMATE at pre-auth and the real figure at settlement. Keep every candidate and let
+      the reader take whichever actually holds a value, rather than the first one found. */
+   function add(col,k){ if(!col||!k)return; (_COL2KEY[col]=_COL2KEY[col]||[]);
+     if(_COL2KEY[col].indexOf(k)<0)_COL2KEY[col].push(k); }
+   function walk(ch){ (ch||[]).forEach(function(st){ (st.items||[]).forEach(function(it){
+     add(it.col,it.k);
+     (it.sub||[]).forEach(function(sf){ add(sf.col,sf.k); });
+   }); }); }
+   var all=builtinChains();
+   for(var k in all){ if(!seen[k]){ seen[k]=1; walk(all[k]); } }
+   walk([SETTLE]);
+   walk([{items:DISPUTE_ITEMS}]);
+ }catch(e){}
+ return _COL2KEY; }
+function fieldValue(c,name){
+ var v=(c.F&&c.F[name]!=null)?c.F[name]:"";
+ if(v!==""&&v!=null)return v;
+ /* nothing in the mirror - read what the claim itself holds */
+ try{
+   var ks=colToKey()[name]||[];
+   var lv=liveView(c), d=(lv&&lv.d)||c.d||{};
+   for(var i=0;i<ks.length;i++){
+     if(d[ks[i]]!=null&&d[ks[i]]!=="")return d[ks[i]];
+     if(c.d&&c.d[ks[i]]!=null&&c.d[ks[i]]!=="")return c.d[ks[i]];
+   }
+ }catch(e){}
+ return ""; }
 function allFieldsHtml(c){
  var groups=schemaFor(c); PANEL_FIELDS=[];
  var total=0,filled=0,gh=[];
@@ -11356,7 +11661,15 @@ function allFieldsHtml(c){
   var rows=g[1].map(function(f){
     var i=PANEL_FIELDS.length; PANEL_FIELDS.push(f);
     var name=f[0],type=f[1];
-    var val=(type==="calc")?calcField(c,name):(c.F[name]==null?"":c.F[name]);
+    /* -----------------------------------------------------------------
+       28 Dec (Monish): "मेन क्लेम में अमाउंट लॉज 1 लाख और अमाउंट सेटल 60,000, वो बता ही
+       नहीं रहा है." He was right - this read ONLY c.F[name], the mirror of the Excel
+       column. A figure typed into the chain lives on c.d, and unless something had
+       mirrored it across, this tab showed an empty box on a claim that plainly had
+       the number. Reading the claim itself as a fallback means the Details tab can
+       never disagree with the card above it.
+       ----------------------------------------------------------------- */
+    var val=(type==="calc")?calcField(c,name):fieldValue(c,name);
     total++; if(val!==""&&val!=null){filled++;gf++;}
     var wide=(type==="area"||type==="link");
     return '<div class="subf"'+(wide?' style="grid-column:1/-1"':'')+'><label>'+esc(name)
@@ -11461,12 +11774,20 @@ function convertHtml(c,st){ if(st.id==="setl"&&c.route==="cashless"&&["reject","
 function convertReimb(){ var c=byId(PANEL_UID); c.route="reimb"; OPEN_STAGE={}; save(); drawPanel(); scheduleRender(); toast("Moved "+esc(c.nm)+" to the Reimbursement route"); }
 function itemHtml(c,it){ var done=itemDone(c,it);
  var optTag=it.req?'':' <span class="optq">optional</span>';
- if(it.type==="check"){ var admin=(it.admin?' <small>(your approval)</small>':'')+optTag; var defi=(it.k==="c_review")?'<div style="margin:4px 0 2px"><button onclick="markDeficient()" style="font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fcd9a3;border-radius:8px;padding:5px 10px;cursor:pointer">⟲ Papers deficient — send back to collection</button></div>':''; return '<div class="item"><div class="lab">'+esc(it.label)+admin+'</div><div class="ck">'+ckGroup(c,it)+'</div></div>'+defi; }
+ if(it.type==="check"){ var admin=(it.admin?' <small class="apv">Monish approval</small>':'')+optTag; var defi=(it.k==="c_review")?'<div style="margin:4px 0 2px"><button onclick="markDeficient()" style="font-size:11.5px;font-weight:700;color:#b45309;background:#fff7ed;border:1px solid #fcd9a3;border-radius:8px;padding:5px 10px;cursor:pointer">⟲ Papers deficient — send back to collection</button></div>':''; return '<div class="item"><div class="lab">'+esc(it.label)+admin+'</div><div class="ck">'+ckGroup(c,it)+'</div></div>'+defi; }
  if(it.type==="milestone"){ var v=c.d[it.k]==="Yes", subh="";
    if(it.sub&&it.sub.length){ subh='<div class="sub"><div class="sl">Mandatory for: '+esc(it.label)+'</div><div class="subgrid">'+it.sub.map(function(sf){ return subFieldHtml(c,sf); }).join("")+'</div>'; var can=true; it.sub.forEach(function(sf){ if(sf.req&&!subDone(c,sf))can=false; });
      if(v)subh+='<button class="milebtn undo" onclick="setMile(\''+it.k+'\',false)">✓ Done · tap to undo</button>'; else subh+='<button class="milebtn" '+(can?'':'disabled')+' onclick="setMile(\''+it.k+'\',true)">✓ Mark as done</button>'+(can?'':'<div style="font-size:11px;color:var(--mut);margin-top:5px;text-align:center">Fill the mandatory fields first</div>'); subh+='</div>'; }
    else subh='<div class="sub"><button class="milebtn'+(v?' undo':'')+'" onclick="setMile(\''+it.k+'\','+(v?'false':'true')+')">'+(v?'✓ Done · tap to undo':'✓ Mark as done')+'</button></div>';
-   return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Waiting for Me</small>':'')+optTag+'</div><div class="st">'+(done?'✅':'○')+'</div></div>'+stepFileHtml(c,it)+subh; }
+   /* 28 Dec: this circle was a <div> containing the character ○ - it LOOKED like something
+      you tick and did nothing at all when clicked. It is a real button now, and it toggles
+      the same milestone the button below does. */
+   var _canTick=true; if(it.sub&&it.sub.length){ it.sub.forEach(function(sf){ if(sf.req&&!subDone(c,sf))_canTick=false; }); }
+   return '<div class="item"><div class="lab">'+esc(it.label)+(it.gate==="monish"?' <small>→ then Monish signs it off</small>':'')+optTag+'</div>'
+     +'<button class="st'+(done?' on':'')+(_canTick||done?'':' lock')+'" title="'+(done?'Done — click to undo':(_canTick?'Click to mark this done':'Fill the mandatory fields below first'))+'" '
+     +'aria-label="'+esc(it.label)+(done?' — done':' — not done')+'" '
+     +'onclick="'+((_canTick||done)?('setMile(\''+it.k+'\','+(done?'false':'true')+')'):'toast(\'Fill the mandatory fields below first\')')+'">'
+     +(done?'✓':'')+'</button></div>'+stepFileHtml(c,it)+subh; }
  return '<div class="item"><div class="lab">'+esc(it.label)+(it.tat?' <small>within '+tatDays(it.tat)+'d of '+(it.tat.from==="dch"?"discharge":it.tat.from==="setl"?"the cashless settlement":it.tat.from==="intim"?"intimation":it.tat.from==="comm"?"the first communication":it.tat.from==="loss"?"the date of loss":"admission")+'</small>':'')+optTag+'</div>'+dataInput(c,it)+'</div>'+stepFileHtml(c,it); }
 function ckBtn(c,it,val,cls,lab){ var on=c.d[it.k]===val?' on':''; return '<button class="'+cls+on+'" onclick="setCheck(\''+it.k+'\',\''+val+'\')">'+lab+'</button>'; }
 /* Yes and No cover almost every answer. Pending and N/A sit behind the dots,
@@ -11481,7 +11802,7 @@ function ckGroup(c,it){
  else h+='<button class="mz" title="Not applicable" onclick="ckMore(\''+it.k+'\')">\u22ef</button>';
  return h;
 }
-function setCheck(k,v){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; undoPush(c,(findItem(k)||{}).label||k); c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); drawPanel(); scheduleRender(); }
+function setCheck(k,v){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; undoPush(c,(findItem(k)||{}).label||k); c.d[k]=(c.d[k]===v?"":v); var it=findItem(k); audit(c,"edit",(it&&it.label)?it.label:k,old,c.d[k]); save(); maybeAdvanceStage(); drawPanel(); scheduleRender(); }
 /* ITEM 19 - a paper belongs to the step that asks for it, not only to a drawer at the bottom.
    Any step carrying file:"Name" gets its own link slot, right there in the chain. */
 /* ---------- a document on EVERY step (Monish, 15 Dec) ----------
@@ -11873,8 +12194,15 @@ function setData(k,v,type){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[
  if(SYNC_FIELDS[k])syncClaimFact(c,k,c.d[k]==null?"":c.d[k]);
  /* and the pre/post figure opens its own leg */
  if(k==="d_pplodged"){ try{ if(syncPrePostFromSubmission(realClaim(c)))toast("\u2713 Pre & post leg opened with "+money(num(v))); }catch(e){} }
- if(k==="lodged"||k==="settled")recompute(c); save(); drawPanel(); scheduleRender(); }
-function setMile(k,on){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
+ /* 28 Dec: on a pre & post leg the two bill figures ARE the claim, so the total keeps
+    itself in step rather than asking the handler to add up twice. Typed over by hand it
+    stays as typed - the handler is always allowed the last word. */
+ if((k==="pre"||k==="post")&&c&&c._leg==="P"){
+   var _p=num(c.d.pre)||0, _q=num(c.d.post)||0;
+   if(_p||_q)c.d.lodged=_p+_q;
+ }
+ if(k==="lodged"||k==="settled"||k==="pre"||k==="post")recompute(c); save(); maybeAdvanceStage(); drawPanel(); scheduleRender(); }
+function setMile(k,on){ var c=curLeg(); if(lockedOut(c))return; var old=c.d[k]||""; c.d[k]=on?"Yes":""; var it=findItem(k); audit(c,"step",(it&&it.label)?it.label:k,old?"done":"not done",on?"done":"reopened"); save(); if(on)maybeAdvanceStage(); drawPanel(); scheduleRender(); toast((on?"✓ ":"↩ ")+esc(c.nm)+" — "+esc(findItem(k).label)+(on?" done":" reopened")); }
 /* CD-008: this undoes two completed steps. It used to leave only a remark,
    so the reversal was invisible in the claim history. */
 function markDeficient(){ var c=byId(PANEL_UID); if(!c)return;
@@ -14001,8 +14329,14 @@ function dashKPI(rows){
   K.lodged+=L; K.settled+=S;
   if(st==="Settled"){ K.policyRed+=g; K.finalised++; }
   else if(st==="Partially Settled"||st==="Inappropriate Settlement"){ K.contest+=g; K.finalised++; }
-  else if(st==="Rejected"){ K.rejShort+=L; K.rejCt++; K.admCt++; K.finalised++; }
-  else if(st==="Inadmissible Claim"){ K.inadAmt+=L; K.rejCt++; K.inaCt++; K.finalised++; }
+  /* 28 Dec (Monish): "60,000 जो सेटल हुआ है वो डैशबोर्ड पे विजिबल होना चाहिए."
+     These two lines counted the WHOLE claim as unrecovered the moment it was marked
+     rejected - even when most of it had already been paid. A cashless claim that paid
+     60,000, recovered another 30,000 through reimbursement and was refused the last
+     10,000 was being reported as 1,00,000 lost. Only the gap is unrecovered; the
+     settled money is already in K.settled above. */
+  else if(st==="Rejected"){ K.rejShort+=g; K.rejCt++; K.admCt++; K.finalised++; }
+  else if(st==="Inadmissible Claim"){ K.inadAmt+=g; K.rejCt++; K.inaCt++; K.finalised++; }
   else { K.outstanding+=L; }
   var ppL=num(c.F["Pre-Post Amount Total"]); if(ppL==null)ppL=(num(c.F["Pre Amount Lodged"])||0)+(num(c.F["Post Amount Lodged"])||0);
   var ppS=num(c.F["Pre-Post Amount Settled"])||0;
